@@ -62,6 +62,12 @@ h2:first-child{margin-top:0}
 .f3 div{font-size:11.5px;color:var(--mute)}
 .f3 .num{display:block;font-size:28px;line-height:1;color:var(--ink)}
 .hr{font-size:11.5px;color:var(--mute);margin-top:6px}
+.wx .wnow{display:flex;align-items:center;gap:12px}.wx .ic{font-size:40px;line-height:1}.wx .t{font-size:30px;font-weight:700;line-height:1}.wx .d{font-size:13px;color:var(--mute)}
+.wx .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center;font-size:11px;color:var(--mute)}.wx .g4 b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.wx .whr{display:flex;gap:4px;overflow-x:auto;margin:12px -4px 0;padding:0 4px 4px;scrollbar-width:none}.wx .whr div{flex:none;width:46px;text-align:center;font-size:11px;color:var(--mute);padding:6px 0;border-radius:10px;background:var(--bg)}.wx .whr b{display:block;color:var(--ink);font-size:13px}.wx .whr i{font-style:normal;font-size:17px;display:block}.wx .whr .rp{color:#2f6fd0}
+.wx .run{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--thr) 12%,transparent);font-size:12.5px;line-height:1.55}.wx .run b{font-size:13px}
+.wx .dy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:11px;color:var(--mute)}.wx .dy b{color:var(--ink);font-size:13px}
+.wx .src{margin-top:8px;font-size:10px;color:var(--mute)}
 .slp .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.slp .top b{font-size:17.5px}.slp .top span{font-size:11.5px;color:var(--mute)}
 .slp svg{width:100%;height:auto;display:block;margin:10px 0 4px}.slp svg text{font-size:9px;fill:var(--mute)}
 .slp .lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:10.5px;color:var(--mute)}.slp .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}.slp .lg b{display:block;color:var(--ink);font-size:12px;font-weight:600}
@@ -469,12 +475,67 @@ function sleepHTML(t){
   <div class="g3"><div><b class="num">${esc(t.awake_count??'-')}회</b>깬 횟수</div><div><b class="num">${esc(t.restless??'-')}</b>뒤척임</div><div><b class="num">${t.bb_change!=null?'+'+esc(t.bb_change):'-'}</b>바디배터리 충전${t.body_battery_max!=null?' (→'+esc(t.body_battery_max)+')':''}</div><div><b class="num">${esc(t.sleep_stress??'-')}</b>수면 중 스트레스</div><div><b class="num">${esc(t.sleep_resp??'-')}</b>호흡/분</div><div><b class="num">${t.wk!=null?esc(t.wk.toFixed(1))+'h':'-'}</b>7일 평균 수면</div></div>
   ${notes.length?`<div class="nt">${notes.map(n=>'· '+esc(n)).join('<br>')}</div>`:''}</div>`;
 }
+const WMO={0:['☀️','맑음'],1:['🌤','대체로 맑음'],2:['⛅','구름 조금'],3:['☁️','흐림'],45:['🌫','안개'],48:['🌫','안개'],51:['🌦','약한 이슬비'],53:['🌦','이슬비'],55:['🌧','강한 이슬비'],56:['🌧','어는 이슬비'],57:['🌧','어는 이슬비'],61:['🌦','약한 비'],63:['🌧','비'],65:['🌧','강한 비'],66:['🌧','어는 비'],67:['🌧','어는 비'],71:['🌨','약한 눈'],73:['🌨','눈'],75:['❄️','많은 눈'],77:['🌨','싸락눈'],80:['🌦','소나기'],81:['🌧','소나기'],82:['⛈','강한 소나기'],85:['🌨','눈 소나기'],86:['🌨','강한 눈 소나기'],95:['⛈','뇌우'],96:['⛈','우박 뇌우'],99:['⛈','우박 뇌우']};
+const wmo=c=>WMO[c]||['🌡','-'];
+const pmG=(v,t)=>v==null?['-','var(--mute)']:v<=t[0]?['좋음','#2f9e5b']:v<=t[1]?['보통','#2f6fd0']:v<=t[2]?['나쁨','#ee8a2b']:['매우 나쁨','#d6332c'];
+let wx=null,wxAt=0,wxBusy=false;
+async function loadWx(force){
+  if(wxBusy||(!force&&wx&&Date.now()-wxAt<20*60e3))return;
+  wxBusy=true;
+  const loc=(status&&status.loc)||[37.57,126.98];
+  const q=`latitude=${loc[0]}&longitude=${loc[1]}&timezone=Asia%2FSeoul`;
+  try{
+    const f=await (await fetch(`https://api.open-meteo.com/v1/forecast?${q}&forecast_days=3&wind_speed_unit=ms&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,precipitation&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise`)).json();
+    let a=null;try{a=await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&forecast_days=2&current=pm10,pm2_5&hourly=pm10,pm2_5`)).json()}catch(e){}
+    if(!f||!f.current)throw 0;
+    wx={f,a,own:!!(status&&status.loc)};wxAt=Date.now();
+  }catch(e){if(!wx)wx={err:1}}
+  wxBusy=false;
+  if(tab()==='today')rToday();
+}
+function wxHTML(){
+  if(!wx){loadWx();return '<div class="card wx"><p class="empty">날씨 불러오는 중…</p></div>'}
+  if(wx.err)return '<div class="card wx"><p class="empty">날씨를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 ↻ 를 눌러 주세요.</p></div>';
+  const f=wx.f,c=f.current,a=wx.a,H=f.hourly;
+  const now=c.time.slice(0,13),i0=Math.max(0,H.time.findIndex(t=>t.slice(0,13)===now));
+  const ah=a&&a.hourly?Object.fromEntries(a.hourly.time.map((t,i)=>[t,[a.hourly.pm10[i],a.hourly.pm2_5[i]]])):{};
+  const pm10=a&&a.current?a.current.pm10:null,pm25=a&&a.current?a.current.pm2_5:null;
+  const g10=pmG(pm10,[30,80,150]),g25=pmG(pm25,[15,35,75]);
+  const [ic,ds]=wmo(c.weather_code);
+  let hr='';for(let i=i0;i<Math.min(H.time.length,i0+24);i++){const h=+H.time[i].slice(11,13),p=H.precipitation_probability[i];hr+=`<div><span>${i===i0?'지금':h+'시'}</span><i>${wmo(H.weather_code[i])[0]}</i><b>${Math.round(H.temperature_2m[i])}°</b><span class="rp">${p>=20?p+'%':''}</span></div>`}
+  // 내일 새벽 러닝 시간(5~7시)
+  const tm=new Date(now.slice(0,10)+'T00:00');tm.setDate(tm.getDate()+1);const td=ymd(tm);
+  const idx=[5,6,7].map(h=>H.time.indexOf(`${td}T${String(h).padStart(2,'0')}:00`)).filter(i=>i>=0);
+  let run='';
+  if(idx.length){
+    const av=k=>idx.reduce((s,i)=>s+H[k][i],0)/idx.length,mx=k=>Math.max(...idx.map(i=>H[k][i]));
+    const t=av('temperature_2m'),fl=av('apparent_temperature'),w=mx('wind_speed_10m'),p=mx('precipitation_probability'),hu=av('relative_humidity_2m');
+    const pms=idx.map(i=>ah[H.time[i]]).filter(Boolean),p25=pms.length?Math.max(...pms.map(x=>x[1]??0)):null;
+    const tips=[];
+    if(fl<=0)tips.push('체감 영하 → 장갑·귀마개, 워밍업 15분 이상');else if(fl<=5)tips.push('쌀쌀함 → 긴팔 + 장갑, 워밍업 길게');
+    if(t>=18)tips.push('기온 높음 → 같은 페이스에서 심박이 더 올라요. 심박 기준으로');
+    if(hu>=85&&t>=12)tips.push('습도 높음 → 수분 보충');
+    if(w>=6)tips.push(`바람 최대 ${w.toFixed(1)}m/s → 역풍 구간은 페이스 대신 심박·노력도로`);
+    if(p>=60)tips.push(`비 올 확률 ${p}% → 트랙·실내 대안 준비`);
+    if(p25!=null&&p25>35)tips.push(`초미세먼지 ${Math.round(p25)}㎍ → 강도 낮추거나 실내`);
+    if(!tips.length)tips.push('달리기 좋은 조건이에요');
+    const ss=(byDay[td]||[]).map(lbl).join(' · ');
+    run=`<div class="run"><b>내일 새벽 5~7시</b>${ss?` <span style="color:var(--mute)">(${esc(ss)})</span>`:''}<br>${Math.round(t)}°C · 체감 ${Math.round(fl)}° · 바람 ${w.toFixed(1)}m/s · 비 ${p}%${p25!=null?` · 초미세 ${Math.round(p25)}`:''}<br>${tips.map(x=>'· '+esc(x)).join('<br>')}</div>`;
+  }
+  const D=f.daily,dn=['오늘','내일','모레'];
+  const dy=D.time.slice(0,3).map((d,i)=>`<div><b>${dn[i]}</b> ${wmo(D.weather_code[i])[0]}<br><b>${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°</b><br>비 ${D.precipitation_probability_max[i]??'-'}%</div>`).join('');
+  return `<div class="card wx"><div class="wnow"><span class="ic">${ic}</span><div><div class="t num">${Math.round(c.temperature_2m)}°</div><div class="d">${esc(ds)} · 체감 ${Math.round(c.apparent_temperature)}°</div></div></div>
+  <div class="g4"><div><b>${c.wind_speed_10m.toFixed(1)}</b>바람 m/s</div><div><b>${c.relative_humidity_2m}%</b>습도</div><div><b style="color:${g10[1]}">${g10[0]}</b>미세 ${pm10!=null?Math.round(pm10):'-'}</div><div><b style="color:${g25[1]}">${g25[0]}</b>초미세 ${pm25!=null?Math.round(pm25):'-'}</div></div>
+  <div class="whr">${hr}</div>${run}<div class="dy">${dy}</div>
+  <div class="src">Open-Meteo 예보 · ${wx.own?'최근 러닝 출발지 근처':'서울 기준 (러닝 위치를 아직 모름)'}</div></div>`;
+}
 function rToday(){
   const v=verdict();const ss=byDay[TODAY]||[];
   const msg=v?v[0]:ss.length?'오늘도 힘내요!':'오늘은 쉬는 날!';
   const tm=new Date(now);tm.setDate(tm.getDate()+1);const tk=ymd(tm);
   let h=`<div class="card hero"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M38 128l6-30h32l6 30z" fill="#fff"/><path d="M44 98h32l-2 10H46z" fill="#2f6fd0"/><g class="arm"><path d="M74 92l18-18" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/></g><path d="M46 92l-14 10" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/><use href="#kid-face" transform="translate(10 0) scale(1)"/></svg><div><div class="bub">${esc(msg)}<small>${esc(fmtD(TODAY))}</small></div><div class="dd num" style="margin-top:8px">${esc(document.getElementById('dday').textContent)}</div></div></div>`;
   h+=`<h2>오늘의 훈련</h2><div class="card">${sessHTML(TODAY)}</div>`;
+  h+=`<h2>날씨</h2>${wxHTML()}`;
   h+=`<h2>오늘의 멘탈</h2><div class="card">${mentalHTML(TODAY)}</div>`;
   if(status&&status.date===TODAY)h+=`<h2>오늘 컨디션</h2><div class="card"><div class="cond"><div><span class="num">${esc(status.rhr)}</span>안정시 심박</div><div><span class="num">${esc(status.hrv)}</span>야간 HRV</div><div><span class="num">${esc(status.readiness)}</span>훈련 준비도</div></div><div class="verdict" style="background:${v[1]};color:#1b1b1b">${esc(v[0])}</div></div>`;
   if(status&&status.date===TODAY&&status.sl)h+=`<h2>어젯밤 수면</h2>${sleepHTML(status.sl)}`;
