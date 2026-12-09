@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2412d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>동아 2:29 훈련 캘린더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE everyday training app, friendly and exact
+   IDEA a phone running app on an athletics track: tartan red bar, lane-coloured sessions, a little runner kid mascot
+   PICTURE the mascot cheering on today's card; the month calendar striped with lane colours
+   COLOUR tartan red #c2412d, white, lane green/blue/gold/orange for session types
+   TYPE Barlow Condensed for numerals + Noto Sans KR for text
+   LAYOUT fixed app bar, scrolling view, fixed bottom tabs; on wide screens the same app centred at 560px */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ee,#0f0f0f);--sf:light-dark(#ffffff,#1c1c1c);--ink:light-dark(#1b1b1b,#ededed);--mute:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e6e3df,#2c2c2c);--red:#c2412d;--thr:#2f9e5b;--spd:#ee8a2b;--lng:#2f6fd0;--mp:#d9a600;--race:#d6332c;--jog:light-dark(#a7afb4,#5c6366);--rec:light-dark(#d2d7da,#3c4144)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+.num{font-family:"Barlow Condensed","Noto Sans KR",sans-serif;font-weight:800;letter-spacing:-.01em}
+.app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.bar{flex:none;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px}
+.bar .av{width:40px;height:40px;border-radius:10px;background:#fff;flex:none;overflow:hidden}.bar .av img{width:100%;height:100%;display:block}
+.bar h1{font-size:19px;margin:0;font-weight:900;line-height:1.1}
+.bar small{display:block;font-size:13px;opacity:.85;font-weight:500}
+.pill{margin-left:auto;background:#fff;color:var(--red);border-radius:99px;padding:3px 12px;font-size:22px;line-height:1.2;white-space:nowrap}
+.view{flex:1;overflow-y:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.tabs{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:52px;border-radius:12px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500}
+.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.card{background:var(--sf);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+.hero{background:var(--red);color:#fff;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30px;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.2) 46px 48px)}
+.hero svg{width:110px;height:120px;position:relative;z-index:1}
+.bub{background:#fff;color:#1b1b1b;border-radius:16px 16px 16px 4px;padding:10px 12px;font-weight:700;font-size:16px;line-height:1.35;position:relative;z-index:1}
+.bub small{display:block;font-weight:400;color:#666;font-size:13px;margin-top:2px}
+.dd{font-size:52px;line-height:.9;position:relative;z-index:1}
+h2{font-size:20px;margin:18px 4px 8px;line-height:1.2}
+h2:first-child{margin-top:0}
+.ss{border-left:6px solid var(--jog);padding:2px 0 2px 12px;margin:12px 0}
+.ss:first-child{margin-top:0}
+.ss .hd{display:flex;gap:8px;align-items:baseline}
+.ss .hd b{font-size:16px}
+.ss .hd span{font-size:13px;color:var(--mute)}
+.ss p{margin:2px 0 8px;font-size:15px}
+.f3{display:flex;gap:20px;flex-wrap:wrap}
+.f3 div{font-size:13px;color:var(--mute)}
+.f3 .num{display:block;font-size:32px;line-height:1;color:var(--ink)}
+.hr{font-size:13px;color:var(--mute);margin-top:6px}
+.cond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.cond .num{display:block;font-size:30px;line-height:1.1}
+.cond div{font-size:13px;color:var(--mute)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:700;text-align:center}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.full{grid-column:1/-1}
+.sv{height:48px;border:0;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.msg{font-size:13px;color:var(--mute);align-self:center}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nav .num{font-size:30px;margin-right:auto;line-height:1}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:var(--sf);color:var(--ink);font-size:22px;cursor:pointer}
+.tb{height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--sf);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 52px;background:var(--sf);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.dh{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mute);text-align:center;padding:7px 0;background:light-dark(#efefef,#242424);border-bottom:1px solid var(--line)}
+.dh.wt{background:light-dark(#5f6266,#3a3d40);color:#fff}
+.cell{min-height:84px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:var(--sf);color:var(--ink);padding:4px 3px 5px;display:flex;flex-direction:column;gap:3px;align-items:stretch;font:inherit;text-align:left;cursor:pointer}
+.cell.out{background:light-dark(#f5f5f5,#161616)}.cell.out .dn{color:var(--mute)}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell .dn{font-size:13px;line-height:1;padding:2px 3px;align-self:flex-start;font-weight:500}
+.cell.td .dn{background:var(--red);color:#fff;border-radius:3px;font-weight:700}
+.pt,.at{display:block;border-left:3px solid var(--jog);border-radius:2px;padding:2px 3px;font-size:12px;font-weight:600;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pt{background:color-mix(in srgb,var(--c) 12%,transparent);border-left-color:var(--c)}
+.at{background:light-dark(#fff,#262626);border:1px solid var(--line);border-left:3px solid var(--c);box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.pt b,.at b{font-weight:700}
+.wk{background:light-dark(#5f6266,#3a3d40);color:#fff;border-bottom:1px solid rgba(255,255,255,.15);padding:6px 4px;font-size:11px;line-height:1.3;display:flex;flex-direction:column;gap:4px}
+.wk span{display:block;color:rgba(255,255,255,.7)}
+.wk b{display:block;font-family:"Barlow Condensed","Noto Sans KR",sans-serif;font-size:16px;font-weight:600;color:#fff;line-height:1}
+.wf,.u{display:none}.wk .u{font-size:13px}
+.mtot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;font-size:13px;padding:10px 8px;background:var(--sf);border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;margin-top:-1px}
+.mtot b{font-weight:700}
+.nav .tl{font-size:20px;font-weight:500;margin-right:auto}
+.nav .tb,.nav .ib{border:1px solid var(--line);border-radius:6px;height:38px}
+.nav .ib{width:38px;font-size:20px}
+.nav .tb.on{background:#7aa7e0;color:#fff;border-color:#7aa7e0}
+@media(min-width:760px){
+ body[data-tab=calendar] .app{max-width:1180px}
+ .cal{grid-template-columns:repeat(7,minmax(0,1fr)) 128px}
+ .cell{min-height:118px;padding:6px 5px 8px;gap:4px}
+ .cell .dn{font-size:15px}
+ .pt,.at{font-size:12.5px;white-space:normal;padding:3px 6px}
+ .wk{padding:10px;font-size:13px;gap:8px}.wk b{font-size:20px}
+ .wf{display:block}.u{display:inline}.wn{display:none}
+}
+.leg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--mute);margin:10px 4px}
+.leg i{display:inline-block;width:12px;height:5px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.wl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;width:100%}
+.wl:first-of-type{border-top:0}
+.wl .num{font-size:28px;line-height:1;grid-row:span 3;color:var(--red)}
+.wl b{font-size:15px}
+.wl .bg{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.wl .bg span{display:block;height:100%;border-radius:5px}
+.wl small{font-size:13px;color:var(--mute)}
+.now{outline:2px solid var(--red);outline-offset:-2px;border-radius:12px;padding-inline:8px}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.mt{border-left:6px solid var(--jog);padding:2px 0 2px 12px;margin:12px 0}.mt small{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:4px}.mt p{margin:0;font-size:17px;line-height:1.5;font-weight:600;word-break:keep-all}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px;color:var(--mute)}
+.cmp .num{display:block;font-size:30px;line-height:1.1;color:var(--ink)}
+.bar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.bar2 span{display:block;height:100%}
+.run{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.rh{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}
+.rh span{font-size:14px;color:var(--mute)}
+.reps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.reps span{background:var(--bg);border-radius:8px;padding:3px 8px;font-size:13px;white-space:nowrap}
+.reps b{font-size:17px}
+.run summary{list-style:none;cursor:pointer}.run summary::-webkit-details-marker{display:none}
+.rh em{margin-left:auto;font-style:normal;font-size:13px;color:var(--lng);font-weight:700}.run[open] .rh em::after{content:" ▲"}.run:not([open]) .rh em::after{content:" ▼"}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px;border-top:1px solid var(--line);padding-top:10px}
+.kv span{display:block;font-size:12px;color:var(--mute)}.kv b{font-family:"Barlow Condensed","Noto Sans KR",sans-serif;font-size:22px;font-weight:600}.kv small{font-size:12px;color:var(--mute)}
+.wx{font-size:14px;background:var(--bg);border-radius:6px;padding:8px 10px;margin:6px 0}
+.run h3{font-size:14px;margin:14px 0 6px;color:var(--mute);letter-spacing:.04em}
+.tw{overflow-x:auto;margin:0 -4px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th{font-size:11px;font-weight:700;color:var(--mute);text-align:right;padding:5px 6px;border-bottom:1px solid var(--line);background:light-dark(#f4f4f4,#222)}
+.tbl td{text-align:right;padding:6px;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--mute)}
+.tbl tr.rest td{color:var(--mute);background:light-dark(#fafafa,#191919)}
+.tbl .pb{width:30%;min-width:60px;padding-left:2px}.tbl .pb i{display:block;height:8px;background:var(--lng);border-radius:1px;opacity:.75}
+.at.wf{cursor:pointer}.at.wf:hover{border-color:var(--ink)}
+.cm{border-left:4px solid var(--c,var(--jog));background:color-mix(in srgb,var(--c,var(--jog)) 9%,transparent);border-radius:4px;padding:8px 10px;margin:8px 0 2px}
+.cm b{font-size:13px}.cm p{margin:3px 0 0;font-size:15px;line-height:1.55;word-break:keep-all}
+.cm.pend{font-size:13px;color:var(--mute)}
+.an{margin:10px 0 0;padding:10px 0 0 18px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.7}
+.bx{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:4px;margin:8px 0;background:var(--sf)}
+.bx summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:center;padding:7px 10px;font-size:14px}.bx summary::-webkit-details-marker{display:none}
+.bx .bt{font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:3px;padding:1px 6px;white-space:nowrap}
+.bx .bm{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
+.bx ol{margin:0;padding:0 12px 10px 30px;font-size:13.5px;line-height:1.7}
+.pt.bk{background:color-mix(in srgb,var(--c) 10%,transparent);font-weight:500}
+.exh{margin:0 12px 4px;font-size:12px;color:var(--mute)}
+.exb{font:inherit;font-size:13.5px;color:var(--ink);background:none;border:0;border-bottom:1px dashed var(--lng);padding:0;cursor:pointer;text-align:left}
+.exb span{color:var(--lng);font-size:10px}
+.exm{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.exm[hidden]{display:none}
+.exc{background:var(--sf);width:100%;max-width:560px;max-height:88%;overflow-y:auto;border-radius:14px 14px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.exhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.exhd b{font-size:18px}
+.exx{margin-left:auto;width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--sf);color:var(--ink);font-size:18px;cursor:pointer}
+.exfig{width:100%;max-height:240px;display:block;background:var(--bg);border-radius:8px}
+.exfig2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exfig2 figure{margin:0;background:var(--bg);border-radius:8px;text-align:center;font-size:12px;color:var(--mute)}.exfig2 svg{width:100%;display:block}
+.exwhy{font-size:14.5px;margin:10px 0 4px}.exst{margin:6px 0;padding-left:20px;font-size:15px;line-height:1.6}.exst li{margin:3px 0}
+.exc2{font-size:14px;background:color-mix(in srgb,var(--spd) 12%,transparent);border-radius:6px;padding:7px 10px;margin:8px 0}
+.exyt{display:block;text-align:center;margin-top:10px;padding:11px;border-radius:8px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
+body.noscroll .view{overflow:hidden}
+.foot{font-size:13px;color:var(--mute);margin:6px 4px}
+@media(prefers-reduced-motion:no-preference){.hero svg .arm{transform-origin:62px 78px;animation:wave 1.6s ease-in-out infinite}@keyframes wave{50%{transform:rotate(-14deg)}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="av"><img src="icon-192.png" alt="" width="40" height="40"></div>
+    <div><h1>동아 2:29</h1><small>2027. 3. 21 서울 동아마라톤</small></div>
+    <span class="pill num" id="dday">D-</span>
+  </header>
+  <main class="view" id="view"></main>
+  <div id="exm" class="exm" hidden></div>
+  <nav class="tabs" aria-label="메뉴">
+    <a href="#calendar" id="t-calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더</a>
+    <a href="#today" id="t-today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>오늘</a>
+    <a href="#weeks" id="t-weeks"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>주간</a>
+  </nav>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="kid-face">
+      <circle cx="50" cy="56" r="34" fill="#ffd9b8"/>
+      <path d="M17 50c0-22 15-34 33-34s33 12 33 34c-6-8-12-11-20-12 2 5 1 8-1 10-4-7-11-10-19-10-9 0-15 4-20 10-1-3-1-6 1-9-3 2-5 5-7 11z" fill="#5a3a22"/>
+      <rect x="15" y="37" width="70" height="10" rx="5" fill="#e23b2a"/>
+      <rect x="15" y="40.5" width="70" height="2.5" fill="#fff"/>
+      <ellipse cx="38" cy="60" rx="4.5" ry="5.5" fill="#222"/><ellipse cx="62" cy="60" rx="4.5" ry="5.5" fill="#222"/>
+      <circle cx="39.5" cy="58" r="1.6" fill="#fff"/><circle cx="63.5" cy="58" r="1.6" fill="#fff"/>
+      <ellipse cx="29" cy="70" rx="6" ry="3.5" fill="#ff9e9e" opacity=".8"/><ellipse cx="71" cy="70" rx="6" ry="3.5" fill="#ff9e9e" opacity=".8"/>
+      <path d="M42 72q8 9 16 0" fill="#c0392b" stroke="#7a2a1e" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+<script id="plan" type="application/json">{"s": [{"w": 0, "d": "2026-12-10", "t": "오전", "k": "역치", "x": "워밍업 2km + 1km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 8.1, "p": "3:48", "r": "3:48", "rm": 1000}, {"w": 0, "d": "2026-12-10", "t": "오후", "k": "역치", "x": "워밍업 3km + 3km × 2 (휴식 400m 조깅 2분) + 쿨다운 2km  ※사용자 계획", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 11.4, "p": "3:48", "r": "11:24", "rm": 3000}, {"w": 0, "d": "2026-12-11", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 0, "d": "2026-12-12", "t": "", "k": "조깅", "x": "쉬운 조깅 10km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 0, "d": "2026-12-13", "t": "", "k": "장거리", "x": "쉬운 장거리 18km", "h": "심박 140~148, 마지막까지 편안하게", "km": 18, "p": "4:31", "r": "", "rm": 0}, {"w": 1, "d": "2026-12-14", "t": "", "k": "조깅", "x": "쉬운 조깅 10km", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 1, "d": "2026-12-15", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 3 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 9.9, "p": "3:48", "r": "7:36", "rm": 2000}, {"w": 1, "d": "2026-12-15", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 6 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 10.5, "p": "3:43", "r": "3:43", "rm": 1000}, {"w": 1, "d": "2026-12-16", "t": "", "k": "조깅", "x": "쉬운 조깅 10km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 1, "d": "2026-12-17", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 2 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 9.7, "p": "3:48", "r": "11:24", "rm": 3000}, {"w": 1, "d": "2026-12-17", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 15 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 10.2, "p": "3:43", "r": "1:29", "rm": 400}, {"w": 1, "d": "2026-12-18", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 1, "d": "2026-12-19", "t": "", "k": "스피드", "x": "워밍업 3km + 언덕 12초 전력 × 10 (걸어 내려오기) + 쿨다운 2km", "h": "전력에 가깝게, 짧게", "km": 7, "p": "", "r": "", "rm": 0}, {"w": 1, "d": "2026-12-20", "t": "", "k": "장거리", "x": "쉬운 장거리 22km", "h": "심박 140~148, 마지막까지 편안하게", "km": 22, "p": "4:31", "r": "", "rm": 0}, {"w": 2, "d": "2026-12-21", "t": "", "k": "조깅", "x": "쉬운 조깅 10km", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 2, "d": "2026-12-22", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 12.1, "p": "3:45", "r": "7:31", "rm": 2000}, {"w": 2, "d": "2026-12-22", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 8 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 12.9, "p": "3:40", "r": "3:41", "rm": 1000}, {"w": 2, "d": "2026-12-23", "t": "", "k": "조깅", "x": "쉬운 조깅 12km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 2, "d": "2026-12-24", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 3 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 12.9, "p": "3:45", "r": "11:17", "rm": 3000}, {"w": 2, "d": "2026-12-24", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 20 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 12.5, "p": "3:40", "r": "1:28", "rm": 400}, {"w": 2, "d": "2026-12-25", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 2, "d": "2026-12-26", "t": "", "k": "스피드", "x": "워밍업 3km + 200m × 10 (휴식 200m 조깅) + 쿨다운 2km", "h": "빠르지만 폼 유지, 심박 신경 X", "km": 9, "p": "3:06", "r": "0:37", "rm": 200}, {"w": 2, "d": "2026-12-27", "t": "", "k": "장거리", "x": "쉬운 장거리 25km", "h": "심박 140~148, 마지막까지 편안하게", "km": 25, "p": "4:31", "r": "", "rm": 0}, {"w": 3, "d": "2026-12-28", "t": "", "k": "조깅", "x": "쉬운 조깅 10km", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 3, "d": "2026-12-29", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 5 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 14.3, "p": "3:43", "r": "7:26", "rm": 2000}, {"w": 3, "d": "2026-12-29", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 8 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 12.9, "p": "3:38", "r": "3:38", "rm": 1000}, {"w": 3, "d": "2026-12-30", "t": "", "k": "조깅", "x": "쉬운 조깅 12km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 3, "d": "2026-12-31", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 3 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 12.9, "p": "3:43", "r": "11:10", "rm": 3000}, {"w": 3, "d": "2026-12-31", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 20 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 12.5, "p": "3:38", "r": "1:27", "rm": 400}, {"w": 3, "d": "2027-01-01", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 3, "d": "2027-01-02", "t": "", "k": "스피드", "x": "워밍업 3km + 400m × 8 (휴식 2분 걷기) + 쿨다운 2km", "h": "빠르지만 폼 유지, 심박 신경 X", "km": 8.6, "p": "3:05", "r": "1:14", "rm": 400}, {"w": 3, "d": "2027-01-03", "t": "", "k": "장거리", "x": "장거리 28km (마지막 5km 장거리 페이스보다 15초 빠르게)", "h": "심박 140~148, 마지막까지 편안하게", "km": 28, "p": "4:31", "r": "", "rm": 0}, {"w": 4, "d": "2027-01-04", "t": "", "k": "조깅", "x": "쉬운 조깅 10km", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 4, "d": "2027-01-05", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 5 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 14.3, "p": "3:40", "r": "7:22", "rm": 2000}, {"w": 4, "d": "2027-01-05", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 10 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 15.3, "p": "3:35", "r": "3:36", "rm": 1000}, {"w": 4, "d": "2027-01-06", "t": "", "k": "조깅", "x": "쉬운 조깅 12km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 4, "d": "2027-01-07", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 3 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 12.9, "p": "3:40", "r": "11:02", "rm": 3000}, {"w": 4, "d": "2027-01-07", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 20 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 12.5, "p": "3:35", "r": "1:26", "rm": 400}, {"w": 4, "d": "2027-01-08", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 4, "d": "2027-01-09", "t": "", "k": "스피드", "x": "워밍업 3km + 1000m × 5 (휴식 400m 조깅, 약 2분) + 쿨다운 2km  ※5K~10K 페이스", "h": "5K~10K 레이스 강도, 마지막 반복까지 같은 페이스", "km": 11.6, "p": "3:28", "r": "3:29", "rm": 1000}, {"w": 4, "d": "2027-01-10", "t": "", "k": "장거리", "x": "쉬운 장거리 28km", "h": "심박 140~148, 마지막까지 편안하게", "km": 28, "p": "4:31", "r": "", "rm": 0}, {"w": 5, "d": "2027-01-11", "t": "", "k": "조깅", "x": "쉬운 조깅 10km", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 5, "d": "2027-01-12", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 5 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 14.3, "p": "3:38", "r": "7:17", "rm": 2000}, {"w": 5, "d": "2027-01-12", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 10 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 15.3, "p": "3:33", "r": "3:33", "rm": 1000}, {"w": 5, "d": "2027-01-13", "t": "", "k": "조깅", "x": "쉬운 조깅 12km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 5, "d": "2027-01-14", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 3 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 12.9, "p": "3:38", "r": "10:55", "rm": 3000}, {"w": 5, "d": "2027-01-14", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 20 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 12.5, "p": "3:33", "r": "1:25", "rm": 400}, {"w": 5, "d": "2027-01-15", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 5, "d": "2027-01-16", "t": "", "k": "스피드", "x": "워밍업 3km + 언덕 200m × 10 (조깅으로 내려오기) + 쿨다운 2km", "h": "전력에 가깝게, 짧게", "km": 9, "p": "", "r": "", "rm": 0}, {"w": 5, "d": "2027-01-17", "t": "", "k": "장거리", "x": "장거리 30km (마지막 8km MP 연습 페이스)", "h": "심박 150~158, 일정한 페이스", "km": 30, "p": "3:39", "r": "", "rm": 0}, {"w": 6, "d": "2027-01-18", "t": "", "k": "조깅", "x": "쉬운 조깅 8km", "h": "심박 135~145, 대화 가능", "km": 8, "p": "4:51", "r": "", "rm": 0}, {"w": 6, "d": "2027-01-19", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 5 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 14.3, "p": "3:35", "r": "7:12", "rm": 2000}, {"w": 6, "d": "2027-01-19", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 10 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 15.3, "p": "3:30", "r": "3:31", "rm": 1000}, {"w": 6, "d": "2027-01-20", "t": "", "k": "조깅", "x": "쉬운 조깅 10km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 6, "d": "2027-01-21", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 16.1, "p": "3:35", "r": "10:48", "rm": 3000}, {"w": 6, "d": "2027-01-21", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 25 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 14.8, "p": "3:30", "r": "1:24", "rm": 400}, {"w": 6, "d": "2027-01-22", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 6, "d": "2027-01-23", "t": "", "k": "스피드", "x": "워밍업 3km + 1200m × 5 (휴식 400m 조깅, 약 2분) + 쿨다운 2km  ※5K~10K 페이스", "h": "5K~10K 레이스 강도, 마지막 반복까지 같은 페이스", "km": 12.6, "p": "3:26", "r": "4:07", "rm": 1200}, {"w": 6, "d": "2027-01-24", "t": "", "k": "장거리", "x": "쉬운 장거리 30km (후반 10km 점점 빠르게)", "h": "심박 140~148, 마지막까지 편안하게", "km": 30, "p": "4:31", "r": "", "rm": 0}, {"w": 7, "d": "2027-01-25", "t": "", "k": "조깅", "x": "쉬운 조깅 12km", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 7, "d": "2027-01-26", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 12.1, "p": "3:33", "r": "7:07", "rm": 2000}, {"w": 7, "d": "2027-01-26", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 8 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 12.9, "p": "3:28", "r": "3:29", "rm": 1000}, {"w": 7, "d": "2027-01-27", "t": "", "k": "조깅", "x": "쉬운 조깅 14km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 14, "p": "4:51", "r": "", "rm": 0}, {"w": 7, "d": "2027-01-28", "t": "오후", "k": "역치", "x": "워밍업 3km + 3km × 3 (휴식 200m 조깅, 약 70초) + 쿨다운 2km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 14.4, "p": "3:33", "r": "10:41", "rm": 3000}, {"w": 7, "d": "2027-01-29", "t": "", "k": "회복", "x": "쉬운 조깅 10km", "h": "심박 135 이하, 아주 편하게", "km": 10, "p": "5:16", "r": "", "rm": 0}, {"w": 7, "d": "2027-01-30", "t": "", "k": "조깅", "x": "쉬운 조깅 10km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 7, "d": "2027-01-31", "t": "", "k": "장거리", "x": "쉬운 장거리 24km", "h": "심박 140~148, 마지막까지 편안하게", "km": 24, "p": "4:31", "r": "", "rm": 0}, {"w": 8, "d": "2027-02-01", "t": "", "k": "조깅", "x": "쉬운 조깅 8km", "h": "심박 135~145, 대화 가능", "km": 8, "p": "4:51", "r": "", "rm": 0}, {"w": 8, "d": "2027-02-02", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 6 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 16.5, "p": "3:31", "r": "7:02", "rm": 2000}, {"w": 8, "d": "2027-02-02", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 10 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 15.3, "p": "3:26", "r": "3:26", "rm": 1000}, {"w": 8, "d": "2027-02-03", "t": "", "k": "조깅", "x": "쉬운 조깅 10km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 8, "d": "2027-02-04", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 16.1, "p": "3:31", "r": "10:33", "rm": 3000}, {"w": 8, "d": "2027-02-04", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 25 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 14.8, "p": "3:26", "r": "1:22", "rm": 400}, {"w": 8, "d": "2027-02-05", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 8, "d": "2027-02-06", "t": "", "k": "스피드", "x": "워밍업 3km + 1600m × 4 (휴식 400m 조깅, 약 2분) + 쿨다운 2km  ※5K~10K 페이스", "h": "5K~10K 레이스 강도, 마지막 반복까지 같은 페이스", "km": 12.6, "p": "3:23", "r": "5:25", "rm": 1600}, {"w": 8, "d": "2027-02-07", "t": "", "k": "장거리", "x": "장거리 32km (마지막 10km MP 연습 페이스)", "h": "심박 150~158, 일정한 페이스", "km": 32, "p": "3:36", "r": "", "rm": 0}, {"w": 9, "d": "2027-02-08", "t": "", "k": "조깅", "x": "쉬운 조깅 8km", "h": "심박 135~145, 대화 가능", "km": 8, "p": "4:51", "r": "", "rm": 0}, {"w": 9, "d": "2027-02-09", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 6 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 16.5, "p": "3:28", "r": "6:57", "rm": 2000}, {"w": 9, "d": "2027-02-09", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 12 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 17.7, "p": "3:23", "r": "3:24", "rm": 1000}, {"w": 9, "d": "2027-02-10", "t": "", "k": "조깅", "x": "쉬운 조깅 10km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 9, "d": "2027-02-11", "t": "오전", "k": "역치", "x": "워밍업 2km + 4km × 3 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 15.9, "p": "3:28", "r": "13:55", "rm": 4000}, {"w": 9, "d": "2027-02-11", "t": "오후", "k": "역치", "x": "워밍업 2km + 400m × 25 (휴식 30초 제자리/걷기) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 14.8, "p": "3:23", "r": "1:21", "rm": 400}, {"w": 9, "d": "2027-02-12", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 9, "d": "2027-02-13", "t": "", "k": "스피드", "x": "워밍업 3km + 언덕 300m × 10 (조깅으로 내려오기) + 쿨다운 2km", "h": "전력에 가깝게, 짧게", "km": 11, "p": "", "r": "", "rm": 0}, {"w": 9, "d": "2027-02-14", "t": "", "k": "장거리", "x": "장거리 30km (10~25km 구간 15km MP 연습 페이스)", "h": "심박 150~158, 일정한 페이스", "km": 30, "p": "3:35", "r": "", "rm": 0}, {"w": 10, "d": "2027-02-15", "t": "", "k": "조깅", "x": "쉬운 조깅 14km", "h": "심박 135~145, 대화 가능", "km": 14, "p": "4:51", "r": "", "rm": 0}, {"w": 10, "d": "2027-02-16", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 16.1, "p": "3:26", "r": "10:19", "rm": 3000}, {"w": 10, "d": "2027-02-16", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 10 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 15.3, "p": "3:21", "r": "3:21", "rm": 1000}, {"w": 10, "d": "2027-02-17", "t": "", "k": "조깅", "x": "쉬운 조깅 12km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 10, "d": "2027-02-18", "t": "", "k": "MP", "x": "워밍업 3km + MP 10km + 쿨다운 2km", "h": "심박 150~158, 일정한 페이스", "km": 15, "p": "3:34", "r": "", "rm": 0}, {"w": 10, "d": "2027-02-19", "t": "", "k": "회복", "x": "쉬운 조깅 10km", "h": "심박 135 이하, 아주 편하게", "km": 10, "p": "5:16", "r": "", "rm": 0}, {"w": 10, "d": "2027-02-20", "t": "", "k": "조깅", "x": "쉬운 조깅 8km + 스트라이드 20초 × 6", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 10, "d": "2027-02-21", "t": "", "k": "테스트", "x": "하프 테스트 21.1km (대회 또는 혼자) + 워밍업·쿨다운 5km", "h": "전력. 1:12 이내 목표", "km": 26, "p": "3:24", "r": "", "rm": 0}, {"w": 11, "d": "2027-02-22", "t": "", "k": "회복", "x": "쉬운 조깅 10km", "h": "심박 135 이하, 아주 편하게", "km": 10, "p": "5:16", "r": "", "rm": 0}, {"w": 11, "d": "2027-02-23", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 16.1, "p": "3:23", "r": "10:12", "rm": 3000}, {"w": 11, "d": "2027-02-23", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 10 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 15.3, "p": "3:18", "r": "3:19", "rm": 1000}, {"w": 11, "d": "2027-02-24", "t": "", "k": "조깅", "x": "쉬운 조깅 12km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 11, "d": "2027-02-25", "t": "", "k": "MP", "x": "워밍업 3km + MP 8km × 2 (휴식 1km 조깅) + 쿨다운 2km", "h": "심박 150~158, 일정한 페이스", "km": 22, "p": "3:33", "r": "28:30", "rm": 8000}, {"w": 11, "d": "2027-02-26", "t": "", "k": "회복", "x": "쉬운 조깅 8km", "h": "심박 135 이하, 아주 편하게", "km": 8, "p": "5:16", "r": "", "rm": 0}, {"w": 11, "d": "2027-02-27", "t": "", "k": "스피드", "x": "워밍업 3km + 1000m × 6 (휴식 400m 조깅, 약 2분) + 쿨다운 2km  ※5K~10K 페이스", "h": "5K~10K 레이스 강도, 마지막 반복까지 같은 페이스", "km": 13, "p": "3:19", "r": "3:19", "rm": 1000}, {"w": 11, "d": "2027-02-28", "t": "", "k": "장거리", "x": "장거리 35km (5km × 3 MP 구간, 사이 3km 장거리 페이스)", "h": "심박 150~158, 일정한 페이스", "km": 35, "p": "3:33", "r": "", "rm": 0}, {"w": 12, "d": "2027-03-01", "t": "", "k": "조깅", "x": "쉬운 조깅 14km", "h": "심박 135~145, 대화 가능", "km": 14, "p": "4:51", "r": "", "rm": 0}, {"w": 12, "d": "2027-03-02", "t": "오전", "k": "역치", "x": "워밍업 2km + 3km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 16.1, "p": "3:23", "r": "10:12", "rm": 3000}, {"w": 12, "d": "2027-03-02", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 10 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 15.3, "p": "3:18", "r": "3:19", "rm": 1000}, {"w": 12, "d": "2027-03-03", "t": "", "k": "조깅", "x": "쉬운 조깅 12km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 12, "d": "2027-03-04", "t": "", "k": "MP", "x": "워밍업 3km + MP 15km + 쿨다운 2km", "h": "심박 150~158, 일정한 페이스", "km": 20, "p": "3:32", "r": "", "rm": 0}, {"w": 12, "d": "2027-03-05", "t": "", "k": "회복", "x": "쉬운 조깅 10km", "h": "심박 135 이하, 아주 편하게", "km": 10, "p": "5:16", "r": "", "rm": 0}, {"w": 12, "d": "2027-03-06", "t": "", "k": "스피드", "x": "워밍업 3km + 400m × 8 (휴식 2분 걷기) + 쿨다운 2km", "h": "빠르지만 폼 유지, 심박 신경 X", "km": 8.6, "p": "2:57", "r": "1:11", "rm": 400}, {"w": 12, "d": "2027-03-07", "t": "", "k": "장거리", "x": "장거리 32km (8~28km 구간 20km MP)", "h": "심박 150~158, 일정한 페이스", "km": 32, "p": "3:32", "r": "", "rm": 0}, {"w": 13, "d": "2027-03-08", "t": "", "k": "조깅", "x": "쉬운 조깅 12km", "h": "심박 135~145, 대화 가능", "km": 12, "p": "4:51", "r": "", "rm": 0}, {"w": 13, "d": "2027-03-09", "t": "오전", "k": "역치", "x": "워밍업 2km + 2km × 4 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 12.1, "p": "3:23", "r": "6:48", "rm": 2000}, {"w": 13, "d": "2027-03-09", "t": "오후", "k": "역치", "x": "워밍업 2km + 1km × 6 (휴식 200m 조깅, 약 70초) + 쿨다운 1.5km", "h": "심박 155~163, 긴 반복보다 약간 빠르게", "km": 10.5, "p": "3:18", "r": "3:19", "rm": 1000}, {"w": 13, "d": "2027-03-10", "t": "", "k": "조깅", "x": "쉬운 조깅 14km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 14, "p": "4:51", "r": "", "rm": 0}, {"w": 13, "d": "2027-03-11", "t": "", "k": "MP", "x": "워밍업 3km + MP 5km × 2 (휴식 1km 조깅) + 쿨다운 2km", "h": "심박 150~158, 일정한 페이스", "km": 16, "p": "3:31", "r": "17:39", "rm": 5000}, {"w": 13, "d": "2027-03-12", "t": "", "k": "회복", "x": "쉬운 조깅 10km", "h": "심박 135 이하, 아주 편하게", "km": 10, "p": "5:16", "r": "", "rm": 0}, {"w": 13, "d": "2027-03-13", "t": "", "k": "스피드", "x": "워밍업 3km + 400m × 6 (휴식 2분 걷기) + 쿨다운 2km", "h": "빠르지만 폼 유지, 심박 신경 X", "km": 7.7, "p": "2:57", "r": "1:11", "rm": 400}, {"w": 13, "d": "2027-03-14", "t": "", "k": "장거리", "x": "장거리 25km (마지막 12km MP)", "h": "심박 150~158, 일정한 페이스", "km": 25, "p": "3:31", "r": "", "rm": 0}, {"w": 14, "d": "2027-03-15", "t": "", "k": "조깅", "x": "쉬운 조깅 10km", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 14, "d": "2027-03-16", "t": "", "k": "역치", "x": "워밍업 3km + 3km × 2 (휴식 200m 조깅, 약 70초) + 쿨다운 2km", "h": "심박 155~162, 한두 세트 더 할 수 있게", "km": 11.2, "p": "3:23", "r": "10:12", "rm": 3000}, {"w": 14, "d": "2027-03-17", "t": "", "k": "조깅", "x": "쉬운 조깅 10km + 스트라이드 20초 × 6", "h": "심박 135~145, 대화 가능", "km": 10, "p": "4:51", "r": "", "rm": 0}, {"w": 14, "d": "2027-03-18", "t": "", "k": "MP", "x": "워밍업 3km + MP 2km × 3 (휴식 1분 조깅) + 쿨다운 2km", "h": "심박 150~158, 일정한 페이스", "km": 11.4, "p": "3:31", "r": "7:04", "rm": 2000}, {"w": 14, "d": "2027-03-19", "t": "", "k": "회복", "x": "휴식 또는 쉬운 조깅 6km", "h": "심박 135 이하, 아주 편하게", "km": 6, "p": "5:16", "r": "", "rm": 0}, {"w": 14, "d": "2027-03-20", "t": "", "k": "조깅", "x": "쉬운 조깅 5km + 스트라이드 20초 × 4", "h": "심박 135~145, 대화 가능", "km": 5, "p": "4:51", "r": "", "rm": 0}, {"w": 14, "d": "2027-03-21", "t": "", "k": "대회", "x": "2027 서울 동아마라톤 42.195km  목표 2:29:00", "h": "전반 MP 유지, 30km 이후 승부", "km": 42.2, "p": "3:31", "r": "", "rm": 0}], "w": [{"w": 0, "ph": "1 더블 역치 적응", "km": 55.5, "pt": "12/10부터 더블 역치 시작. 아침 안정시 심박 52 이상이거나 훈련 준비도 20 미만이면 오후 세션 생략"}, {"w": 1, "ph": "1 더블 역치 적응", "km": 97.3, "pt": "더블 역치 적응: 반복 수를 적게. 지표 나쁜 날은 오후 세션 생략"}, {"w": 2, "ph": "1 더블 역치 적응", "km": 114.4, "pt": "반복 수 증가"}, {"w": 3, "ph": "1 더블 역치 적응", "km": 119.2, "pt": "주 115km 수준. 연말 일정 많으면 토요일 생략 가능"}, {"w": 4, "ph": "2 역치 구축", "km": 124.6, "pt": "더블 역치 양 증가. '한두 세트 더 할 수 있게' 끝내기"}, {"w": 5, "ph": "2 역치 구축", "km": 124, "pt": "역치 거리 증가"}, {"w": 6, "ph": "2 역치 구축", "km": 129.1, "pt": "주 120km 도달"}, {"w": 7, "ph": "2 역치 구축", "km": 109.4, "pt": "회복 주: 훈련량 약 20% 감소"}, {"w": 8, "ph": "2 역치 구축", "km": 133.3, "pt": "다시 주 120km+"}, {"w": 9, "ph": "2 역치 구축", "km": 131.9, "pt": "역치 단계 최대치"}, {"w": 10, "ph": "3 마라톤 특이", "km": 116.4, "pt": "일요일 하프 테스트 → 2:29 도전 여부 결정 (1:12 이내 목표)"}, {"w": 11, "ph": "3 마라톤 특이", "km": 131.4, "pt": "가장 힘든 주. 장거리 35km"}, {"w": 12, "ph": "3 마라톤 특이", "km": 128, "pt": "실전 리허설: 장거리 안에 MP 20km. 대회용 신발·보급 연습"}, {"w": 13, "ph": "4 테이퍼·대회", "km": 107.3, "pt": "테이퍼 1주차: 강도 유지, 양 약 25% 감소"}, {"w": 14, "ph": "4 테이퍼·대회", "km": 95.8, "pt": "대회 주. 3/21(일) 서울 동아마라톤. 탄수화물 로딩 목~토"}], "b": [{"d": "2026-12-10", "w": 0, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-10", "w": 0, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-11", "w": 0, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2026-12-13", "w": 0, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2026-12-14", "w": 1, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 기본기", "min": 30, "it": ["고블릿 스쿼트 3 × 8 (가볍게, 동작 익히기)", "루마니안 데드리프트 3 × 8 (덤벨)", "불가리안 스플릿 스쿼트 2 × 8/다리 (맨몸~가볍게)", "한발 카프 레이즈 3 × 12/다리 (무릎 편 상태)", "코펜하겐 플랭크 2 × 15초/쪽 (무릎 대고)", "데드버그 2 × 10"]}, {"d": "2026-12-15", "w": 1, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-15", "w": 1, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-16", "w": 1, "t": "", "at": "후", "k": "보강", "x": "보강 B · 무릎 안쪽 보호", "min": 20, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽"]}, {"d": "2026-12-17", "w": 1, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-17", "w": 1, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-18", "w": 1, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2026-12-19", "w": 1, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-20", "w": 1, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2026-12-21", "w": 2, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 기본기", "min": 30, "it": ["고블릿 스쿼트 3 × 8 (가볍게, 동작 익히기)", "루마니안 데드리프트 3 × 8 (덤벨)", "불가리안 스플릿 스쿼트 2 × 8/다리 (맨몸~가볍게)", "한발 카프 레이즈 3 × 12/다리 (무릎 편 상태)", "코펜하겐 플랭크 2 × 15초/쪽 (무릎 대고)", "데드버그 2 × 10"]}, {"d": "2026-12-22", "w": 2, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-22", "w": 2, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-23", "w": 2, "t": "", "at": "후", "k": "보강", "x": "보강 B · 무릎 안쪽 보호", "min": 20, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽"]}, {"d": "2026-12-24", "w": 2, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-24", "w": 2, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-25", "w": 2, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2026-12-26", "w": 2, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-27", "w": 2, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2026-12-28", "w": 3, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 근력", "min": 40, "it": ["백 스쿼트 또는 트랩바 데드리프트 4 × 5 (2회 남기는 무게)", "루마니안 데드리프트 3 × 6", "불가리안 스플릿 스쿼트 3 × 6/다리 (덤벨)", "한발 카프 레이즈 3 × 12/다리 (편 무릎) + 3 × 12 (굽힌 무릎)", "코펜하겐 플랭크 3 × 20초/쪽", "데드버그 2 × 10 · 팔로프 프레스 2 × 10/쪽"]}, {"d": "2026-12-29", "w": 3, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-29", "w": 3, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-30", "w": 3, "t": "", "at": "후", "k": "보강", "x": "보강 B · 안정성 + 플라이오", "min": 25, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽", "포고 점프 2 × 20", "바운딩 20m × 4 (부드럽게)"]}, {"d": "2026-12-31", "w": 3, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2026-12-31", "w": 3, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-01", "w": 3, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-01-02", "w": 3, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-03", "w": 3, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-01-04", "w": 4, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 근력", "min": 40, "it": ["백 스쿼트 또는 트랩바 데드리프트 4 × 5 (2회 남기는 무게)", "루마니안 데드리프트 3 × 6", "불가리안 스플릿 스쿼트 3 × 6/다리 (덤벨)", "한발 카프 레이즈 3 × 12/다리 (편 무릎) + 3 × 12 (굽힌 무릎)", "코펜하겐 플랭크 3 × 20초/쪽", "데드버그 2 × 10 · 팔로프 프레스 2 × 10/쪽"]}, {"d": "2027-01-05", "w": 4, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-05", "w": 4, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-06", "w": 4, "t": "", "at": "후", "k": "보강", "x": "보강 B · 안정성 + 플라이오", "min": 25, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽", "포고 점프 2 × 20", "바운딩 20m × 4 (부드럽게)"]}, {"d": "2027-01-07", "w": 4, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-07", "w": 4, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-08", "w": 4, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-01-09", "w": 4, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-10", "w": 4, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-01-11", "w": 5, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 근력", "min": 40, "it": ["백 스쿼트 또는 트랩바 데드리프트 4 × 5 (2회 남기는 무게)", "루마니안 데드리프트 3 × 6", "불가리안 스플릿 스쿼트 3 × 6/다리 (덤벨)", "한발 카프 레이즈 3 × 12/다리 (편 무릎) + 3 × 12 (굽힌 무릎)", "코펜하겐 플랭크 3 × 20초/쪽", "데드버그 2 × 10 · 팔로프 프레스 2 × 10/쪽"]}, {"d": "2027-01-12", "w": 5, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-12", "w": 5, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-13", "w": 5, "t": "", "at": "후", "k": "보강", "x": "보강 B · 안정성 + 플라이오", "min": 25, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽", "포고 점프 2 × 20", "바운딩 20m × 4 (부드럽게)"]}, {"d": "2027-01-14", "w": 5, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-14", "w": 5, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-15", "w": 5, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-01-16", "w": 5, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-17", "w": 5, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-01-18", "w": 6, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 근력", "min": 40, "it": ["백 스쿼트 또는 트랩바 데드리프트 4 × 5 (2회 남기는 무게)", "루마니안 데드리프트 3 × 6", "불가리안 스플릿 스쿼트 3 × 6/다리 (덤벨)", "한발 카프 레이즈 3 × 12/다리 (편 무릎) + 3 × 12 (굽힌 무릎)", "코펜하겐 플랭크 3 × 20초/쪽", "데드버그 2 × 10 · 팔로프 프레스 2 × 10/쪽"]}, {"d": "2027-01-19", "w": 6, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-19", "w": 6, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-20", "w": 6, "t": "", "at": "후", "k": "보강", "x": "보강 B · 안정성 + 플라이오", "min": 25, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽", "포고 점프 2 × 20", "바운딩 20m × 4 (부드럽게)"]}, {"d": "2027-01-21", "w": 6, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-21", "w": 6, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-22", "w": 6, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-01-23", "w": 6, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-24", "w": 6, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-01-25", "w": 7, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 회복 주", "min": 25, "it": ["고블릿 스쿼트 2 × 6", "루마니안 데드리프트 2 × 6", "한발 카프 레이즈 2 × 12/다리", "코펜하겐 플랭크 2 × 15초/쪽"]}, {"d": "2027-01-26", "w": 7, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-26", "w": 7, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-27", "w": 7, "t": "", "at": "후", "k": "보강", "x": "보강 B · 가볍게", "min": 12, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "사이드 플랭크 2 × 20초/쪽"]}, {"d": "2027-01-28", "w": 7, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-01-29", "w": 7, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-01-31", "w": 7, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-02-01", "w": 8, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 근력", "min": 40, "it": ["백 스쿼트 또는 트랩바 데드리프트 4 × 5 (2회 남기는 무게)", "루마니안 데드리프트 3 × 6", "불가리안 스플릿 스쿼트 3 × 6/다리 (덤벨)", "한발 카프 레이즈 3 × 12/다리 (편 무릎) + 3 × 12 (굽힌 무릎)", "코펜하겐 플랭크 3 × 20초/쪽", "데드버그 2 × 10 · 팔로프 프레스 2 × 10/쪽"]}, {"d": "2027-02-02", "w": 8, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-02", "w": 8, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-03", "w": 8, "t": "", "at": "후", "k": "보강", "x": "보강 B · 안정성 + 플라이오", "min": 25, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽", "포고 점프 2 × 20", "바운딩 20m × 4 (부드럽게)"]}, {"d": "2027-02-04", "w": 8, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-04", "w": 8, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-05", "w": 8, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-02-06", "w": 8, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-07", "w": 8, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-02-08", "w": 9, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 근력", "min": 40, "it": ["백 스쿼트 또는 트랩바 데드리프트 4 × 5 (2회 남기는 무게)", "루마니안 데드리프트 3 × 6", "불가리안 스플릿 스쿼트 3 × 6/다리 (덤벨)", "한발 카프 레이즈 3 × 12/다리 (편 무릎) + 3 × 12 (굽힌 무릎)", "코펜하겐 플랭크 3 × 20초/쪽", "데드버그 2 × 10 · 팔로프 프레스 2 × 10/쪽"]}, {"d": "2027-02-09", "w": 9, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-09", "w": 9, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-10", "w": 9, "t": "", "at": "후", "k": "보강", "x": "보강 B · 안정성 + 플라이오", "min": 25, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "티비알리스 레이즈 2 × 15", "사이드 플랭크 2 × 30초/쪽", "포고 점프 2 × 20", "바운딩 20m × 4 (부드럽게)"]}, {"d": "2027-02-11", "w": 9, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-11", "w": 9, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-12", "w": 9, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-02-13", "w": 9, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-14", "w": 9, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-02-15", "w": 10, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 유지", "min": 30, "it": ["백 스쿼트 또는 트랩바 데드리프트 3 × 3 (무겁게, 빠르게 일어서기)", "루마니안 데드리프트 2 × 5", "불가리안 스플릿 스쿼트 2 × 5/다리", "한발 카프 레이즈 2 × 12/다리", "코펜하겐 플랭크 2 × 20초/쪽"]}, {"d": "2027-02-16", "w": 10, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-16", "w": 10, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-17", "w": 10, "t": "", "at": "후", "k": "보강", "x": "보강 B · 짧게", "min": 15, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "포고 점프 2 × 15"]}, {"d": "2027-02-18", "w": 10, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-21", "w": 10, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 8, "it": ["레그 스윙 앞뒤·옆 각 10회", "글루트 브리지 10회", "A스킵 20m × 2", "스트라이드 20초 × 3"]}, {"d": "2027-02-21", "w": 10, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-02-22", "w": 11, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 유지", "min": 30, "it": ["백 스쿼트 또는 트랩바 데드리프트 3 × 3 (무겁게, 빠르게 일어서기)", "루마니안 데드리프트 2 × 5", "불가리안 스플릿 스쿼트 2 × 5/다리", "한발 카프 레이즈 2 × 12/다리", "코펜하겐 플랭크 2 × 20초/쪽"]}, {"d": "2027-02-23", "w": 11, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-23", "w": 11, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-24", "w": 11, "t": "", "at": "후", "k": "보강", "x": "보강 B · 짧게", "min": 15, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "포고 점프 2 × 15"]}, {"d": "2027-02-25", "w": 11, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-26", "w": 11, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-02-27", "w": 11, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-02-28", "w": 11, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-03-01", "w": 12, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 유지", "min": 30, "it": ["백 스쿼트 또는 트랩바 데드리프트 3 × 3 (무겁게, 빠르게 일어서기)", "루마니안 데드리프트 2 × 5", "불가리안 스플릿 스쿼트 2 × 5/다리", "한발 카프 레이즈 2 × 12/다리", "코펜하겐 플랭크 2 × 20초/쪽"]}, {"d": "2027-03-02", "w": 12, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-02", "w": 12, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-03", "w": 12, "t": "", "at": "후", "k": "보강", "x": "보강 B · 짧게", "min": 15, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "스텝다운 2 × 8/다리 (무릎이 안쪽으로 무너지지 않게)", "포고 점프 2 × 15"]}, {"d": "2027-03-04", "w": 12, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-05", "w": 12, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-03-06", "w": 12, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-07", "w": 12, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-03-08", "w": 13, "t": "", "at": "후", "k": "웨이트", "x": "웨이트 A · 테이퍼", "min": 20, "it": ["고블릿 스쿼트 2 × 5 (가볍게)", "한발 카프 레이즈 2 × 10/다리", "코펜하겐 플랭크 2 × 15초/쪽", "데드버그 2 × 8"]}, {"d": "2027-03-09", "w": 13, "t": "오전", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-09", "w": 13, "t": "오후", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-10", "w": 13, "t": "", "at": "후", "k": "보강", "x": "보강 B · 가볍게", "min": 12, "it": ["사이드 라잉 힙 어브덕션 2 × 15/쪽", "밴드 클램쉘 2 × 15/쪽", "한발 루마니안 데드리프트 2 × 8/다리", "사이드 플랭크 2 × 20초/쪽"]}, {"d": "2027-03-11", "w": 13, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-12", "w": 13, "t": "", "at": "후", "k": "코어", "x": "코어", "min": 10, "it": ["플랭크 3 × 40초", "버드독 2 × 10/쪽", "데드버그 2 × 10", "글루트 브리지 한발 2 × 10/쪽"]}, {"d": "2027-03-13", "w": 13, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "밴드 몬스터 워크 앞·옆 각 10걸음", "글루트 브리지 10회 × 2", "A스킵·B스킵 20m × 2", "발목 점프(포고) 15회"]}, {"d": "2027-03-14", "w": 13, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-03-15", "w": 14, "t": "", "at": "후", "k": "모빌리티", "x": "모빌리티·스트레칭", "min": 12, "it": ["폼롤러 종아리·허벅지 앞·엉덩이 각 1분", "고관절 굴곡근 스트레칭 40초 × 2/쪽", "내전근 스트레칭 40초 × 2", "햄스트링 가볍게 30초 × 2 (반동 없이)", "종아리 벽 스트레칭 40초 × 2/쪽"]}, {"d": "2027-03-16", "w": 14, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "글루트 브리지 10회", "A스킵 20m × 2", "스트라이드 20초 × 3"]}, {"d": "2027-03-18", "w": 14, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 10, "it": ["레그 스윙 앞뒤·옆 각 10회", "글루트 브리지 10회", "A스킵 20m × 2", "스트라이드 20초 × 3"]}, {"d": "2027-03-21", "w": 14, "t": "", "at": "전", "k": "활성화", "x": "훈련 전 활성화", "min": 8, "it": ["레그 스윙 앞뒤·옆 각 10회", "글루트 브리지 10회", "A스킵 20m × 2", "스트라이드 20초 × 3"]}]}</script>
+<script>/* 보강 운동 설명 + 직접 그린 막대 인형 애니메이션 (A↔B 두 자세를 오감).
+   각도: 절대각(도). 0=아래, 90=오른쪽(앞), 180=위, -90=왼쪽(뒤). L=가까운 쪽(진하게), R=먼 쪽(연하게).
+   pose: t 몸통, hd 머리 기울기(+), aL/aR [위팔,아래팔], lL/lR [허벅지,정강이,발], x/y 이동. */
+const EXS=(()=>{
+const S=(o)=>Object.assign({t:180,hd:0,aL:[0,0],aR:[0,0],lL:[0,0,90],lR:[0,0,90],x:0,y:0},o);
+return {
+legswing:{n:'레그 스윙',why:'고관절을 앞뒤로 크게 풀어 달리기 보폭을 준비해요.',st:['벽이나 기둥을 한 손으로 잡고 바로 서요.','바깥쪽 다리를 앞뒤로 시계추처럼 크게 흔들어요.','허리는 세우고, 다리 힘이 아니라 반동으로 편하게. 옆으로(좌우) 흔들기도 같은 방법.'],c:'허리가 같이 굽지 않게.',p:{wall:52},
+ A:S({lL:[65,45,135],lR:[0,0,90],aL:[75,90],aR:[10,20]}),B:S({lL:[-45,-55,45],lR:[0,0,90],aL:[75,90],aR:[-20,10]})},
+monster:{n:'밴드 몬스터 워크',why:'엉덩이 옆 근육(중둔근)을 깨워 무릎이 안쪽으로 무너지는 걸 막아요.',st:['무릎 위에 미니 밴드를 걸고 반쯤 앉은 자세.','밴드 장력을 유지한 채 앞으로·옆으로 작게 걸어요.','엉덩이 옆이 뜨거워지는 느낌이면 정답.'],c:'발끝과 무릎이 같은 방향을 보게.',p:{band:1},
+ A:S({t:165,lL:[30,-10,90],lR:[-15,-25,90],aL:[25,70],aR:[25,70]}),B:S({t:165,lL:[-15,-25,90],lR:[30,-10,90],aL:[25,70],aR:[25,70],x:8})},
+bridge:{n:'글루트 브리지',why:'엉덩이 근육으로 골반을 밀어 주는 힘. 달릴 때 추진력의 핵심이에요.',st:['등을 대고 누워 무릎을 세우고 발은 엉덩이 가까이.','발뒤꿈치로 바닥을 밀며 엉덩이를 들어 어깨–무릎이 일직선.','1초 멈췄다가 천천히 내려요.'],c:'허리를 꺾지 말고 엉덩이 힘으로.',
+ A:S({t:-90,hd:0,aL:[90,90],aR:[90,90],lL:[145,15,90],lR:[145,15,90]}),B:S({t:-75,aL:[90,90],aR:[90,90],lL:[110,5,90],lR:[110,5,90]})},
+bridge1:{n:'한발 글루트 브리지',why:'한쪽씩 해서 좌우 균형과 골반 안정성을 키워요.',st:['브리지 자세에서 한 다리를 앞으로 쭉 펴요.','남은 발뒤꿈치로 밀어 엉덩이를 들어요.','골반이 한쪽으로 처지지 않게 수평 유지.'],c:'허리 말고 엉덩이로.',
+ A:S({t:-90,aL:[90,90],aR:[90,90],lL:[145,15,90],lR:[125,125,160]}),B:S({t:-75,aL:[90,90],aR:[90,90],lL:[110,5,90],lR:[105,105,160]})},
+skip:{n:'A스킵 · B스킵',why:'무릎 들기와 발 착지 리듬을 익혀 달리기 자세를 다듬어요.',st:['제자리 뛰듯 깡충거리며 한쪽 무릎을 허리 높이까지.','발은 몸 바로 아래로 툭 떨어뜨리고 팔은 반대로 흔들기.','B스킵은 무릎을 든 뒤 다리를 앞으로 폈다가 끌어 내리듯.'],c:'상체는 세우고 발목은 가볍게.',
+ A:S({lL:[95,0,110],lR:[0,0,40],aL:[-40,40],aR:[45,150],y:-4}),B:S({lL:[0,0,40],lR:[95,0,110],aL:[45,150],aR:[-40,40],y:-4})},
+pogo:{n:'포고 점프 (발목 점프)',why:'아킬레스건·종아리의 탄력을 키워 같은 힘으로 더 멀리 가게 해요.',st:['무릎을 거의 펴고 발 앞꿈치로 서요.','발목 힘만으로 작고 빠르게 통통 튀어요.','바닥에 닿는 시간을 최대한 짧게.'],c:'뒤꿈치가 바닥에 쿵 닿지 않게.',
+ A:S({lL:[0,0,20],lR:[0,0,20],aL:[20,80],aR:[20,80],y:-12}),B:S({lL:[8,-5,40],lR:[8,-5,40],aL:[20,80],aR:[20,80]})},
+stride:{n:'스트라이드',why:'짧게 빠른 다리 회전을 넣어 다음 훈련(역치·스피드)을 준비해요.',st:['편하게 출발해 15~20초 동안 점점 빨라져요.','마지막 5초는 5K 레이스 정도 속도, 힘은 80%.','걸어서 완전히 회복한 뒤 다음 개.'],c:'전력 질주 아님. 가볍고 리드미컬하게.',
+ A:S({t:172,lL:[50,-5,105],lR:[-30,-110,-20],aL:[-40,40],aR:[45,150],y:-3}),B:S({t:172,lL:[-30,-110,-20],lR:[50,-5,105],aL:[45,150],aR:[-40,40],y:-3})},
+goblet:{n:'고블릿 스쿼트',why:'허벅지·엉덩이 전체 근력과 바른 스쿼트 자세를 익혀요.',st:['덤벨을 가슴 앞에 세로로 들고 어깨너비로 서요.','엉덩이를 뒤로 빼며 허벅지가 바닥과 평행할 때까지 앉아요.','발 전체로 밀며 일어서요.'],c:'무릎이 안쪽으로 모이지 않게, 등은 곧게.',p:{dbHand:1},
+ A:S({aL:[15,165],aR:[15,165]}),B:S({t:155,aL:[35,175],aR:[35,175],lL:[82,-25,90],lR:[82,-25,90]})},
+backsquat:{n:'백 스쿼트 / 트랩바 데드리프트',why:'달리기 한 걸음마다 버티는 최대 근력을 키워 후반 자세 무너짐을 줄여요.',st:['바벨을 등 위(승모근)에 올리거나 트랩바 안에 서요.','숨을 들이마셔 배에 힘을 주고 엉덩이를 뒤로 빼며 앉아요.','허벅지가 평행이 되면 빠르게 일어서요. 2회는 남기는 무게.'],c:'처음엔 가볍게, 동작이 흔들리면 무게를 줄이기.',p:{bar:1},
+ A:S({aL:[-30,150],aR:[-30,150]}),B:S({t:150,aL:[-10,150],aR:[-10,150],lL:[80,-25,90],lR:[80,-25,90]})},
+rdl:{n:'루마니안 데드리프트',why:'햄스트링·엉덩이를 늘리면서 강하게 만들어 부상 위험을 낮춰요.',st:['덤벨을 들고 서서 무릎을 살짝만 굽혀요.','엉덩이를 뒤로 밀며 상체를 숙여 덤벨이 정강이까지 내려가게.','허벅지 뒤가 당기면 엉덩이를 앞으로 밀며 일어서요.'],c:'등이 둥글게 말리지 않게.',p:{dbHand:1},
+ A:S({lL:[5,-5,90],lR:[5,-5,90]}),B:S({t:100,lL:[15,-5,90],lR:[15,-5,90],aL:[0,0],aR:[0,0],x:-6})},
+slrdl:{n:'한발 루마니안 데드리프트',why:'한 다리 균형과 엉덩이·햄스트링 힘. 착지 안정성에 직결돼요.',st:['한 발로 서서 반대 손에 덤벨(또는 맨몸).','상체를 숙이며 뒷다리를 일직선으로 들어 올려요.','몸이 T자가 되면 천천히 돌아와요.'],c:'골반이 옆으로 열리지 않게 수평 유지.',p:{dbHand:1},
+ A:S({lL:[5,-5,90],lR:[-10,-30,60]}),B:S({t:95,lL:[15,-5,90],lR:[-85,-85,-90],x:-4})},
+bulgarian:{n:'불가리안 스플릿 스쿼트',why:'한 다리 근력과 고관절 유연성. 좌우 차이를 줄여요.',st:['벤치 앞에 서서 뒷발 등을 벤치에 올려요.','앞다리로 천천히 앉아 뒷무릎이 바닥 가까이.','앞발 뒤꿈치로 밀며 일어서요.'],c:'앞무릎이 안쪽으로 꺾이지 않게.',p:{dbHand:1,boxR:1},
+ A:S({t:178,lL:[15,-5,90],lR:[-35,-75,-30]}),B:S({t:172,lL:[72,-15,90],lR:[-15,-95,-40]})},
+calf:{n:'한발 카프 레이즈',why:'종아리·아킬레스건 강화. 마라톤 후반 종아리 쥐·부상을 막아요.',st:['한 발로 서서 벽을 살짝 잡아요 (계단 끝에 서면 더 좋음).','뒤꿈치를 최대한 높이 들어 1초 멈춰요.','3초 동안 천천히 내려요. 굽힌 무릎 버전도 같은 방법.'],c:'발목이 바깥으로 꺾이지 않게.',p:{wall:40},
+ A:S({lL:[0,0,110],lR:[15,-80,-40],aL:[70,90]}),B:S({lL:[0,0,25],lR:[15,-80,-40],aL:[70,90]})},
+copenhagen:{n:'코펜하겐 플랭크',why:'허벅지 안쪽(내전근)을 강화해 무릎 안쪽(거위발) 부담을 줄여요.',st:['옆으로 누워 아래 팔꿈치로 버티고, 위 다리를 벤치에 올려요.','엉덩이를 들어 몸을 일직선으로 버텨요.','처음엔 무릎을 벤치에 대고 시작.'],c:'사타구니가 아프면 바로 중단.',p:{boxL:'anL',g:['hL',0]},
+ A:S({t:100,aL:[0,90],aR:[100,100],lL:[-82,-82,-90],lR:[-60,-10,-90]}),B:S({t:104,aL:[0,90],aR:[100,100],lL:[-78,-78,-90],lR:[-80,-80,-90]})},
+deadbug:{n:'데드버그',why:'허리를 고정한 채 팔다리를 움직이는 코어 안정성. 달릴 때 골반 흔들림을 줄여요.',st:['누워서 팔은 천장, 무릎은 90도로 들어요.','허리를 바닥에 붙인 채 반대 팔·다리를 천천히 뻗어요.','돌아와서 반대쪽.'],c:'허리가 뜨면 범위를 줄이기.',
+ A:S({t:-90,aL:[180,180],aR:[180,180],lL:[180,90,180],lR:[180,90,180]}),B:S({t:-90,aL:[-100,-100],aR:[180,180],lL:[180,90,180],lR:[100,100,170]})},
+pallof:{n:'팔로프 프레스',why:'몸통이 돌아가지 않게 버티는 힘. 팔치기에 흔들리지 않는 몸통을 만들어요.',st:['옆에 고정한 밴드(케이블)를 가슴 앞에서 두 손으로 잡아요.','몸이 돌아가지 않게 버티며 팔을 앞으로 쭉 밀어요.','2초 멈췄다 당겨 와요.'],c:'어깨가 아니라 배로 버티기.',p:{cable:1},
+ A:S({aL:[30,160],aR:[30,160],lL:[10,-10,90],lR:[-5,-15,90]}),B:S({aL:[90,90],aR:[90,90],lL:[10,-10,90],lR:[-5,-15,90]})},
+abd:{n:'사이드 라잉 힙 어브덕션',why:'엉덩이 옆 근육 강화. 무릎이 안으로 무너지는 걸 막아 거위발을 보호해요.',st:['옆으로 누워 아래 다리는 살짝 굽히고 위 다리는 쭉 펴요.','발끝을 약간 아래로 향한 채 위 다리를 45도까지 들어요.','2초 동안 천천히 내려요.'],c:'몸이 뒤로 젖혀지지 않게.',
+ A:S({t:90,aL:[80,-120],aR:[170,30],lL:[-88,-88,-90],lR:[-80,-120,-90]}),B:S({t:90,aL:[80,-120],aR:[170,30],lL:[-125,-125,-140],lR:[-80,-120,-90]})},
+clam:{n:'밴드 클램쉘',why:'엉덩이 깊은 근육을 깨워 골반·무릎 정렬을 잡아요.',st:['옆으로 누워 무릎을 굽히고 무릎 위에 밴드.','발은 붙인 채 위 무릎만 조개처럼 열어요.','골반이 뒤로 넘어가지 않게 천천히.'],c:'허리가 돌아가면 범위를 줄이기.',p:{band:1},
+ A:S({t:90,aL:[80,-120],aR:[170,30],lL:[-50,-120,-90],lR:[-50,-120,-90]}),B:S({t:90,aL:[80,-120],aR:[170,30],lL:[-105,-150,-90],lR:[-50,-120,-90]})},
+stepdown:{n:'스텝다운',why:'한 다리로 천천히 내려가는 힘. 착지 때 무릎이 안쪽으로 꺾이는 걸 바로잡아요.',st:['계단이나 박스 끝에 한 발로 서요.','반대 발을 앞으로 내밀며 3초 동안 천천히 내려가 뒤꿈치로 바닥을 톡.','다시 올라와요.'],c:'무릎이 두 번째 발가락 방향을 보게. 안쪽으로 모이면 높이를 낮추기.',p:{boxL:'toL',g:['toL',-22]},
+ A:S({lL:[0,0,90],lR:[20,20,110],aL:[30,90],aR:[30,90]}),B:S({t:168,lL:[55,-15,90],lR:[30,25,120],aL:[40,90],aR:[40,90]})},
+tib:{n:'티비알리스 레이즈',why:'정강이 앞 근육 강화. 정강이 통증 예방과 발 들어 올리기에 좋아요.',st:['벽에 등을 기대고 발은 벽에서 한 걸음 앞에.','뒤꿈치는 바닥에 두고 발끝을 최대한 들어요.','천천히 내려요.'],c:'정강이가 뻐근하면 정상, 날카로운 통증은 중단.',p:{wallBack:1},
+ A:S({t:188,lL:[22,10,90],lR:[22,10,90]}),B:S({t:188,lL:[22,10,140],lR:[22,10,140]})},
+sideplank:{n:'사이드 플랭크',why:'옆구리·엉덩이 옆 근육. 달릴 때 골반이 옆으로 처지는 걸 막아요.',st:['옆으로 누워 팔꿈치를 어깨 아래에.','엉덩이를 들어 머리–발이 일직선이 되게 버텨요.','숨은 편하게 계속 쉬기.'],c:'엉덩이가 처지면 무릎을 대고 하기.',
+ A:S({t:102,aL:[0,90],aR:[100,60],lL:[-78,-78,-90],lR:[-80,-80,-90]}),B:S({t:96,aL:[0,90],aR:[100,60],lL:[-84,-84,-90],lR:[-85,-85,-90]})},
+bound:{n:'바운딩',why:'한 걸음마다 멀리 튀어 나가는 탄력과 엉덩이 추진력.',st:['가볍게 달리다가 한 걸음씩 크게 튀어 나가요.','앞 무릎은 높이, 뒷다리는 끝까지 밀어 주기.','부드럽게 착지하며 20m 정도.'],c:'처음엔 짧게. 무릎 안쪽 통증 있으면 빼기.',
+ A:S({t:170,lL:[85,10,110],lR:[-40,-45,30],aL:[-45,40],aR:[60,150],y:-12}),B:S({t:170,lL:[-40,-45,30],lR:[85,10,110],aL:[60,150],aR:[-45,40],y:-12})},
+plank:{n:'플랭크',why:'몸통 전체를 단단하게. 후반에 상체가 무너지지 않게 해요.',st:['팔꿈치를 어깨 아래에 두고 엎드려요.','발끝으로 버티며 머리–엉덩이–발이 일직선.','배와 엉덩이에 힘을 주고 숨은 계속.'],c:'허리가 처지거나 엉덩이가 너무 올라가지 않게.',
+ A:S({t:94,aL:[0,90],aR:[0,90],lL:[-86,-86,-5],lR:[-86,-86,-5]}),B:S({t:97,aL:[0,90],aR:[0,90],lL:[-83,-83,-5],lR:[-83,-83,-5]})},
+birddog:{n:'버드독',why:'허리 안정과 대각선 연결(팔–반대 다리). 달리기 팔치기와 같은 연결이에요.',st:['네발 자세(손은 어깨 아래, 무릎은 엉덩이 아래).','반대 팔과 다리를 동시에 쭉 뻗어 수평으로.','2초 멈추고 돌아와 반대쪽.'],c:'허리가 꺾이거나 골반이 돌아가지 않게.',
+ A:S({t:90,aL:[0,0],aR:[0,0],lL:[0,-90,-90],lR:[0,-90,-90]}),B:S({t:90,aL:[0,0],aR:[92,92],lL:[0,-90,-90],lR:[-90,-90,-90]})},
+roller:{n:'폼롤러',why:'근막을 풀어 다음 날 다리를 가볍게 해요.',st:['폼롤러를 종아리(또는 허벅지 앞·엉덩이) 아래에 둬요.','손으로 몸을 받치고 천천히 앞뒤로 굴려요.','아픈 지점은 20~30초 머물며 숨 내쉬기.'],c:'뼈·관절 위는 굴리지 않기.',p:{roller:1},
+ A:S({t:205,aL:[-25,-25],aR:[-25,-25],lL:[95,95,150],lR:[100,105,150],x:6}),B:S({t:205,aL:[-25,-25],aR:[-25,-25],lL:[95,95,150],lR:[100,105,150],x:-8})},
+hipflex:{n:'고관절 굴곡근 스트레칭',why:'오래 앉아 짧아진 엉덩이 앞쪽을 늘려 보폭을 회복해요.',st:['한쪽 무릎을 바닥에 대고 반대 발은 앞에(런지 자세).','엉덩이에 힘을 주고 골반을 앞으로 살짝 밀어요.','뒷다리 허벅지 앞이 당기면 40초 유지.'],c:'허리를 젖히지 말고 골반만 앞으로.',
+ A:S({lL:[85,0,90],lR:[-25,-90,-90],aL:[20,140],aR:[20,140]}),B:S({lL:[72,-10,90],lR:[-35,-90,-90],aL:[180,180],aR:[180,180],x:4})},
+adductor:{n:'내전근 스트레칭',why:'허벅지 안쪽 유연성. 무릎 안쪽(거위발) 긴장을 풀어 줘요.',st:['다리를 넓게 벌리고 서요(정면에서 본 모습).','한쪽 무릎을 굽히며 옆으로 앉아요.','펴진 다리 안쪽이 당기면 40초 유지.'],c:'굽힌 무릎이 발끝 방향을 보게.',
+ A:S({lL:[35,-10,90],lR:[-35,-35,-90],aL:[30,90],aR:[30,90]}),B:S({t:170,lL:[60,-25,90],lR:[-55,-55,-90],aL:[30,90],aR:[30,90]})},
+ham:{n:'햄스트링 스트레칭',why:'허벅지 뒤 긴장을 부드럽게 풀어요 (장거리 뒤).',st:['한 발 뒤꿈치를 앞에 두고 발끝을 들어요.','등을 곧게 편 채 엉덩이를 뒤로 빼며 숙여요.','허벅지 뒤가 당기면 30초, 반동 없이.'],c:'통증이 아닌 당김까지만.',
+ A:S({t:170,lL:[30,30,150],lR:[8,-12,90],aL:[30,40],aR:[30,40]}),B:S({t:128,lL:[30,30,150],lR:[12,-20,90],aL:[40,50],aR:[40,50],x:-4})},
+calfstretch:{n:'종아리 벽 스트레칭',why:'종아리·아킬레스건을 늘려 회복을 도와요.',st:['벽을 두 손으로 짚고 한 발을 뒤로 빼요.','뒷발 뒤꿈치를 바닥에 붙인 채 앞무릎을 굽혀요.','종아리가 당기면 40초, 무릎 굽혀서도 한 번.'],c:'뒤꿈치가 뜨지 않게.',p:{wallHand:1},
+ A:S({t:160,aL:[115,115],aR:[115,115],lL:[18,-5,90],lR:[-25,-25,70]}),B:S({t:150,aL:[110,110],aR:[110,110],lL:[28,-10,90],lR:[-30,-30,62]})}
+};})();
+const EXMAP=[['레그 스윙','legswing'],['몬스터','monster'],['글루트 브리지 한발','bridge1'],['글루트 브리지','bridge'],['스킵','skip'],['포고','pogo'],['발목 점프','pogo'],['스트라이드','stride'],['고블릿','goblet'],['백 스쿼트','backsquat'],['트랩바','backsquat'],['한발 루마니안','slrdl'],['루마니안','rdl'],['불가리안','bulgarian'],['카프 레이즈','calf'],['코펜하겐','copenhagen'],['데드버그','deadbug'],['팔로프','pallof'],['어브덕션','abd'],['클램쉘','clam'],['스텝다운','stepdown'],['티비알리스','tib'],['사이드 플랭크','sideplank'],['바운딩','bound'],['플랭크','plank'],['버드독','birddog'],['폼롤러','roller'],['고관절 굴곡근','hipflex'],['내전근','adductor'],['햄스트링','ham'],['종아리 벽','calfstretch']];
+const exKey=t=>{for(const[k,v]of EXMAP)if(t.includes(k))return v;return null};
+
+/* ---- 막대 인형 ---- */
+const LEN={t:34,ua:17,fa:16,th:23,sh:22,ft:8,hr:7};
+const dir=a=>{const r=a*Math.PI/180;return[Math.sin(r),Math.cos(r)]};
+const at=(p,a,l)=>{const d=dir(a);return[p[0]+d[0]*l,p[1]+d[1]*l]};
+function joints(P){
+  const H=[0,0],Sh=at(H,P.t,LEN.t),Hd=at(Sh,P.t+P.hd,LEN.hr+2);
+  const arm=a=>{const e=at(Sh,a[0],LEN.ua);return[e,at(e,a[1],LEN.fa)]};
+  const leg=l=>{const k=at(H,l[0],LEN.th),an=at(k,l[1],LEN.sh);return[k,an,at(an,l[2],LEN.ft)]};
+  const [eL,hL]=arm(P.aL),[eR,hR]=arm(P.aR),[kL,anL,toL]=leg(P.lL),[kR,anR,toR]=leg(P.lR);
+  return{H,Sh,Hd,eL,hL,eR,hR,kL,anL,toL,kR,anR,toR};
+}
+function lerpPose(A,B,f){const o={};for(const k in A){const a=A[k],b=B[k];o[k]=Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*f):a+(b-a)*f}return o}
+function figSVG(ex,P){
+  const J=joints(P),pr=ex.p||{};
+  let ys=[J.Hd[1]+LEN.hr,J.Sh[1],J.H[1],J.hL[1],J.hR[1],J.eL[1],J.eR[1],J.kL[1],J.kR[1],J.anL[1],J.anR[1],J.toL[1],J.toR[1]];
+  let rol=null;if(pr.roller){const m=[(J.kL[0]+J.anL[0])/2,(J.kL[1]+J.anL[1])/2];rol=[m[0],m[1]+6];ys.push(m[1]+12)}
+  let dy;
+  if(pr.g){dy=pr.g[1]-J[pr.g[0]][1]}
+  else{dy=-Math.max(...ys.filter((v,i)=>!(pr.boxR&&(i===10||i===12))&&!(pr.boxL&&(i===9||i===11))))}
+  dy+=P.y;const dx=P.x;
+  const T=p=>[(p[0]+dx).toFixed(1),(p[1]+dy).toFixed(1)];
+  const ln=(a,b,c,w)=>{const p=T(a),q=T(b);return`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const near='var(--ink)',far='color-mix(in srgb,var(--ink) 38%,transparent)';
+  let g='';
+  // props (behind)
+  if(pr.wall)g+=`<rect x="${pr.wall}" y="-95" width="6" height="95" fill="var(--line)"/>`;
+  if(pr.wallBack){const s=T(J.Sh);g+=`<rect x="${(+s[0]-10).toFixed(1)}" y="-95" width="6" height="95" fill="var(--line)"/>`}
+  if(pr.wallHand){const h=T(J.hL);g+=`<rect x="${(+h[0]+1).toFixed(1)}" y="-95" width="6" height="95" fill="var(--line)"/>`}
+  const box=j=>{const a=T(J[j]);const top=+a[1]+1;return`<rect x="${(+a[0]-14).toFixed(1)}" y="${top.toFixed(1)}" width="28" height="${Math.max(0,-top).toFixed(1)}" rx="2" fill="color-mix(in srgb,var(--lng) 25%,transparent)" stroke="var(--lng)" stroke-width="1"/>`};
+  if(pr.boxR)g+=box('toR');if(pr.boxL)g+=box(pr.boxL);
+  if(pr.cable){const h=T(J.hL);g+=`<rect x="-72" y="-60" width="5" height="60" fill="var(--line)"/><line x1="-67" y1="${h[1]}" x2="${h[0]}" y2="${h[1]}" stroke="var(--spd)" stroke-width="2"/>`}
+  if(rol){const r=T(rol);g+=`<circle cx="${r[0]}" cy="${r[1]}" r="6" fill="color-mix(in srgb,var(--lng) 35%,transparent)" stroke="var(--lng)"/>`}
+  // far limbs
+  g+=ln(J.Sh,J.eR,far,4)+ln(J.eR,J.hR,far,4)+ln(J.H,J.kR,far,5)+ln(J.kR,J.anR,far,5)+ln(J.anR,J.toR,far,4);
+  // body
+  g+=ln(J.H,J.Sh,near,6);const hd=T(J.Hd);g+=`<circle cx="${hd[0]}" cy="${hd[1]}" r="${LEN.hr}" fill="var(--ink)"/>`;
+  g+=ln(J.H,J.kL,near,5)+ln(J.kL,J.anL,near,5)+ln(J.anL,J.toL,near,4)+ln(J.Sh,J.eL,near,4)+ln(J.eL,J.hL,near,4);
+  if(pr.band){const a=T([(J.kL[0]*.7+J.H[0]*.3),(J.kL[1]*.7+J.H[1]*.3)]),b=T([(J.kR[0]*.7+J.H[0]*.3),(J.kR[1]*.7+J.H[1]*.3)]);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--spd)" stroke-width="3.5" stroke-linecap="round"/>`}
+  if(pr.dbHand){const h=T(J.hL);g+=`<rect x="${(+h[0]-7).toFixed(1)}" y="${(+h[1]-2.5).toFixed(1)}" width="14" height="5" rx="2" fill="var(--red)"/>`}
+  if(pr.bar){const s=T(J.Sh);g+=`<circle cx="${s[0]}" cy="${(+s[1]-2).toFixed(1)}" r="9" fill="none" stroke="var(--red)" stroke-width="3"/>`}
+  return `<line x1="-80" y1="0" x2="80" y2="0" stroke="var(--line)" stroke-width="2"/>`+g;
+}
+</script>
+<script>
+{
+const P=JSON.parse(document.getElementById('plan').textContent);
+const RACE='2027-03-21';
+const COL={'역치':'var(--thr)','스피드':'var(--spd)','장거리':'var(--lng)','MP':'var(--mp)','대회':'var(--race)','테스트':'var(--race)','조깅':'var(--jog)','회복':'var(--rec)'};
+const PHC={'1 더블 역치 적응':'#7fb3e8','2 역치 구축':'#2f9e5b','3 마라톤 특이':'#d9a600','4 테이퍼·대회':'#d6332c'};
+const DOW=['월','화','수','목','금','토','일'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const byDay={};for(const s of P.s)(byDay[s.d]=byDay[s.d]||[]).push(s);
+const bDay={};for(const b of P.b||[])(bDay[b.d]=bDay[b.d]||[]).push(b);
+const BCOL={'활성화':'#6aa84f','웨이트':'#3d5a99','보강':'#c0703a','코어':'#b8962e','모빌리티':'#8a8f94'};
+const bHTML=b=>`<details class="bx" style="--c:${BCOL[b.k]}"><summary><span class="bt">${esc(b.at==='전'?'훈련 전':'훈련 후')}</span><b>${esc(b.x)}</b><span class="bm">${esc(b.min)}분 ▾</span></summary><p class="exh">운동 이름을 누르면 동작 그림과 설명이 나와요.</p><ol>${b.it.map(t=>`<li>${t.split(' · ').map(part=>{const k=exKey(part);return k?`<button class="exb" data-ex="${k}">${esc(part)} <span aria-hidden="true">▶</span></button>`:esc(part)}).join(' · ')}</li>`).join('')}</ol></details>`;
+const wkOf=w=>P.w.find(x=>x.w===w);
+const now=new Date();const TODAY=ymd(now);
+const first=P.s[0].d;
+let act={},status=null,db=null,synced=false,openRun=null;
+let sel=TODAY<first?first:(TODAY>RACE?RACE:TODAY);
+let view=parse(sel);view.setDate(1);
+const V=document.getElementById('view');
+const lbl=s=>s.k+(s.t?' · '+s.t:'');
+const dayKm=d=>(byDay[d]||[]).reduce((a,s)=>a+s.km,0);
+const fmtD=d=>{const t=parse(d);return (t.getMonth()+1)+'월 '+t.getDate()+'일 ('+DOW[(t.getDay()+6)%7]+')'};
+const weekStart=w=>w===0?'2026-12-10':ymd(new Date(2026,11,14+7*(w-1)));
+
+function verdict(){
+  if(!status||status.date!==TODAY)return null;
+  const bad=[status.rhr>=52,status.hrv!=null&&status.hrv<40,status.readiness!=null&&status.readiness<20].filter(Boolean).length;
+  return bad>=2?['오늘은 쉬엄쉬엄! 오전도 쉬운 조깅','#fde2df']:bad===1?['오후 역치는 쉬어가요','#fff1d6']:['계획대로 가요!','#dff3e6'];
+}
+function sessHTML(d){
+  const ss=byDay[d]||[];
+  const bb=bDay[d]||[];const pre=s=>bb.filter(b=>b.at==='전'&&b.t===s.t).map(bHTML).join(''),post=bb.filter(b=>b.at==='후').map(bHTML).join('');
+  return ss.length?ss.map(s=>pre(s)+`<div class="ss" style="border-left-color:${COL[s.k]}"><div class="hd"><b>${esc(s.k)}</b><span>${esc(s.t)}</span></div><p>${esc(s.x)}</p><div class="f3">${s.p?`<div><span class="num">${esc(s.p)}</span>목표 /km</div>`:''}${s.r?`<div><span class="num">${esc(s.r)}</span>${esc(s.rm>=1000?s.rm/1000+'km':s.rm+'m')} 1회</div>`:''}<div><span class="num">${esc(s.km)}</span>km</div></div><div class="hr">${esc(s.h)}</div></div>`).join('')+post:'<p class="empty">훈련 일정이 없는 날이에요. 푹 쉬어요.</p>';
+}
+const secs=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
+const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const planKm=d=>dayKm(d);
+function mark(d){const a=act[d];if(!a)return '';const pk=planKm(d);const r=pk?a.km/pk:1;return `<span class="ok" style="background:${!pk?'var(--lng)':r>=.8?'var(--thr)':'var(--spd)'}"></span>`}
+function repsHTML(d,run){
+  const tg=(byDay[d]||[]).filter(s=>s.p&&s.rm&&['역치','스피드','MP'].includes(s.k));
+  if(!run.lp||!tg.length)return '';
+  const tp=Math.max(...tg.map(s=>secs(s.p)));
+  const reps=run.lp.filter(l=>l[0]>=150&&l[1]>0&&l[1]/l[0]*1000<=tp+20);
+  if(!reps.length)return '';
+  const avg=reps.reduce((a,l)=>a+l[1]/l[0]*1000,0)/reps.length;const diff=Math.round(avg-tp);
+  return `<div class="reps">${reps.map(l=>`<span>${l[0]>=1000?esc((l[0]/1000).toFixed(1))+'km ':esc(l[0])+'m '}<b class="num">${esc(l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</b>${l[2]?' · '+esc(Math.round(l[2])):''}</span>`).join('')}</div><div class="hr">반복 ${reps.length}개 평균 <b>${esc(mmss(avg))}/km</b> · 목표 ${esc(mmss(tp))} 대비 ${diff===0?'정확히 목표':diff<0?esc(-diff)+'초 빠름':esc(diff)+'초 느림'}</div>`;
+}
+
+const WXK={'Unknown':'','Clear':'맑음','Fair':'맑음','Sunny':'맑음','Mostly Clear':'대체로 맑음','Mostly Sunny':'대체로 맑음','Partly Cloudy':'구름 조금','Mostly Cloudy':'구름 많음','Cloudy':'흐림','Overcast':'흐림','Light Rain':'약한 비','Rain':'비','Heavy Rain':'강한 비','Drizzle':'이슬비','Showers':'소나기','Light Snow':'약한 눈','Snow':'눈','Fog':'안개','Haze':'연무','Mist':'옅은 안개','Windy':'바람','Thunderstorms':'뇌우'};
+const n1=v=>v==null?'–':esc(v);
+
+const HRMAX=178;
+const CMV={good:['목표에 좋은 방향','var(--thr)','👍'],more:['여유 있음 · 다음엔 더','var(--lng)','➕'],warn:['주의','var(--spd)','⚠️']};
+const zoneOf=hr=>{const r=hr/HRMAX;return r<.75?'Z1 회복·쉬운':r<.83?'Z2 지구력':r<.88?'Z3 마라톤':r<.92?'Z4 역치':'Z5 고강도'};
+function coachHTML(x){
+  if(!x.cm)return `<div class="cm pend"><b>코치 한마디</b> 다음 업데이트 때 코칭이 달려요.</div>`;
+  const v=CMV[x.cm.v]||CMV.good;
+  return `<div class="cm" style="--c:${v[1]}"><b>${v[2]} 코치 한마디 · ${esc(v[0])}</b><p>${esc(x.cm.t)}</p></div>`;
+}
+function analysisHTML(x){
+  const out=[];
+  if(x.hr)out.push(`평균 심박 <b>${Math.round(x.hr)}</b> = 최대(${HRMAX})의 <b>${Math.round(x.hr/HRMAX*100)}%</b> · ${zoneOf(x.hr)}`);
+  if(x.mx)out.push(`최고 심박 <b>${Math.round(x.mx)}</b> (${Math.round(x.mx/HRMAX*100)}%)${x.mx/HRMAX>=.95?' · 한계 근처':''}`);
+  const k=(x.kms||[]).filter(r=>r[0]>=900&&r[2]);
+  if(k.length>=4){const h=Math.floor(k.length/2),a=k.slice(0,h),b=k.slice(-h),av=(arr,i)=>arr.reduce((t,r)=>t+(i===1?r[1]/r[0]*1000:r[i]),0)/arr.length;
+    const dh=Math.round(av(b,2)-av(a,2)),dp=Math.round(av(b,1)-av(a,1));
+    out.push(`전반→후반: 심박 ${dh>=0?'+':''}${dh}, 페이스 ${dp===0?'같음':dp<0?(-dp)+'초 빨라짐':dp+'초 느려짐'}${dh>=10&&dp>=-3?' · 심박 드리프트 큼':''}`)}
+  if(x.cd)out.push(`케이던스 <b>${x.cd}</b>${x.st?` · 보폭 <b>${x.st}m</b>`:''} (2:29 페이스 참고: 약 185~190 × 1.5m)`);
+  return out.length?`<ul class="an">${out.map(t=>`<li>${t}</li>`).join('')}</ul>`:'';
+}
+function runDetail(x){
+  let h=analysisHTML(x)+`<div class="kv"><div><span>시간</span><b>${esc(hms(x.s))}</b></div><div><span>케이던스</span><b>${n1(x.cd)}<small> spm</small></b></div><div><span>보폭</span><b>${n1(x.st)}<small> m</small></b></div><div><span>트레이닝 부하</span><b>${n1(x.ld)}</b></div></div>`;
+  if(x.wx){const w=x.wx;h+=`<div class="wx"><b>날씨</b> ${esc(w.d in WXK?WXK[w.d]:(w.d||''))} · <b>${n1(w.t)}°C</b>${w.f!=null?` (체감 ${esc(w.f)}°C)`:''}${w.h!=null?` · 습도 ${esc(w.h)}%`:''}${w.w!=null?` · 바람 ${esc(w.wd?String(w.wd).toUpperCase()+' ':'')}${esc(w.w)}m/s`:''}</div>`}
+  else if(/treadmill|indoor/.test(x.ty||''))h+=`<div class="wx">실내 운동이라 날씨 정보가 없어요.</div>`;
+  if(x.lp&&x.lp.length){h+=`<h3>랩</h3><div class="tw"><table class="tbl"><thead><tr><th>랩</th><th>거리</th><th>시간</th><th>페이스</th><th>심박</th><th>최대</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.lp.map((l,k)=>`<tr${l[3]==='REST'||l[3]==='RECOVERY'?' class="rest"':''}><td>${k+1}</td><td>${l[0]>=1000?esc((l[0]/1000).toFixed(2))+'km':esc(l[0])+'m'}</td><td>${esc(l[1]<600&&l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</td><td><b>${l[0]>0?esc(mmss(l[1]/l[0]*1000)):'–'}</b></td><td>${n1(l[2])}</td><td>${n1(l[6])}</td><td>${n1(l[4])}</td><td>${n1(l[5])}</td></tr>`).join('')}</tbody></table></div>`}
+  if(x.kms&&x.kms.length){const ps=x.kms.map(k=>k[1]/k[0]*1000),mn=Math.min(...ps),mx=Math.max(...ps);
+    h+=`<h3>1km 구간</h3><div class="tw"><table class="tbl"><thead><tr><th>km</th><th>페이스</th><th></th><th>심박</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.kms.map((k,i)=>{const pc=k[1]/k[0]*1000;return `<tr><td>${k[0]<990?esc((i+k[0]/1000).toFixed(2)):i+1}</td><td><b>${esc(mmss(pc))}</b></td><td class="pb"><i style="width:${mx>mn?Math.round(100-(pc-mn)/(mx-mn)*70):100}%"></i></td><td>${n1(k[2])}</td><td>${n1(k[3])}</td><td>${n1(k[4])}</td></tr>`}).join('')}</tbody></table></div>`}
+  if(!(x.lp&&x.lp.length)&&!(x.kms&&x.kms.length))h+=`<p class="foot">랩·1km 구간·날씨는 다음 Garmin 동기화 후 들어와요 (최근 3주 운동).</p>`;
+  return h;
+}
+function actualHTML(d){
+  const a=act[d];const pk=planKm(d);
+  if(!a&&window.LOCKED&&d<=TODAY)return `<p class="empty">🔒 ${window.LOCKED==='bad'?'기록을 열지 못했어요. 비밀 링크로 다시 열어 주세요.':'Garmin 기록은 비밀 링크로 한 번 열면 보여요.'}</p>`;
+  if(!a){return `<p class="empty">${d>TODAY?'아직 훈련 전이에요.':d===TODAY?'오늘 기록은 다음 Garmin 동기화 때 들어와요.':synced?'Garmin 기록이 없어요.':'Garmin 기록을 불러오는 중이에요.'}</p>`}
+  const r=pk?Math.min(1,a.km/pk):1;
+  let h=`<div class="cmp"><div><span class="num">${esc(pk?Math.round(pk*10)/10:'-')}</span>계획 km</div><div><span class="num">${esc(a.km)}</span>실제 km</div><div><span class="num">${pk?esc(Math.round(a.km/pk*100))+'%':'-'}</span>달성</div></div><div class="bar2"><span style="width:${(r*100).toFixed(0)}%;background:${!pk?'var(--lng)':a.km/pk>=.8?'var(--thr)':'var(--spd)'}"></span></div>`;
+  h+=a.runs.map((x,i)=>({x,i})).sort((u,v)=>u.x.tm<v.x.tm?-1:1).map(({x,i})=>`<details class="run" id="run-${d}-${i}"${openRun===d+'-'+i||a.runs.length===1&&openRun===d+'-*'?' open':''}><summary><div class="rh"><b>${esc(x.tm)}</b><span>${esc(TYN[x.ty]||x.nm)}</span><em>자세히</em></div><div class="f3"><div><span class="num">${esc(x.km)}</span>km</div><div><span class="num">${esc(x.p)}</span>/km</div><div><span class="num">${esc(x.hr?Math.round(x.hr):'-')}</span>평균 심박</div><div><span class="num">${esc(x.mx?Math.round(x.mx):'-')}</span>최대</div></div>${coachHTML(x)}</summary>${runDetail(x)}</details>${repsHTML(d,x)}`).join('');
+  if(a.rhr!=null)h+=`<div class="hr">그날 아침: 안정시 심박 ${esc(a.rhr)} · HRV ${esc(a.hrv??'-')} · 준비도 ${esc(a.rd??'-')}</div>`;
+  return h;
+}
+function weekLine(d){const ss=byDay[d]||[];const w=ss.length?wkOf(ss[0].w):null;return w?`${w.w?w.w+'주차':'시작 주'} · ${esc(w.ph)} · 주간 ${esc(w.km)}km`:'계획 기간 밖이에요'}
+
+
+const MENTAL={
+ '역치':['빠르게가 아니라 정확하게. 오늘은 목표 페이스를 지키는 사람이 이긴다.','편안하게 힘든 느낌, 그 선을 넘지 않는 것이 오늘의 실력이다.','한 세트 더 할 수 있을 만큼 남기고 끝낸다. 그게 역치 훈련의 핵심.','숨은 깊게, 어깨는 내리고, 리듬은 일정하게.','오늘 지킨 3:4x 페이스가 3월 21일의 3:3x가 된다.','마지막 반복이 첫 반복과 같은 페이스면 오늘은 성공이다.','욕심은 다음 주에 쓰자. 오늘은 계획한 만큼만.'],
+ '스피드':['짧고 빠르게. 다리가 빠름을 기억하게 하는 날.','힘으로 밀지 말고 팔과 케이던스로 가볍게.','반복 사이 휴식도 훈련이다. 다음 반복을 위해 제대로 쉰다.','마지막 두 개가 진짜 훈련이다. 자세가 무너지지 않게.','빠른 다리는 마라톤 페이스를 편하게 만든다.','첫 반복은 참고, 마지막 반복은 꺼낸다.'],
+ '장거리':['오늘은 시간과 친해지는 날. 서두를 이유가 없다.','처음 10km는 너무 쉽다 싶을 만큼. 후반의 나를 위해 아껴 둔다.','지루함을 견디는 힘도 마라톤 근육이다.','한 걸음씩, 한 km씩. 큰 숫자는 잘게 나누면 작아진다.','급수와 보급도 연습이다. 대회 날처럼 챙긴다.','30km 이후의 나는 오늘의 내가 만든다.'],
+ 'MP':['이 페이스가 대회 날의 집이다. 몸에 익힌다.','3:32는 빠른 게 아니라 익숙한 것이 되어야 한다.','편안함 속의 집중. 페이스를 느끼고, 시계는 확인만.','힘이 남아도 올리지 않는다. 절제가 곧 레이스 운영이다.','2:29의 리듬을 오늘 한 번 더 몸에 새긴다.'],
+ '회복':['쉬운 날을 쉽게 뛰는 것, 그것도 훈련이다.','오늘의 느린 걸음이 내일의 빠른 걸음을 만든다.','심박은 낮게, 마음은 가볍게. 회복이 오늘의 목표.','페이스는 잊고 몸 상태에 귀 기울이는 날.','강한 날을 강하게 하려면 쉬운 날은 정말 쉬워야 한다.'],
+ '테스트':['기록이 아니라 정보를 얻는 날. 결과를 담담하게 받아들인다.','초반 5km는 참고, 후반에 확인한다.','지금까지 쌓은 것을 믿는다. 오늘은 꺼내 보기만 하면 된다.'],
+ '대회':['준비는 끝났다. 이제 즐기기만 하면 된다.','처음 5km는 참고, 30km까지는 운영하고, 그다음부터 달린다.','한 km씩만 생각한다. 지금 이 km에 집중.','수많은 새벽 훈련이 오늘 내 다리 안에 있다.'],
+ '휴식':['쉬는 것도 훈련 계획의 일부다. 죄책감은 내려놓는다.','몸은 쉬는 동안 강해진다. 오늘은 잘 먹고 잘 자기.','내일을 위해 오늘은 충전.']
+};
+MENTAL['조깅']=MENTAL['회복'];
+function mentalHTML(d){
+  const ss=byDay[d]||[];const n=Math.round(parse(d).getTime()/864e5);
+  if(!ss.length){const a=MENTAL['휴식'];return `<div class="mt"><small>휴식</small><p>${esc(a[n%a.length])}</p></div>`}
+  return ss.map((s,i)=>{const a=MENTAL[s.k]||MENTAL['회복'];return `<div class="mt" style="border-left-color:${COL[s.k]}"><small>${esc(lbl(s))}</small><p>${esc(a[(n+i*3)%a.length])}</p></div>`}).join('');
+}
+function rToday(){
+  const v=verdict();const ss=byDay[TODAY]||[];
+  const msg=v?v[0]:ss.length?'오늘도 힘내요!':'오늘은 쉬는 날!';
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);const tk=ymd(tm);
+  let h=`<div class="card hero"><svg viewBox="0 0 120 130" aria-hidden="true"><path d="M38 128l6-30h32l6 30z" fill="#fff"/><path d="M44 98h32l-2 10H46z" fill="#2f6fd0"/><g class="arm"><path d="M74 92l18-18" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/></g><path d="M46 92l-14 10" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/><use href="#kid-face" transform="translate(10 0) scale(1)"/></svg><div><div class="bub">${esc(msg)}<small>${esc(fmtD(TODAY))}</small></div><div class="dd num" style="margin-top:8px">${esc(document.getElementById('dday').textContent)}</div></div></div>`;
+  h+=`<h2>오늘의 훈련</h2><div class="card">${sessHTML(TODAY)}</div>`;
+  h+=`<h2>오늘의 멘탈</h2><div class="card">${mentalHTML(TODAY)}</div>`;
+  if(status&&status.date===TODAY)h+=`<h2>오늘 컨디션</h2><div class="card"><div class="cond"><div><span class="num">${esc(status.rhr)}</span>안정시 심박</div><div><span class="num">${esc(status.hrv)}</span>야간 HRV</div><div><span class="num">${esc(status.readiness)}</span>훈련 준비도</div></div><div class="verdict" style="background:${v[1]};color:#1b1b1b">${esc(v[0])}</div></div>`;
+  h+=`<h2>오늘 실제 · Garmin</h2><div class="card">${actualHTML(TODAY)}</div>`;
+  h+=`<h2>내일 · ${esc(fmtD(tk))}</h2><div class="card">${sessHTML(tk)}</div>`;
+  V.innerHTML=h;
+}
+const hms=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const TYN={running:'러닝',track_running:'트랙',treadmill_running:'트레드밀',trail_running:'트레일',indoor_running:'실내'};
+function rCal(){
+  const y=view.getFullYear(),m=view.getMonth();
+  const onT=view.getFullYear()===now.getFullYear()&&view.getMonth()===now.getMonth();
+  let h=`<div class="nav"><button class="tb${onT?' on':''}" id="go">오늘</button><button class="ib" id="pv" aria-label="이전 달">‹</button><button class="ib" id="nx" aria-label="다음 달">›</button><span class="tl">${y}년 ${m+1}월</span></div><div class="cal">`+['일','월','화','수','목','금','토'].map((d,i)=>`<div class="dh"${i===0?' style="color:var(--race)"':''}>${d}</div>`).join('')+'<div class="dh wt"><span class="wf">주간 합계</span><span class="wn">합계</span></div>';
+  const d=new Date(y,m,1);d.setDate(1-d.getDay());
+  let mN=0,mKm=0,mS=0,mPk=0;
+  for(let r=0;r<6;r++){let pk=0,ak=0,as=0;
+    for(let c=0;c<7;c++){const k=ymd(d),ss=byDay[k]||[],a=act[k],dk=dayKm(k),inM=d.getMonth()===m;
+      pk+=dk;if(a){ak+=a.km;as+=a.runs.reduce((t,x)=>t+(x.s||0),0)}
+      if(inM){mPk+=dk;if(a){mN+=a.runs.length;mKm+=a.km;mS+=a.runs.reduce((t,x)=>t+(x.s||0),0)}}
+      const cl=['cell'];if(!inM)cl.push('out');if(k===TODAY)cl.push('td');if(k===sel)cl.push('sel');
+      const ac=a?(!dk?'var(--lng)':a.km/dk>=.8?'var(--thr)':'var(--spd)'):'';
+      let t=ss.map(s=>`<span class="pt" style="--c:${COL[s.k]}"><span class="wf"><b>${esc(s.k)}</b>${s.t?' '+esc(s.t):''}<br>${esc(s.km)}km${s.p?' · '+esc(s.p):''}</span><span class="wn">${esc(Math.round(s.km))}</span></span>`).join('');
+      t+=(bDay[k]||[]).filter(b=>b.k!=='활성화').map(b=>`<span class="pt bk" style="--c:${BCOL[b.k]}"><span class="wf"><b>${esc(b.k)}</b> ${esc(b.min)}분</span><span class="wn">${esc(b.k[0])}</span></span>`).join('');
+      if(a){t+=a.runs.map((x,i)=>({x,i})).sort((u,v)=>u.x.tm<v.x.tm?-1:1).map(({x,i})=>`<span class="at wf" data-i="${i}" style="--c:${ac}">${x.cm&&CMV[x.cm.v]?CMV[x.cm.v][2]+' ':''}<b>${esc(TYN[x.ty]||x.nm)}</b> ${esc(x.km)}km<br>${esc(hms(x.s))} · ${esc(x.p)}</span>`).join('');
+        t+=`<span class="at wn" style="--c:${ac}">${esc(Math.round(a.km))}</span>`}
+      h+=`<button class="${cl.join(' ')}" data-d="${k}" aria-label="${esc(fmtD(k))} ${esc(ss.map(lbl).join(', '))}${a?' 실제 '+esc(a.km)+'km':''}"><span class="dn num">${d.getDate()}</span>${t}</button>`;
+      d.setDate(d.getDate()+1)}
+    const pct=pk?Math.round(ak/pk*100):null;
+    h+=`<div class="wk"><div><span>계획</span><b>${pk?esc(Math.round(pk*10)/10):'–'}<small class="u"> km</small></b></div><div><span>실제</span><b>${ak?esc(Math.round(ak*10)/10):'–'}<small class="u"> km</small></b></div><div class="wf"><span>시간</span><b>${as?esc(hms(as)):'–'}</b></div>${pct!=null&&ak?`<div><span>달성</span><b>${esc(pct)}%</b></div>`:''}</div>`;
+    if(r>=3&&d.getMonth()!==m)break}
+  h+=`</div><div class="mtot"><span><b>${m+1}월 합계</b></span><span>활동 <b>${mN}</b></span><span>실제 <b>${esc(Math.round(mKm*100)/100)} km</b></span><span>시간 <b>${esc(hms(mS))}</b></span><span>계획 <b>${esc(Math.round(mPk*10)/10)} km</b></span></div>`;
+  h+='<p class="leg"><span><i style="background:var(--thr)"></i>역치</span><span><i style="background:var(--spd)"></i>스피드</span><span><i style="background:var(--lng)"></i>장거리</span><span><i style="background:var(--mp)"></i>MP</span><span><i style="background:var(--race)"></i>대회·테스트</span><span><i style="background:var(--jog)"></i>조깅·회복</span><span><i style="background:#3d5a99"></i>웨이트</span><span><i style="background:#c0703a"></i>보강</span><span><i style="background:#b8962e"></i>코어</span><span><i style="background:#8a8f94"></i>모빌리티</span><span>· 테두리 박스 = Garmin 실제 (초록 80%↑, 주황 80%↓)</span></p>';
+  h+=`<h2 id="dsel">${esc(fmtD(sel))}</h2><p class="foot">${weekLine(sel)}</p><h2>계획</h2><div class="card">${sessHTML(sel)}</div><h2>오늘의 멘탈</h2><div class="card">${mentalHTML(sel)}</div><h2>실제 · Garmin</h2><div class="card">${actualHTML(sel)}</div>`;
+  V.innerHTML=h;
+  document.getElementById('pv').onclick=()=>{view.setMonth(view.getMonth()-1);rCal()};
+  document.getElementById('nx').onclick=()=>{view.setMonth(view.getMonth()+1);rCal()};
+  document.getElementById('go').onclick=()=>{sel=TODAY;view=new Date(now.getFullYear(),now.getMonth(),1);rCal()};
+}
+function rWeeks(){
+  const mx=Math.max(...P.w.map(w=>w.km));
+  let h='<h2>주간 계획</h2><div class="card">';
+  for(const w of P.w){const s=weekStart(w.w),e=ymd(new Date(parse(s).getTime()+(w.w===0?3:6)*864e5));const cur=TODAY>=s&&TODAY<=e;
+    h+=`<button class="wl${cur?' now':''}" data-w="${w.w}"><span class="num">${w.w}</span><b>${esc(parse(s).getMonth()+1+'/'+parse(s).getDate())}~${esc(parse(e).getMonth()+1+'/'+parse(e).getDate())} · ${esc(w.ph)}</b><span class="bg"><span style="width:${(w.km/mx*100).toFixed(1)}%;background:${PHC[w.ph]||'var(--jog)'}"></span></span><small>${esc(w.km)}km · ${esc(w.pt)}</small></button>`}
+  V.innerHTML=h+'</div><p class="foot">주를 누르면 캘린더에서 그 주를 보여 줘요.</p>';
+}
+const tab=()=>({'#today':'today','#weeks':'weeks'}[location.hash]||'calendar');
+
+let exTimer=null;
+function openEx(k){
+  const e=EXS[k];if(!e)return;
+  const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const yt='https://www.youtube.com/results?search_query='+encodeURIComponent(e.n.split(' (')[0].split(' / ')[0]+' 운동 방법');
+  const m=document.getElementById('exm');
+  m.innerHTML=`<div class="exc" role="dialog" aria-modal="true" aria-labelledby="ext"><div class="exhd"><b id="ext">${esc(e.n)}</b><button class="exx" aria-label="닫기">✕</button></div>
+  ${red?`<div class="exfig2"><figure><svg viewBox="-80 -115 160 123">${figSVG(e,e.A)}</svg><figcaption>시작</figcaption></figure><figure><svg viewBox="-80 -115 160 123">${figSVG(e,e.B)}</svg><figcaption>끝</figcaption></figure></div>`:`<svg class="exfig" id="exsvg" viewBox="-80 -115 160 123" role="img" aria-label="${esc(e.n)} 동작 그림"></svg>`}
+  <p class="exwhy"><b>왜 하나요?</b> ${esc(e.why)}</p><ol class="exst">${e.st.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="exc2">⚠️ ${esc(e.c)}</p>
+  <a class="exyt" href="${yt}" target="_blank" rel="noopener">▶ 영상으로 보기 (YouTube 검색)</a></div>`;
+  m.hidden=false;document.body.classList.add('noscroll');
+  m.querySelector('.exx').onclick=closeEx;m.querySelector('.exx').focus();
+  if(!red){const sv=document.getElementById('exsvg'),t0=performance.now();
+    const tick=now=>{const f=(1-Math.cos((now-t0)/2400*2*Math.PI))/2;sv.innerHTML=figSVG(e,lerpPose(e.A,e.B,f));exTimer=requestAnimationFrame(tick)};exTimer=requestAnimationFrame(tick)}
+}
+function closeEx(){cancelAnimationFrame(exTimer);const m=document.getElementById('exm');m.hidden=true;m.innerHTML='';document.body.classList.remove('noscroll')}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.exb');if(b){ev.preventDefault();openEx(b.dataset.ex);return}if(ev.target.id==='exm')closeEx()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!document.getElementById('exm').hidden)closeEx()});
+function route(){
+  for(const v of Object.values(act))if(v&&v.cm)for(const r of v.runs||[])r.cm=v.cm[r.tm]||r.cm;
+  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  ({today:rToday,calendar:rCal,weeks:rWeeks})[t]();V.scrollTop=0;
+}
+V.addEventListener('click',e=>{
+  const c=e.target.closest('.cell');if(c){sel=c.dataset.d;const ti=e.target.closest('.at');openRun=ti&&ti.dataset.i!=null?sel+'-'+ti.dataset.i:sel+'-*';const d=parse(sel);if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);rCal();(document.querySelector('.run[open]')||document.getElementById('dsel'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  const w=e.target.closest('.wl');if(w){sel=weekStart(+w.dataset.w);const d=parse(sel);view=new Date(d.getFullYear(),d.getMonth(),1);location.hash='calendar'}
+});
+addEventListener('hashchange',route);
+const dd=Math.round((parse(RACE)-parse(TODAY))/864e5);
+document.getElementById('dday').textContent=dd>0?'D-'+dd:dd===0?'D-DAY':'완주!';
+route();
+(async()=>{
+  const LS='rc_key',m=location.hash.match(/k=([A-Za-z0-9_-]+)/);
+  if(m){localStorage.setItem(LS,m[1]);history.replaceState(null,'',location.pathname+location.search)}
+  const k=localStorage.getItem(LS);
+  if(!k){window.LOCKED=true;synced=true;route();return}
+  const b=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+  try{
+    const r=await fetch('data.enc.json',{cache:'no-store'});const j=await r.json();
+    const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);
+    const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(j.iv)},key,b(j.ct))));
+    act=d.actual||{};status=d.status||null;window.LOCKED=false;
+  }catch(e){window.LOCKED='bad'}
+  synced=true;route();
+})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
