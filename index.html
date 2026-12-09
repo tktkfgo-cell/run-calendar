@@ -61,6 +61,7 @@ h2:first-child{margin-top:0}
 .f3{display:flex;gap:20px;flex-wrap:wrap}
 .f3 div{font-size:11.5px;color:var(--mute)}
 .f3 .num{display:block;font-size:28px;line-height:1;color:var(--ink)}
+.f3 .tmk{display:block;font-size:11px;color:var(--mute);margin:2px 0 1px}.pt .tmk{font-size:.85em;opacity:.75}
 .hr{font-size:11.5px;color:var(--mute);margin-top:6px}
 .wx .wnow{display:flex;align-items:center;gap:12px}.wx .ic{font-size:40px;line-height:1}.wx .t{font-size:30px;font-weight:700;line-height:1}.wx .d{font-size:13px;color:var(--mute)}
 .wx .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center;font-size:11px;color:var(--mute)}.wx .g4 b{display:block;color:var(--ink);font-size:14px;font-weight:600}
@@ -370,10 +371,11 @@ function verdict(){
   const bad=[status.rhr>=52,status.hrv!=null&&status.hrv<40,status.readiness!=null&&status.readiness<20].filter(Boolean).length;
   return bad>=2?['오늘은 쉬엄쉬엄! 오전도 쉬운 조깅','#fde2df']:bad===1?['오후 역치는 쉬어가요','#fff1d6']:['계획대로 가요!','#dff3e6'];
 }
+const kmh=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?(3600/(+m[1]*60+ +m[2])).toFixed(1):''};
 function sessHTML(d){
   const ss=byDay[d]||[];
   const bb=bDay[d]||[];const pre=s=>bb.filter(b=>b.at==='전'&&b.t===s.t).map(bHTML).join(''),post=bb.filter(b=>b.at==='후').map(bHTML).join('');
-  return ss.length?ss.map(s=>pre(s)+`<div class="ss" style="border-left-color:${COL[s.k]}"><div class="hd"><b>${esc(s.k)}</b><span>${esc(s.t)}</span></div><p>${esc(s.x)}</p><div class="f3">${s.p?`<div><span class="num">${esc(s.p)}</span>목표 /km</div>`:''}${s.r?`<div><span class="num">${esc(s.r)}</span>${esc(s.rm>=1000?s.rm/1000+'km':s.rm+'m')} 1회</div>`:''}<div><span class="num">${esc(s.km)}</span>km</div></div><div class="hr">${esc(s.h)}</div></div>`).join('')+post:'<p class="empty">훈련 일정이 없는 날이에요. 푹 쉬어요.</p>';
+  return ss.length?ss.map(s=>pre(s)+`<div class="ss" style="border-left-color:${COL[s.k]}"><div class="hd"><b>${esc(s.k)}</b><span>${esc(s.t)}</span></div><p>${esc(s.x)}</p><div class="f3">${s.p?`<div><span class="num">${esc(s.p)}</span><span class="tmk">러닝머신 ${kmh(s.p)} km/h</span>목표 /km</div>`:''}${s.r?`<div><span class="num">${esc(s.r)}</span>${esc(s.rm>=1000?s.rm/1000+'km':s.rm+'m')} 1회</div>`:''}<div><span class="num">${esc(s.km)}</span>km</div></div><div class="hr">${esc(s.h)}</div></div>`).join('')+post:'<p class="empty">훈련 일정이 없는 날이에요. 푹 쉬어요.</p>';
 }
 const secs=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -564,7 +566,7 @@ function rCal(){
       if(inM){mPk+=dk;if(a){mN+=a.runs.length;mKm+=a.km;mS+=a.runs.reduce((t,x)=>t+(x.s||0),0)}}
       const cl=['cell'];if(!inM)cl.push('out');if(k===TODAY)cl.push('td');if(k===sel)cl.push('sel');
       const ac=a?(!dk?'var(--lng)':a.km/dk>=.8?'var(--thr)':'var(--spd)'):'';
-      let t=ss.map(s=>`<span class="pt" style="--c:${COL[s.k]}"><span class="wf"><b>${esc(s.k)}</b>${s.t?' '+esc(s.t):''}<br>${esc(s.km)}km${s.p?' · '+esc(s.p):''}</span><span class="wn">${esc(Math.round(s.km))}</span></span>`).join('');
+      let t=ss.map(s=>`<span class="pt" style="--c:${COL[s.k]}"><span class="wf"><b>${esc(s.k)}</b>${s.t?' '+esc(s.t):''}<br>${esc(s.km)}km${s.p?' · '+esc(s.p)+`<span class="tmk"> (${kmh(s.p)})</span>`:''}</span><span class="wn">${esc(Math.round(s.km))}</span></span>`).join('');
       t+=(bDay[k]||[]).filter(b=>b.k!=='활성화').map(b=>`<span class="pt bk" style="--c:${BCOL[b.k]}"><span class="wf"><b>${esc(b.k)}</b> ${esc(b.min)}분</span><span class="wn">${esc(b.k[0])}</span></span>`).join('');
       if(a){t+=a.runs.map((x,i)=>({x,i})).sort((u,v)=>u.x.tm<v.x.tm?-1:1).map(({x,i})=>`<span class="at wf" data-i="${i}" style="--c:${ac}">${x.cm&&CMV[x.cm.v]?CMV[x.cm.v][2]+' ':''}<b>${esc(TYN[x.ty]||x.nm)}</b> ${esc(x.km)}km<br>${esc(hms(x.s))} · ${esc(x.p)}</span>`).join('');
         t+=`<span class="at wn" style="--c:${ac}">${esc(Math.round(a.km))}</span>`}
