@@ -31,8 +31,11 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-u
 .bar{flex:none;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px}
 .bar .av{width:40px;height:40px;border-radius:10px;background:#c2412d;box-shadow:0 0 0 1.5px rgba(255,255,255,.7);flex:none;overflow:hidden}.bar .av img{width:100%;height:100%;display:block}
 .bar h1{font-size:19px;margin:0;font-weight:900;line-height:1.1}
-.bar small{display:block;font-size:13px;opacity:.85;font-weight:500}
-.rf{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}.rf:active{background:rgba(255,255,255,.32)}.rf.spin svg{animation:rfs .8s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rf.spin svg{animation:none;opacity:.5}}
+.bar>div:nth-child(2){min-width:0}.bar small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;opacity:.85;font-weight:500}
+.rf{flex:none;width:36px;height:36px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}.rf:active{background:rgba(255,255,255,.32)}.rf.spin svg{animation:rfs .8s linear infinite}@keyframes rfs{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.rf.spin svg{animation:none;opacity:.5}}
+.rf[hidden]{display:none}.pill+.rf{margin-left:-2px}
+.syst{position:fixed;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top,0px));z-index:40;background:#1b1b1b;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(92vw,440px);box-shadow:0 6px 20px rgba(0,0,0,.25);line-height:1.45}.syst[hidden]{display:none}.syst b{font-weight:700}
+.tkd{border:0;border-radius:18px;padding:18px;max-width:min(92vw,440px);background:var(--sf);color:var(--ink)}.tkd::backdrop{background:rgba(0,0,0,.45)}.tkd h3{margin:0 0 8px;font-size:18px}.tkd ol{padding-left:20px;margin:8px 0;font-size:14px;line-height:1.55}.tkd input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0}.tkd .row{display:flex;gap:8px;justify-content:flex-end}.tkd button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}.tkd .ok{background:var(--red);color:#fff}.tkd .no{background:var(--line);color:var(--ink)}.tkd a{color:var(--lng)}.tkd small{color:var(--mute)}
 .pill{margin-left:auto;background:#fff;color:var(--red);border-radius:99px;padding:3px 12px;font-size:22px;line-height:1.2;white-space:nowrap}
 .view{flex:1;overflow-y:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 .tabs{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -184,10 +187,12 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
 <div class="app">
   <header class="bar">
     <div class="av"><img src="icon-192.png" alt="" width="40" height="40"></div>
-    <div><h1>229</h1><small>2027. 3. 21 서울 동아마라톤</small></div>
+    <div><h1>229</h1><small>2027.3.21 서울 동아마라톤</small></div>
     <span class="pill num" id="dday">D-</span>
+    <button class="rf" id="sy" type="button" aria-label="Garmin 동기화" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 6l.7-3.2h4.6L15 6M9 18l.7 3.2h4.6L15 18M12 9.2V12l1.8 1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="rf" id="rf" type="button" aria-label="새로 고침"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </header>
+  <div class="syst" id="syst" role="status" aria-live="polite" hidden></div>
   <main class="view" id="view"></main>
   <div id="exm" class="exm" hidden></div>
   <nav class="tabs" aria-label="메뉴">
@@ -561,13 +566,72 @@ async function loadData(){
     const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
     const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);
     const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(j.iv)},key,b(j.ct))));
-    act=d.actual||{};status=d.status||null;window.LOCKED=false;
+    act=d.actual||{};status=d.status||null;window.LOCKED=false;window.dataIv=j.iv;
   }catch(e){if(!synced)window.LOCKED='bad'}
   synced=true;route();
 }
 loadData();
 let lastLoad=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>60000){lastLoad=Date.now();loadData()}});
+{
+const GH='https://api.github.com/repos/tktkfgo-cell/garmin-coach/actions',WF=GH+'/workflows/garmin-sync.yml',TK='rc_gh';
+const sy=document.getElementById('sy'),st=document.getElementById('syst');sy.hidden=false;
+let syncing=false,stT=null;
+const say=(h,ms)=>{st.innerHTML=h;st.hidden=false;clearTimeout(stT);if(ms)stT=setTimeout(()=>st.hidden=true,ms)};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function askToken(msg){
+  let d=document.getElementById('tkd');
+  if(!d){d=document.createElement('dialog');d.id='tkd';d.className='tkd';document.body.appendChild(d)}
+  d.innerHTML=`<h3>Garmin 동기화 버튼 설정 (한 번만)</h3>${msg?`<p style="color:var(--race);font-size:14px;margin:0 0 6px">${msg}</p>`:''}
+  <p style="font-size:14px;margin:0">버튼이 GitHub에 "지금 동기화해"라고 요청하려면 이 휴대폰 전용 토큰이 필요해요.</p>
+  <ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 토큰 만들기</a> 열기</li>
+  <li>이름: 229-phone · 만료: 원하는 기간</li>
+  <li>Repository access → <b>Only select repositories</b> → <b>garmin-coach</b></li>
+  <li>Permissions → Repository → <b>Actions: Read and write</b> (다른 건 건드리지 않기)</li>
+  <li>Generate token → 복사해서 아래에 붙여넣기</li></ol>
+  <input type="password" id="tki" placeholder="github_pat_…" autocomplete="off">
+  <small>토큰은 이 휴대폰에만 저장돼요. 채팅에는 절대 붙여넣지 마세요.</small>
+  <div class="row" style="margin-top:12px"><button class="no" value="no">취소</button><button class="ok" value="ok">저장하고 동기화</button></div>`;
+  d.querySelector('.no').onclick=()=>d.close();
+  d.querySelector('.ok').onclick=()=>{const v=d.querySelector('#tki').value.trim();if(!v)return;localStorage.setItem(TK,v);d.close();syncGarmin()};
+  d.showModal();
+}
+async function gh(url,opt={}){return fetch(url,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+localStorage.getItem(TK),...(opt.body?{'Content-Type':'application/json'}:{})},cache:'no-store'})}
+async function syncGarmin(){
+  if(syncing)return;
+  if(!localStorage.getItem(TK)){askToken();return}
+  syncing=true;sy.classList.add('spin');const t0=Date.now();
+  try{
+    say('Garmin 동기화 요청 중…');
+    const r=await gh(WF+'/dispatches',{method:'POST',body:JSON.stringify({ref:'main'})});
+    if(r.status===401){localStorage.removeItem(TK);askToken('토큰이 만료됐거나 잘못됐어요. 새로 만들어 주세요.');return}
+    if(r.status===403||r.status===404){localStorage.removeItem(TK);askToken('토큰 권한이 부족해요. garmin-coach 저장소 · Actions: Read and write 로 만들어 주세요.');return}
+    if(!r.ok)throw new Error('요청 실패 ('+r.status+')');
+    let run=null;
+    for(let i=0;i<60;i++){
+      await wait(i?8000:4000);
+      const j=await (await gh(WF+'/runs?event=workflow_dispatch&per_page=3')).json();
+      run=(j.workflow_runs||[]).find(x=>Date.parse(x.created_at)>=t0-90000)||run;
+      const el=mmss((Date.now()-t0)/1000);
+      if(!run){say(`<b>Garmin 동기화</b> 대기 중… ${el}`);continue}
+      if(run.status!=='completed'){say(`<b>Garmin에서 기록 받는 중…</b> ${el}<br><small>보통 1~2분 걸려요</small>`);continue}
+      break;
+    }
+    if(!run||run.status!=='completed')throw new Error('시간이 너무 오래 걸려요. 잠시 뒤 ↻ 를 눌러 보세요.');
+    if(run.conclusion!=='success')throw new Error('Garmin 동기화가 실패했어요 (가민 로그인 문제일 수 있어요).');
+    const iv0=window.dataIv;
+    for(let i=0;i<18;i++){
+      say(`<b>앱에 반영 중…</b> ${mmss((Date.now()-t0)/1000)}`);
+      await wait(10000);
+      try{const j=await (await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'})).json();if(j.iv!==iv0){await loadData();say('✓ 최신 Garmin 기록으로 바뀌었어요',4000);return}}catch(e){}
+    }
+    say('동기화는 끝났는데 새로 바뀐 기록이 없어요.',5000);
+  }catch(e){say('⚠️ '+(e.message||e),7000)}
+  finally{syncing=false;sy.classList.remove('spin')}
+}
+sy.addEventListener('click',syncGarmin);
+}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
