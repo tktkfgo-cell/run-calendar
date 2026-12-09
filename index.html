@@ -67,6 +67,7 @@ h2:first-child{margin-top:0}
 .wx .whr{display:flex;gap:4px;overflow-x:auto;margin:12px -4px 0;padding:0 4px 4px;scrollbar-width:none}.wx .whr div{flex:none;width:46px;text-align:center;font-size:11px;color:var(--mute);padding:6px 0;border-radius:10px;background:var(--bg)}.wx .whr b{display:block;color:var(--ink);font-size:13px}.wx .whr i{font-style:normal;font-size:17px;display:block}.wx .whr .rp{color:#2f6fd0}
 .wx .run{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--thr) 12%,transparent);font-size:12.5px;line-height:1.55}.wx .run b{font-size:13px}
 .wx .dy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:11px;color:var(--mute)}.wx .dy b{color:var(--ink);font-size:13px}
+.wx .wloc{display:flex;gap:4px;margin-bottom:12px;background:var(--bg);border-radius:10px;padding:3px}.wx .wloc button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-size:12.5px;padding:6px 0;border-radius:8px;cursor:pointer}.wx .wloc button[aria-pressed=true]{background:var(--sf);color:var(--red);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .wx .src{margin-top:8px;font-size:10px;color:var(--mute)}
 .slp .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.slp .top b{font-size:17.5px}.slp .top span{font-size:11.5px;color:var(--mute)}
 .slp svg{width:100%;height:auto;display:block;margin:10px 0 4px}.slp svg text{font-size:9px;fill:var(--mute)}
@@ -479,23 +480,29 @@ const WMO={0:['☀️','맑음'],1:['🌤','대체로 맑음'],2:['⛅','구름 
 const wmo=c=>WMO[c]||['🌡','-'];
 const pmG=(v,t)=>v==null?['-','var(--mute)']:v<=t[0]?['좋음','#2f9e5b']:v<=t[1]?['보통','#2f6fd0']:v<=t[2]?['나쁨','#ee8a2b']:['매우 나쁨','#d6332c'];
 let wx=null,wxAt=0,wxBusy=false;
+const WXL={here:['현위치',null],gy:['광양',[34.94,127.7]],sc:['순천',[34.95,127.49]]};
+const wxKey=()=>{const k=localStorage.getItem('wx_loc');return WXL[k]?k:'gy'};
+const herePos=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error('위치 기능을 쓸 수 없는 브라우저예요'));
+  navigator.geolocation.getCurrentPosition(p=>ok([+p.coords.latitude.toFixed(2),+p.coords.longitude.toFixed(2)]),e=>no(new Error(e.code===1?'위치 권한이 꺼져 있어요. 휴대폰 설정에서 이 앱(크롬)의 위치 권한을 허용해 주세요.':'현재 위치를 찾지 못했어요.')),{maximumAge:600000,timeout:15000})});
 async function loadWx(force){
-  if(wxBusy||(!force&&wx&&Date.now()-wxAt<20*60e3))return;
-  wxBusy=true;
-  const loc=(status&&status.loc)||[37.57,126.98];
-  const q=`latitude=${loc[0]}&longitude=${loc[1]}&timezone=Asia%2FSeoul`;
+  if(wxBusy||(!force&&wx&&wx.key===wxKey()&&Date.now()-wxAt<20*60e3))return;
+  wxBusy=true;const key=wxKey();
   try{
+    const loc=key==='here'?await herePos():WXL[key][1];
+    const q=`latitude=${loc[0]}&longitude=${loc[1]}&timezone=Asia%2FSeoul`;
     const f=await (await fetch(`https://api.open-meteo.com/v1/forecast?${q}&forecast_days=3&wind_speed_unit=ms&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,precipitation&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise`)).json();
     let a=null;try{a=await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&forecast_days=2&current=pm10,pm2_5&hourly=pm10,pm2_5`)).json()}catch(e){}
-    if(!f||!f.current)throw 0;
-    wx={f,a,own:!!(status&&status.loc)};wxAt=Date.now();
-  }catch(e){if(!wx)wx={err:1}}
+    if(!f||!f.current)throw new Error('날씨를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 ↻ 를 눌러 주세요.');
+    wx={f,a,key};wxAt=Date.now();
+  }catch(e){wx={err:e.message||'날씨를 불러오지 못했어요.',key}}
   wxBusy=false;
   if(tab()==='today')rToday();
 }
+document.addEventListener('click',e=>{const b=e.target.closest('.wloc button');if(!b)return;localStorage.setItem('wx_loc',b.dataset.k);wx=null;loadWx(true);if(tab()==='today')rToday()});
+const wxSel=()=>`<div class="wloc" role="group" aria-label="날씨 위치">${Object.entries(WXL).map(([k,[n]])=>`<button type="button" data-k="${k}" aria-pressed="${k===wxKey()}">${n}</button>`).join('')}</div>`;
 function wxHTML(){
-  if(!wx){loadWx();return '<div class="card wx"><p class="empty">날씨 불러오는 중…</p></div>'}
-  if(wx.err)return '<div class="card wx"><p class="empty">날씨를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 ↻ 를 눌러 주세요.</p></div>';
+  if(!wx||wx.key!==wxKey()){loadWx();return `<div class="card wx">${wxSel()}<p class="empty">${wxKey()==='here'?'현재 위치 찾는 중…':'날씨 불러오는 중…'}</p></div>`}
+  if(wx.err)return `<div class="card wx">${wxSel()}<p class="empty">${esc(wx.err)}</p></div>`;
   const f=wx.f,c=f.current,a=wx.a,H=f.hourly;
   const now=c.time.slice(0,13),i0=Math.max(0,H.time.findIndex(t=>t.slice(0,13)===now));
   const ah=a&&a.hourly?Object.fromEntries(a.hourly.time.map((t,i)=>[t,[a.hourly.pm10[i],a.hourly.pm2_5[i]]])):{};
@@ -524,10 +531,10 @@ function wxHTML(){
   }
   const D=f.daily,dn=['오늘','내일','모레'];
   const dy=D.time.slice(0,3).map((d,i)=>`<div><b>${dn[i]}</b> ${wmo(D.weather_code[i])[0]}<br><b>${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°</b><br>비 ${D.precipitation_probability_max[i]??'-'}%</div>`).join('');
-  return `<div class="card wx"><div class="wnow"><span class="ic">${ic}</span><div><div class="t num">${Math.round(c.temperature_2m)}°</div><div class="d">${esc(ds)} · 체감 ${Math.round(c.apparent_temperature)}°</div></div></div>
+  return `<div class="card wx">${wxSel()}<div class="wnow"><span class="ic">${ic}</span><div><div class="t num">${Math.round(c.temperature_2m)}°</div><div class="d">${esc(ds)} · 체감 ${Math.round(c.apparent_temperature)}°</div></div></div>
   <div class="g4"><div><b>${c.wind_speed_10m.toFixed(1)}</b>바람 m/s</div><div><b>${c.relative_humidity_2m}%</b>습도</div><div><b style="color:${g10[1]}">${g10[0]}</b>미세 ${pm10!=null?Math.round(pm10):'-'}</div><div><b style="color:${g25[1]}">${g25[0]}</b>초미세 ${pm25!=null?Math.round(pm25):'-'}</div></div>
   <div class="whr">${hr}</div>${run}<div class="dy">${dy}</div>
-  <div class="src">Open-Meteo 예보 · ${wx.own?'최근 러닝 출발지 근처':'서울 기준 (러닝 위치를 아직 모름)'}</div></div>`;
+  <div class="src">Open-Meteo 예보 · ${esc(WXL[wx.key][0])} 기준</div></div>`;
 }
 function rToday(){
   const v=verdict();const ss=byDay[TODAY]||[];
