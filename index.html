@@ -155,6 +155,15 @@ textarea{min-height:70px;resize:vertical}
 .tbl td{text-align:right;padding:6px;border-bottom:1px solid var(--line)}
 .tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--mute)}
 .tbl tr.rest td{color:var(--mute);background:light-dark(#fafafa,#191919)}
+.ivw{margin-top:10px;border-radius:8px;overflow:hidden;background:light-dark(#fff,#111);border:1px solid var(--line)}
+.ivx{display:flex;justify-content:flex-end;padding:6px 10px}.ivx button{border:0;background:none;color:var(--mute);font:inherit;font-size:11px;display:flex;align-items:center;gap:6px;cursor:pointer}.ivx i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:light-dark(#e6e6e6,#444);color:var(--ink);transition:transform .2s;line-height:1}.ivw.open .ivx i{transform:rotate(180deg)}
+.ivt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ivt th{font-size:11px;font-weight:700;text-align:right;padding:8px 10px;background:light-dark(#f2f2f2,#1e1e1e);border-bottom:1px solid light-dark(#ccc,#444);vertical-align:top}.ivt th small{display:block;font-size:9px;font-weight:400;color:var(--mute)}
+.ivt th:nth-child(-n+2),.ivt td:nth-child(-n+2){text-align:left}
+.ivt td{text-align:right;padding:9px 10px}
+.ivt tr.ia td{background:light-dark(#f4f4f4,#262626)}.ivt tr.ia[data-t]{cursor:pointer}
+.ivt tr.ir td,.ivt tr.it td{background:light-dark(#fff,#111)}.ivt tr.is td{background:light-dark(#fafafa,#1a1a1a);color:var(--mute);font-size:11px;padding:6px 10px}
+.ivt td:first-child{color:var(--ink)}.ivt .cv{display:inline-block;width:14px;margin-right:6px;transition:transform .2s;color:var(--mute)}.ivt tr.op .cv{transform:rotate(180deg)}
 .tbl.iv{margin-top:8px}.tbl.iv td:nth-child(2),.tbl.iv th:nth-child(2){text-align:left}.tbl.iv tr.rest td:nth-child(2){padding-left:14px}.tbl.iv tr.tot td{font-weight:700;border-bottom:0}
 .tbl .pb{width:30%;min-width:60px;padding-left:2px}.tbl .pb i{display:block;height:8px;background:var(--lng);border-radius:1px;opacity:.75}
 .at.wf{cursor:pointer}.at.wf:hover{border-color:var(--ink)}
@@ -384,22 +393,30 @@ const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart
 const planKm=d=>dayKm(d);
 function mark(d){const a=act[d];if(!a)return '';const pk=planKm(d);const r=pk?a.km/pk:1;return `<span class="ok" style="background:${!pk?'var(--lng)':r>=.8?'var(--thr)':'var(--spd)'}"></span>`}
 const isRest=l=>l[3]==='REST'||l[3]==='RECOVERY';
-// Garmin '인터벌' 보기처럼: 휴식 사이 연속 러닝 랩을 한 반복으로 묶음
+// Garmin '인터벌' 보기와 같게: 휴식 사이 연속 러닝 랩을 한 반복으로 묶음 (∨ 누르면 랩 펼침)
 function ivals(lp){
   if(!lp||!lp.some(isRest))return null;
   const out=[];let cur=null;
   for(const l of lp){const r=isRest(l);
-    if(!cur||cur.r!==r){cur={r,d:0,t:0,hs:0,ht:0,mx:0,cs:0};out.push(cur)}
-    cur.d+=l[0];cur.t+=l[1];if(l[2]){cur.hs+=l[2]*l[1];cur.ht+=l[1]}if(l[6]>cur.mx)cur.mx=l[6];if(l[4])cur.cs+=l[4]*l[1];}
-  out.forEach(g=>{g.hr=g.ht?Math.round(g.hs/g.ht):null;g.cd=g.ht?Math.round(g.cs/g.t):null});
+    if(!cur||cur.r!==r){cur={r,d:0,t:0,L:[]};out.push(cur)}
+    cur.d+=l[0];cur.t+=l[1];cur.L.push(l);}
   while(out.length&&out[0].r)out.shift();
   return out.length?out:null;
 }
-const sx1=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+const sx1=t=>{t=Math.round(t*10)/10;return Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')};
+const pc=(t,d)=>d?mmss(t/d*1000):'–';
+let ivN=0;
 function ivTable(G){
-  let n=0;const tot=G.reduce((a,g)=>({d:a.d+g.d,t:a.t+g.t}),{d:0,t:0});
-  return `<div class="tw"><table class="tbl iv"><thead><tr><th>인터벌</th><th>유형</th><th>시간</th><th>거리 m</th><th>평균 페이스</th><th>심박</th><th>최대</th></tr></thead><tbody>${G.map(g=>`<tr${g.r?' class="rest"':''}><td>${g.r?'':++n}</td><td>${g.r?'휴식':'러닝'}</td><td>${esc(sx1(g.t))}</td><td>${esc(Math.round(g.d).toLocaleString())}</td><td><b>${g.d?esc(mmss(g.t/g.d*1000)):'–'}</b></td><td>${n1(g.hr)}</td><td>${n1(g.mx||null)}</td></tr>`).join('')}<tr class="tot"><td></td><td>총계</td><td>${esc(sx1(tot.t))}</td><td>${esc(Math.round(tot.d).toLocaleString())}</td><td><b>${tot.d?esc(mmss(tot.t/tot.d*1000)):'–'}</b></td><td></td><td></td></tr></tbody></table></div>`;
+  let n=0;const id='iv'+(++ivN),tot=G.reduce((a,g)=>({d:a.d+g.d,t:a.t+g.t}),{d:0,t:0});
+  const row=(g)=>{if(g.r)return `<tr class="ir"><td></td><td>휴식</td><td>${esc(sx1(g.t))}</td><td>${esc(Math.round(g.d).toLocaleString())}</td><td>${esc(pc(g.t,g.d))}</td></tr>`;
+    const k=++n,sub=g.L.length>1?g.L.map((l,j)=>`<tr class="is" data-g="${id}-${k}" hidden><td></td><td>랩 ${j+1}</td><td>${esc(sx1(l[1]))}</td><td>${esc(Math.round(l[0]).toLocaleString())}</td><td>${esc(pc(l[1],l[0]))}</td></tr>`).join(''):'';
+    return `<tr class="ia"${sub?` data-t="${id}-${k}"`:''}><td><span class="cv">${sub?'⌄':''}</span>${k}</td><td>러닝</td><td>${esc(sx1(g.t))}</td><td>${esc(Math.round(g.d).toLocaleString())}</td><td>${esc(pc(g.t,g.d))}</td></tr>${sub}`};
+  return `<div class="ivw" id="${id}"><div class="ivx"><button type="button" data-x="${id}">확장 <i>⌄</i></button></div><table class="ivt"><thead><tr><th>인터벌</th><th>유형</th><th>시간</th><th>거리<small>m</small></th><th>평균 페이스<small>min/km</small></th></tr></thead><tbody>${G.map(row).join('')}<tr class="it"><td></td><td>총계</td><td>${esc(sx1(tot.t))}</td><td>${esc(Math.round(tot.d).toLocaleString())}</td><td>${esc(pc(tot.t,tot.d))}</td></tr></tbody></table></div>`;
 }
+document.addEventListener('click',e=>{
+  const x=e.target.closest('.ivx button');if(x){const w=document.getElementById(x.dataset.x),open=!w.classList.contains('open');w.classList.toggle('open',open);w.querySelectorAll('tr.is').forEach(r=>r.hidden=!open);w.querySelectorAll('tr.ia').forEach(r=>r.classList.toggle('op',open));return}
+  const t=e.target.closest('tr.ia[data-t]');if(t){const op=!t.classList.contains('op');t.classList.toggle('op',op);document.querySelectorAll(`tr.is[data-g="${t.dataset.t}"]`).forEach(r=>r.hidden=!op)}
+});
 function repsHTML(d,run){
   const tg=(byDay[d]||[]).filter(s=>s.p&&s.rm&&['역치','스피드','MP'].includes(s.k));
   const G=ivals(run.lp);
