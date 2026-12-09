@@ -58,6 +58,11 @@ h2:first-child{margin-top:0}
 .f3 div{font-size:13px;color:var(--mute)}
 .f3 .num{display:block;font-size:32px;line-height:1;color:var(--ink)}
 .hr{font-size:13px;color:var(--mute);margin-top:6px}
+.slp .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.slp .top b{font-size:20px}.slp .top span{font-size:13px;color:var(--mute)}
+.slp svg{width:100%;height:auto;display:block;margin:10px 0 4px}.slp svg text{font-size:9px;fill:var(--mute)}
+.slp .lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mute)}.slp .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}.slp .lg b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.slp .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center;font-size:12px;color:var(--mute)}.slp .g3 b{display:block;color:var(--ink);font-size:16px;font-weight:600}
+.slp .nt{margin-top:10px;font-size:13px;line-height:1.5}
 .cond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .cond .num{display:block;font-size:30px;line-height:1.1}
 .cond div{font-size:13px;color:var(--mute)}
@@ -427,6 +432,32 @@ function mentalHTML(d){
   if(!ss.length){const a=MENTAL['휴식'];return `<div class="mt"><small>휴식</small><p>${esc(a[n%a.length])}</p></div>`}
   return ss.map((s,i)=>{const a=MENTAL[s.k]||MENTAL['회복'];return `<div class="mt" style="border-left-color:${COL[s.k]}"><small>${esc(lbl(s))}</small><p>${esc(a[(n+i*3)%a.length])}</p></div>`}).join('');
 }
+const SLC=['#1f4e9c','#6b9be0','#a86ad6','#e8a23a'],SLN=['깊은 잠','얕은 잠','렘','깸'];
+const hm=m=>{m=Math.round(m||0);return m>=60?Math.floor(m/60)+'시간 '+(m%60?m%60+'분':''):m+'분'};
+function sleepHTML(t){
+  if(!t||!t.st)return '';
+  const st=t.st||[],tot=st.length?st[st.length-1][1]:0;
+  const mins=[0,0,0,0];st.forEach(([a,b,l])=>{if(l>=0&&l<4)mins[l]+=b-a});
+  const slp=mins[0]+mins[1]+mins[2];
+  const W=320,H=88,RY=[66,46,26,6],x=m=>tot?m/tot*W:0;
+  let g='';
+  if(tot){
+    const m0=t.sleep_start?(+t.sleep_start.slice(0,2))*60+ +t.sleep_start.slice(3):null;
+    if(m0!=null)for(let o=(60-m0%60)%60;o<=tot;o+=60){const hh=Math.floor((m0+o)/60)%24;g+=`<line x1="${x(o)}" x2="${x(o)}" y1="0" y2="${H-8}" stroke="var(--line)"/>`+(hh%2===0?`<text x="${x(o)}" y="${H+2}" text-anchor="middle">${hh}시</text>`:'')}
+    g+=st.map(([a,b,l])=>`<rect x="${x(a).toFixed(1)}" y="${RY[l]}" width="${Math.max(x(b)-x(a),.8).toFixed(1)}" height="16" rx="2" fill="${SLC[l]}"/>`).join('');
+  }
+  const pc=k=>slp?Math.round(mins[k]/slp*100):0;
+  const notes=[];
+  if(slp&&pc(2)<15)notes.push(`렘수면이 ${pc(2)}%로 적어요(보통 20% 전후). 늦은 술·카페인·늦은 고강도 운동이 렘을 줄여요.`);
+  if(slp&&pc(0)<13)notes.push(`깊은 잠이 ${pc(0)}%로 조금 부족해요.`);
+  if(t.wk!=null&&t.wk<7)notes.push(`최근 7일 평균 수면 ${t.wk.toFixed(1)}시간 — 수면 빚이 쌓여 있어요. 오늘은 8시간 이상 목표.`);
+  if(t.bb_change!=null&&t.bb_change<50)notes.push(`바디배터리가 밤새 +${t.bb_change}밖에 못 찼어요.`);
+  return `<div class="card slp"><div class="top"><b class="num">${esc(t.sleep_start||'?')} → ${esc(t.sleep_end||'?')}</b><span>${esc(hm(slp))} 수면${t.sleep_score!=null?' · 점수 '+esc(t.sleep_score):''}</span></div>
+  ${tot?`<svg viewBox="-4 0 ${W+8} ${H+6}" role="img" aria-label="수면 단계 그래프">${g}</svg>`:''}
+  <div class="lg">${[0,1,2,3].map(k=>`<div><i style="background:${SLC[k]}"></i>${SLN[k]}<b class="num">${esc(hm(mins[k]))}</b>${k<3?pc(k)+'%':''}</div>`).join('')}</div>
+  <div class="g3"><div><b class="num">${esc(t.awake_count??'-')}회</b>깬 횟수</div><div><b class="num">${esc(t.restless??'-')}</b>뒤척임</div><div><b class="num">${t.bb_change!=null?'+'+esc(t.bb_change):'-'}</b>바디배터리 충전${t.body_battery_max!=null?' (→'+esc(t.body_battery_max)+')':''}</div><div><b class="num">${esc(t.sleep_stress??'-')}</b>수면 중 스트레스</div><div><b class="num">${esc(t.sleep_resp??'-')}</b>호흡/분</div><div><b class="num">${t.wk!=null?esc(t.wk.toFixed(1))+'h':'-'}</b>7일 평균 수면</div></div>
+  ${notes.length?`<div class="nt">${notes.map(n=>'· '+esc(n)).join('<br>')}</div>`:''}</div>`;
+}
 function rToday(){
   const v=verdict();const ss=byDay[TODAY]||[];
   const msg=v?v[0]:ss.length?'오늘도 힘내요!':'오늘은 쉬는 날!';
@@ -435,6 +466,7 @@ function rToday(){
   h+=`<h2>오늘의 훈련</h2><div class="card">${sessHTML(TODAY)}</div>`;
   h+=`<h2>오늘의 멘탈</h2><div class="card">${mentalHTML(TODAY)}</div>`;
   if(status&&status.date===TODAY)h+=`<h2>오늘 컨디션</h2><div class="card"><div class="cond"><div><span class="num">${esc(status.rhr)}</span>안정시 심박</div><div><span class="num">${esc(status.hrv)}</span>야간 HRV</div><div><span class="num">${esc(status.readiness)}</span>훈련 준비도</div></div><div class="verdict" style="background:${v[1]};color:#1b1b1b">${esc(v[0])}</div></div>`;
+  if(status&&status.date===TODAY&&status.sl)h+=`<h2>어젯밤 수면</h2>${sleepHTML(status.sl)}`;
   h+=`<h2>오늘 실제 · Garmin</h2><div class="card">${actualHTML(TODAY)}</div>`;
   h+=`<h2>내일 · ${esc(fmtD(tk))}</h2><div class="card">${sessHTML(tk)}</div>`;
   V.innerHTML=h;
