@@ -75,6 +75,7 @@ h2:first-child{margin-top:0}
 .slp .lg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:10.5px;color:var(--mute)}.slp .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}.slp .lg b{display:block;color:var(--ink);font-size:12px;font-weight:600}
 .slp .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center;font-size:10.5px;color:var(--mute)}.slp .g3 b{display:block;color:var(--ink);font-size:14px;font-weight:600}
 .slp .nt{margin-top:10px;font-size:11.5px;line-height:1.5}
+.wt .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.wt .top b{font-size:17.5px}.wt .top span{font-size:11.5px;color:var(--mute)}.wt svg{width:100%;height:auto;display:block;margin:10px 0 4px}.wt svg text{font-size:9px;fill:var(--mute)}.wt .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center;font-size:10.5px;color:var(--mute)}.wt .g3 b{display:block;color:var(--ink);font-size:14px;font-weight:600}.wt .nt{margin-top:10px;font-size:11.5px;line-height:1.5}
 .cond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
 .cond .num{display:block;font-size:26px;line-height:1.1}
 .cond div{font-size:11.5px;color:var(--mute)}
@@ -478,6 +479,27 @@ function sleepHTML(t){
   <div class="g3"><div><b class="num">${esc(t.awake_count??'-')}회</b>깬 횟수</div><div><b class="num">${esc(t.restless??'-')}</b>뒤척임</div><div><b class="num">${t.bb_change!=null?'+'+esc(t.bb_change):'-'}</b>바디배터리 충전${t.body_battery_max!=null?' (→'+esc(t.body_battery_max)+')':''}</div><div><b class="num">${esc(t.sleep_stress??'-')}</b>수면 중 스트레스</div><div><b class="num">${esc(t.sleep_resp??'-')}</b>호흡/분</div><div><b class="num">${t.wk!=null?esc(t.wk.toFixed(1))+'h':'-'}</b>7일 평균 수면</div></div>
   ${notes.length?`<div class="nt">${notes.map(n=>'· '+esc(n)).join('<br>')}</div>`:''}</div>`;
 }
+function wtHTML(w){
+  const P=(w&&w.p||[]).filter(r=>r[1]);if(!P.length)return '';
+  const last=P[P.length-1],dt=r=>new Date(r[0]+'T00:00:00');
+  const ago=P.slice().reverse().find(r=>dt(last)-dt(r)>=28*864e5);
+  const fat=P.slice().reverse().find(r=>r[2]),mus=P.slice().reverse().find(r=>r[3]);
+  const pts=P.filter(r=>dt(last)-dt(r)<=120*864e5),[g0,g1]=w.goal||[60,61];
+  const ks=pts.map(r=>r[1]),lo=Math.floor(Math.min(...ks,g0)-.5),hi=Math.ceil(Math.max(...ks,g1)+.5);
+  const W=320,H=90,t0=dt(pts[0]),span=Math.max(dt(last)-t0,1),X=r=>(dt(r)-t0)/span*W,Y=k=>H-(k-lo)/(hi-lo)*H;
+  let g=`<rect x="0" y="${Y(g1).toFixed(1)}" width="${W}" height="${(Y(g0)-Y(g1)).toFixed(1)}" fill="#2f9e5b" opacity=".13"/><text x="${W-2}" y="${(Y(g0)-3).toFixed(1)}" text-anchor="end" fill="#2f9e5b">목표 ${g0}~${g1}</text>`;
+  for(let k=lo;k<=hi;k++)g+=`<line x1="0" x2="${W}" y1="${Y(k).toFixed(1)}" y2="${Y(k).toFixed(1)}" stroke="var(--line)"/>`+(k%2===0?`<text x="-3" y="${(Y(k)+3).toFixed(1)}" text-anchor="end">${k}</text>`:'');
+  g+=`<polyline fill="none" stroke="var(--acc,#c2412d)" stroke-width="2" points="${pts.map(r=>X(r).toFixed(1)+','+Y(r[1]).toFixed(1)).join(' ')}"/>`+pts.map(r=>`<circle cx="${X(r).toFixed(1)}" cy="${Y(r[1]).toFixed(1)}" r="2.2" fill="var(--acc,#c2412d)"/>`).join('');
+  const d=ago?last[1]-ago[1]:null,days=Math.round((now-dt(last))/864e5);
+  const notes=[];
+  if(last[1]>g1)notes.push(`목표까지 ${(last[1]-g1).toFixed(1)}~${(last[1]-g0).toFixed(1)}kg. 한 달 0.5~0.7kg 속도면 충분해요 — 훈련하는 날은 충분히 먹고, 간식·야식에서 줄이기.`);
+  else notes.push('목표 범위예요. 더 빼기보다 유지하면서 회복을 챙기세요.');
+  if(days>=7)notes.push(`마지막 측정이 ${days}일 전이에요. 아침 화장실 후 같은 조건에서 주 2~3번 재면 추세가 정확해져요.`);
+  return `<div class="card wt"><div class="top"><b class="num">${last[1].toFixed(1)} kg</b><span>${esc(fmtD(last[0]))} 측정${d!=null?` · 4주 전보다 <b style="color:${d>0?'#d6332c':'#2f9e5b'}">${d>0?'+':''}${d.toFixed(1)}kg</b>`:''}</span></div>
+  <svg viewBox="-16 -4 ${W+20} ${H+10}" role="img" aria-label="체중 추이 그래프">${g}</svg>
+  <div class="g3"><div><b class="num">${fat?esc(fat[2].toFixed(1))+'%':'-'}</b>체지방</div><div><b class="num">${mus?esc(mus[3].toFixed(1))+'kg':'-'}</b>근육량</div><div><b class="num">${esc((last[1]/1.72/1.72).toFixed(1))}</b>BMI (172cm)</div></div>
+  <div class="nt">${notes.map(n=>'· '+esc(n)).join('<br>')}</div></div>`;
+}
 const WMO={0:['☀️','맑음'],1:['🌤','대체로 맑음'],2:['⛅','구름 조금'],3:['☁️','흐림'],45:['🌫','안개'],48:['🌫','안개'],51:['🌦','약한 이슬비'],53:['🌦','이슬비'],55:['🌧','강한 이슬비'],56:['🌧','어는 이슬비'],57:['🌧','어는 이슬비'],61:['🌦','약한 비'],63:['🌧','비'],65:['🌧','강한 비'],66:['🌧','어는 비'],67:['🌧','어는 비'],71:['🌨','약한 눈'],73:['🌨','눈'],75:['❄️','많은 눈'],77:['🌨','싸락눈'],80:['🌦','소나기'],81:['🌧','소나기'],82:['⛈','강한 소나기'],85:['🌨','눈 소나기'],86:['🌨','강한 눈 소나기'],95:['⛈','뇌우'],96:['⛈','우박 뇌우'],99:['⛈','우박 뇌우']};
 const wmo=c=>WMO[c]||['🌡','-'];
 const pmG=(v,t)=>v==null?['-','var(--mute)']:v<=t[0]?['좋음','#2f9e5b']:v<=t[1]?['보통','#2f6fd0']:v<=t[2]?['나쁨','#ee8a2b']:['매우 나쁨','#d6332c'];
@@ -548,6 +570,7 @@ function rToday(){
   h+=`<h2>오늘의 멘탈</h2><div class="card">${mentalHTML(TODAY)}</div>`;
   if(status&&status.date===TODAY)h+=`<h2>오늘 컨디션</h2><div class="card"><div class="cond"><div><span class="num">${esc(status.rhr)}</span>안정시 심박</div><div><span class="num">${esc(status.hrv)}</span>야간 HRV</div><div><span class="num">${esc(status.readiness)}</span>훈련 준비도</div></div><div class="verdict" style="background:${v[1]};color:#1b1b1b">${esc(v[0])}</div></div>`;
   if(status&&status.date===TODAY&&status.sl)h+=`<h2>어젯밤 수면</h2>${sleepHTML(status.sl)}`;
+  if(status&&status.wt)h+=`<h2>체중</h2>${wtHTML(status.wt)}`;
   h+=`<h2>오늘 실제 · Garmin</h2><div class="card">${actualHTML(TODAY)}</div>`;
   h+=`<h2>내일 · ${esc(fmtD(tk))}</h2><div class="card">${sessHTML(tk)}</div>`;
   V.innerHTML=h;
