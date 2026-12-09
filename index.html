@@ -38,9 +38,9 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .tkd{border:0;border-radius:18px;padding:18px;max-width:min(92vw,440px);background:var(--sf);color:var(--ink)}.tkd::backdrop{background:rgba(0,0,0,.45)}.tkd h3{margin:0 0 8px;font-size:15.5px}.tkd ol{padding-left:20px;margin:8px 0;font-size:12px;line-height:1.55}.tkd input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0}.tkd .row{display:flex;gap:8px;justify-content:flex-end}.tkd button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer}.tkd .ok{background:var(--red);color:#fff}.tkd .no{background:var(--line);color:var(--ink)}.tkd a{color:var(--lng)}.tkd small{color:var(--mute)}
 .pill{margin-left:auto;background:#fff;color:var(--red);border-radius:99px;padding:3px 12px;font-size:19px;line-height:1.2;white-space:nowrap}
 .view{flex:1;overflow-y:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
-.tabs{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:52px;border-radius:12px;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:500}
-.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[hidden]{display:none}.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
 .tabs a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .card{background:var(--sf);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
@@ -199,6 +199,7 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
     <a href="#calendar" id="t-calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더</a>
     <a href="#today" id="t-today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>오늘</a>
     <a href="#weeks" id="t-weeks"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>주간</a>
+    <a href="" id="t-coach" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>코치</a>
   </nav>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -345,6 +346,7 @@ const bHTML=b=>`<details class="bx" style="--c:${BCOL[b.k]}"><summary><span clas
 const wkOf=w=>P.w.find(x=>x.w===w);
 const now=new Date();const TODAY=ymd(now);
 const first=P.s[0].d;
+window.setChat=u=>{const a=document.getElementById('t-coach');if(a&&u&&/^https:\/\/claude\.ai\//.test(u)){a.href=u;a.hidden=false}};window.setChat(document.getElementById('t-coach').getAttribute('href'));
 let act={},status=null,db=null,synced=false,openRun=null;
 window.refreshApp=window.refreshApp||(()=>location.reload());
 document.getElementById('rf').addEventListener('click',e=>{e.currentTarget.classList.add('spin');setTimeout(()=>window.refreshApp(),50)});
@@ -574,7 +576,7 @@ async function loadData(){
     const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
     const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);
     const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(j.iv)},key,b(j.ct))));
-    act=d.actual||{};status=d.status||null;window.LOCKED=false;window.dataIv=j.iv;
+    act=d.actual||{};status=d.status||null;window.LOCKED=false;window.dataIv=j.iv;window.setChat(d.chat);
   }catch(e){if(!synced)window.LOCKED='bad'}
   synced=true;route();
 }
@@ -638,7 +640,19 @@ async function syncGarmin(){
   }catch(e){say('⚠️ '+(e.message||e),7000)}
   finally{syncing=false;sy.classList.remove('spin')}
 }
-sy.addEventListener('click',syncGarmin);
+function confirmSync(){
+  if(syncing){say('이미 동기화 중이에요…',2500);return}
+  if(!localStorage.getItem(TK)){askToken();return}
+  let d=document.getElementById('cfd');
+  if(!d){d=document.createElement('dialog');d.id='cfd';d.className='tkd';document.body.appendChild(d)}
+  const el=document.getElementById('synct');
+  d.innerHTML=`<h3>Garmin 동기화할까요?</h3><p style="font-size:14px;margin:0 0 4px">가민에서 최신 기록을 받아 앱에 반영해요. 2~3분 걸려요.</p>${el&&/동기화/.test(el.textContent)?`<small>마지막 ${el.textContent.replace('Garmin 동기화 ','')}</small>`:''}
+  <div class="row" style="margin-top:14px"><button class="no" type="button">아니요</button><button class="ok" type="button">예</button></div>`;
+  d.querySelector('.no').onclick=()=>d.close();
+  d.querySelector('.ok').onclick=()=>{d.close();syncGarmin()};
+  d.showModal();d.querySelector('.ok').focus();
+}
+sy.addEventListener('click',confirmSync);
 }
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
