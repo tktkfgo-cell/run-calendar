@@ -156,14 +156,16 @@ textarea{min-height:70px;resize:vertical}
 .tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--mute)}
 .tbl tr.rest td{color:var(--mute);background:light-dark(#fafafa,#191919)}
 .ivw{margin-top:10px;border-radius:8px;overflow:hidden;background:light-dark(#fff,#111);border:1px solid var(--line)}
+.ivf{padding:10px 10px 0;font-size:11px;color:var(--mute)}.ivf div{display:flex;gap:6px;margin-top:6px}.ivf button{font:inherit;font-size:12px;padding:5px 14px;border-radius:999px;border:1px solid light-dark(#999,#777);background:none;color:var(--ink);cursor:pointer}.ivf button.on{background:light-dark(#555,#777);border-color:transparent;color:#fff}
+.ivw[data-f=러닝] tr.ir,.ivw[data-f=휴식] tr.ia,.ivw[data-f=휴식] tr.is{display:none}
 .ivx{display:flex;justify-content:flex-end;padding:6px 10px}.ivx button{border:0;background:none;color:var(--mute);font:inherit;font-size:11px;display:flex;align-items:center;gap:6px;cursor:pointer}.ivx i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:light-dark(#e6e6e6,#444);color:var(--ink);transition:transform .2s;line-height:1}.ivw.open .ivx i{transform:rotate(180deg)}
 .ivt{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ivt th{font-size:11px;font-weight:700;text-align:right;padding:8px 10px;background:light-dark(#f2f2f2,#1e1e1e);border-bottom:1px solid light-dark(#ccc,#444);vertical-align:top}.ivt th small{display:block;font-size:9px;font-weight:400;color:var(--mute)}
 .ivt th:nth-child(-n+2),.ivt td:nth-child(-n+2){text-align:left}
 .ivt td{text-align:right;padding:9px 10px}
 .ivt tr.ia td{background:light-dark(#f4f4f4,#262626)}.ivt tr.ia[data-t]{cursor:pointer}
-.ivt tr.ir td,.ivt tr.it td{background:light-dark(#fff,#111)}.ivt tr.is td{background:light-dark(#fafafa,#1a1a1a);color:var(--mute);font-size:11px;padding:6px 10px}
-.ivt td:first-child{color:var(--ink)}.ivt .cv{display:inline-block;width:14px;margin-right:6px;transition:transform .2s;color:var(--mute)}.ivt tr.op .cv{transform:rotate(180deg)}
+.ivt tr.ir td,.ivt tr.it td{background:light-dark(#fff,#111)}.ivt tr.is td{background:light-dark(#f4f4f4,#262626)}
+.ivt td:first-child{color:var(--ink)}.ivt .cv{display:inline-block;width:16px;margin-right:8px}.ivt .cv i{display:inline-block;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-3px) rotate(45deg);transition:transform .2s}.ivt tr.op .cv i{transform:translateY(1px) rotate(-135deg)}
 .tbl.iv{margin-top:8px}.tbl.iv td:nth-child(2),.tbl.iv th:nth-child(2){text-align:left}.tbl.iv tr.rest td:nth-child(2){padding-left:14px}.tbl.iv tr.tot td{font-weight:700;border-bottom:0}
 .tbl .pb{width:30%;min-width:60px;padding-left:2px}.tbl .pb i{display:block;height:8px;background:var(--lng);border-radius:1px;opacity:.75}
 .at.wf{cursor:pointer}.at.wf:hover{border-color:var(--ink)}
@@ -405,15 +407,17 @@ function ivals(lp){
 }
 const sx1=t=>{t=Math.round(t*10)/10;return Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')};
 const pc=(t,d)=>d?mmss(t/d*1000):'–';
+const lpc=l=>l[7]?mmss(1000/l[7]):pc(l[1],l[0]);
 let ivN=0;
 function ivTable(G){
   let n=0;const id='iv'+(++ivN),tot=G.reduce((a,g)=>({d:a.d+g.d,t:a.t+g.t}),{d:0,t:0});
   const row=(g)=>{if(g.r)return `<tr class="ir"><td></td><td>휴식</td><td>${esc(sx1(g.t))}</td><td>${esc(Math.round(g.d).toLocaleString())}</td><td>${esc(pc(g.t,g.d))}</td></tr>`;
-    const k=++n,sub=g.L.length>1?g.L.map((l,j)=>`<tr class="is" data-g="${id}-${k}" hidden><td></td><td>랩 ${j+1}</td><td>${esc(sx1(l[1]))}</td><td>${esc(Math.round(l[0]).toLocaleString())}</td><td>${esc(pc(l[1],l[0]))}</td></tr>`).join(''):'';
-    return `<tr class="ia"${sub?` data-t="${id}-${k}"`:''}><td><span class="cv">${sub?'⌄':''}</span>${k}</td><td>러닝</td><td>${esc(sx1(g.t))}</td><td>${esc(Math.round(g.d).toLocaleString())}</td><td>${esc(pc(g.t,g.d))}</td></tr>${sub}`};
-  return `<div class="ivw" id="${id}"><div class="ivx"><button type="button" data-x="${id}">확장 <i>⌄</i></button></div><table class="ivt"><thead><tr><th>인터벌</th><th>유형</th><th>시간</th><th>거리<small>m</small></th><th>평균 페이스<small>min/km</small></th></tr></thead><tbody>${G.map(row).join('')}<tr class="it"><td></td><td>총계</td><td>${esc(sx1(tot.t))}</td><td>${esc(Math.round(tot.d).toLocaleString())}</td><td>${esc(pc(tot.t,tot.d))}</td></tr></tbody></table></div>`;
+    const k=++n,sub=g.L.length>1?g.L.map((l,j)=>`<tr class="is" data-g="${id}-${k}" hidden><td></td><td>러닝</td><td>${esc(sx1(l[1]))}</td><td>${esc(Math.round(l[0]).toLocaleString())}</td><td>${esc(lpc(l))}</td></tr>`).join(''):'';
+    return `<tr class="ia"${sub?` data-t="${id}-${k}"`:''}><td><span class="cv">${sub?'<i></i>':''}</span>${k}</td><td>러닝</td><td>${esc(sx1(g.t))}</td><td>${esc(Math.round(g.d).toLocaleString())}</td><td>${esc(pc(g.t,g.d))}</td></tr>${sub}`};
+  return `<div class="ivw" id="${id}"><div class="ivf"><span>단계 유형 선택</span><div>${["모두","러닝","휴식"].map((f,i)=>`<button type="button" class="${i?"":"on"}" data-f="${f}" data-w="${id}">${f}</button>`).join("")}</div></div><div class="ivx"><button type="button" data-x="${id}">확장 <i>⌄</i></button></div><table class="ivt"><thead><tr><th>인터벌</th><th>유형</th><th>시간</th><th>거리<small>m</small></th><th>평균 페이스<small>min/km</small></th></tr></thead><tbody>${G.map(row).join('')}<tr class="it"><td></td><td>총계</td><td>${esc(sx1(tot.t))}</td><td>${esc(Math.round(tot.d).toLocaleString())}</td><td>${esc(pc(tot.t,tot.d))}</td></tr></tbody></table></div>`;
 }
 document.addEventListener('click',e=>{
+  const f=e.target.closest('.ivf button');if(f){const w=document.getElementById(f.dataset.w);w.querySelectorAll('.ivf button').forEach(b=>b.classList.toggle('on',b===f));w.dataset.f=f.dataset.f;return}
   const x=e.target.closest('.ivx button');if(x){const w=document.getElementById(x.dataset.x),open=!w.classList.contains('open');w.classList.toggle('open',open);w.querySelectorAll('tr.is').forEach(r=>r.hidden=!open);w.querySelectorAll('tr.ia').forEach(r=>r.classList.toggle('op',open));return}
   const t=e.target.closest('tr.ia[data-t]');if(t){const op=!t.classList.contains('op');t.classList.toggle('op',op);document.querySelectorAll(`tr.is[data-g="${t.dataset.t}"]`).forEach(r=>r.hidden=!op)}
 });
