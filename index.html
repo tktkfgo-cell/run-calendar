@@ -155,6 +155,7 @@ textarea{min-height:70px;resize:vertical}
 .tbl td{text-align:right;padding:6px;border-bottom:1px solid var(--line)}
 .tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--mute)}
 .tbl tr.rest td{color:var(--mute);background:light-dark(#fafafa,#191919)}
+.tbl.iv{margin-top:8px}.tbl.iv td:nth-child(2),.tbl.iv th:nth-child(2){text-align:left}.tbl.iv tr.rest td:nth-child(2){padding-left:14px}.tbl.iv tr.tot td{font-weight:700;border-bottom:0}
 .tbl .pb{width:30%;min-width:60px;padding-left:2px}.tbl .pb i{display:block;height:8px;background:var(--lng);border-radius:1px;opacity:.75}
 .at.wf{cursor:pointer}.at.wf:hover{border-color:var(--ink)}
 .cm{border-left:4px solid var(--c,var(--jog));background:color-mix(in srgb,var(--c,var(--jog)) 9%,transparent);border-radius:4px;padding:8px 10px;margin:8px 0 2px}
@@ -382,8 +383,30 @@ const secs=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?+m[1]*60+ +
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const planKm=d=>dayKm(d);
 function mark(d){const a=act[d];if(!a)return '';const pk=planKm(d);const r=pk?a.km/pk:1;return `<span class="ok" style="background:${!pk?'var(--lng)':r>=.8?'var(--thr)':'var(--spd)'}"></span>`}
+const isRest=l=>l[3]==='REST'||l[3]==='RECOVERY';
+// Garmin '인터벌' 보기처럼: 휴식 사이 연속 러닝 랩을 한 반복으로 묶음
+function ivals(lp){
+  if(!lp||!lp.some(isRest))return null;
+  const out=[];let cur=null;
+  for(const l of lp){const r=isRest(l);
+    if(!cur||cur.r!==r){cur={r,d:0,t:0,hs:0,ht:0,mx:0,cs:0};out.push(cur)}
+    cur.d+=l[0];cur.t+=l[1];if(l[2]){cur.hs+=l[2]*l[1];cur.ht+=l[1]}if(l[6]>cur.mx)cur.mx=l[6];if(l[4])cur.cs+=l[4]*l[1];}
+  out.forEach(g=>{g.hr=g.ht?Math.round(g.hs/g.ht):null;g.cd=g.ht?Math.round(g.cs/g.t):null});
+  while(out.length&&out[0].r)out.shift();
+  return out.length?out:null;
+}
+const sx1=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+function ivTable(G){
+  let n=0;const tot=G.reduce((a,g)=>({d:a.d+g.d,t:a.t+g.t}),{d:0,t:0});
+  return `<div class="tw"><table class="tbl iv"><thead><tr><th>인터벌</th><th>유형</th><th>시간</th><th>거리 m</th><th>평균 페이스</th><th>심박</th><th>최대</th></tr></thead><tbody>${G.map(g=>`<tr${g.r?' class="rest"':''}><td>${g.r?'':++n}</td><td>${g.r?'휴식':'러닝'}</td><td>${esc(sx1(g.t))}</td><td>${esc(Math.round(g.d).toLocaleString())}</td><td><b>${g.d?esc(mmss(g.t/g.d*1000)):'–'}</b></td><td>${n1(g.hr)}</td><td>${n1(g.mx||null)}</td></tr>`).join('')}<tr class="tot"><td></td><td>총계</td><td>${esc(sx1(tot.t))}</td><td>${esc(Math.round(tot.d).toLocaleString())}</td><td><b>${tot.d?esc(mmss(tot.t/tot.d*1000)):'–'}</b></td><td></td><td></td></tr></tbody></table></div>`;
+}
 function repsHTML(d,run){
   const tg=(byDay[d]||[]).filter(s=>s.p&&s.rm&&['역치','스피드','MP'].includes(s.k));
+  const G=ivals(run.lp);
+  if(G){const R=G.filter(g=>!g.r&&g.d>0);if(!R.length)return '';
+    const avg=R.reduce((a,g)=>a+g.t/g.d*1000,0)/R.length;let line=`반복 ${R.length}개 평균 <b>${esc(mmss(avg))}/km</b>`;
+    if(tg.length){const tp=Math.max(...tg.map(s=>secs(s.p))),diff=Math.round(avg-tp);line+=` · 목표 ${esc(mmss(tp))} 대비 ${diff===0?'정확히 목표':diff<0?esc(-diff)+'초 빠름':esc(diff)+'초 느림'}`}
+    return ivTable(G)+`<div class="hr">${line}</div>`}
   if(!run.lp||!tg.length)return '';
   const tp=Math.max(...tg.map(s=>secs(s.p)));
   const reps=run.lp.filter(l=>l[0]>=150&&l[1]>0&&l[1]/l[0]*1000<=tp+20);
@@ -418,7 +441,7 @@ function runDetail(x){
   let h=analysisHTML(x)+`<div class="kv"><div><span>시간</span><b>${esc(hms(x.s))}</b></div><div><span>케이던스</span><b>${n1(x.cd)}<small> spm</small></b></div><div><span>보폭</span><b>${n1(x.st)}<small> m</small></b></div><div><span>트레이닝 부하</span><b>${n1(x.ld)}</b></div></div>`;
   if(x.wx){const w=x.wx;h+=`<div class="wx"><b>날씨</b> ${esc(w.d in WXK?WXK[w.d]:(w.d||''))} · <b>${n1(w.t)}°C</b>${w.f!=null?` (체감 ${esc(w.f)}°C)`:''}${w.h!=null?` · 습도 ${esc(w.h)}%`:''}${w.w!=null?` · 바람 ${esc(w.wd?String(w.wd).toUpperCase()+' ':'')}${esc(w.w)}m/s`:''}</div>`}
   else if(/treadmill|indoor/.test(x.ty||''))h+=`<div class="wx">실내 운동이라 날씨 정보가 없어요.</div>`;
-  if(x.lp&&x.lp.length){h+=`<h3>랩</h3><div class="tw"><table class="tbl"><thead><tr><th>랩</th><th>거리</th><th>시간</th><th>페이스</th><th>심박</th><th>최대</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.lp.map((l,k)=>`<tr${l[3]==='REST'||l[3]==='RECOVERY'?' class="rest"':''}><td>${k+1}</td><td>${l[0]>=1000?esc((l[0]/1000).toFixed(2))+'km':esc(l[0])+'m'}</td><td>${esc(l[1]<600&&l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</td><td><b>${l[0]>0?esc(mmss(l[1]/l[0]*1000)):'–'}</b></td><td>${n1(l[2])}</td><td>${n1(l[6])}</td><td>${n1(l[4])}</td><td>${n1(l[5])}</td></tr>`).join('')}</tbody></table></div>`}
+  if(x.lp&&x.lp.length){h+=`<h3>${ivals(x.lp)?'랩 (자동 랩 전체)':'랩'}</h3><div class="tw"><table class="tbl"><thead><tr><th>랩</th><th>거리</th><th>시간</th><th>페이스</th><th>심박</th><th>최대</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.lp.map((l,k)=>`<tr${l[3]==='REST'||l[3]==='RECOVERY'?' class="rest"':''}><td>${k+1}</td><td>${l[0]>=1000?esc((l[0]/1000).toFixed(2))+'km':esc(l[0])+'m'}</td><td>${esc(l[1]<600&&l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</td><td><b>${l[0]>0?esc(mmss(l[1]/l[0]*1000)):'–'}</b></td><td>${n1(l[2])}</td><td>${n1(l[6])}</td><td>${n1(l[4])}</td><td>${n1(l[5])}</td></tr>`).join('')}</tbody></table></div>`}
   if(x.kms&&x.kms.length){const ps=x.kms.map(k=>k[1]/k[0]*1000),mn=Math.min(...ps),mx=Math.max(...ps);
     h+=`<h3>1km 구간</h3><div class="tw"><table class="tbl"><thead><tr><th>km</th><th>페이스</th><th></th><th>심박</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.kms.map((k,i)=>{const pc=k[1]/k[0]*1000;return `<tr><td>${k[0]<990?esc((i+k[0]/1000).toFixed(2)):i+1}</td><td><b>${esc(mmss(pc))}</b></td><td class="pb"><i style="width:${mx>mn?Math.round(100-(pc-mn)/(mx-mn)*70):100}%"></i></td><td>${n1(k[2])}</td><td>${n1(k[3])}</td><td>${n1(k[4])}</td></tr>`}).join('')}</tbody></table></div>`}
   if(!(x.lp&&x.lp.length)&&!(x.kms&&x.kms.length))h+=`<p class="foot">랩·1km 구간·날씨는 다음 Garmin 동기화 후 들어와요 (최근 3주 운동).</p>`;
