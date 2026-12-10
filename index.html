@@ -807,21 +807,21 @@ const JP={stream:null,worker:null,live:false,paused:false,cache:new Map(),lines:
 const JPH=[['감사합니다','ありがとうございます','아리가또 고자이마스'],['실례합니다(저기요)','すみません','스미마셍'],['이거 주세요','これをください','코레오 쿠다사이'],['얼마예요?','いくらですか？','이쿠라 데스까'],['화장실은 어디예요?','トイレはどこですか？','토이레와 도코 데스까'],['카드 돼요?','カードは使えますか？','카도와 츠카에마스까'],['두 명이에요','二人です','후타리 데스'],['추천 메뉴는 뭐예요?','おすすめは何ですか？','오스스메와 난 데스까'],['계산해 주세요','お会計お願いします','오카이케이 오네가이시마스'],['○○역에 가고 싶어요','○○駅に行きたいです','○○에키니 이키타이 데스'],['매운 거 빼 주세요','辛くしないでください','카라쿠 시나이데 쿠다사이'],['영수증 주세요','レシートをください','레시토오 쿠다사이']];
 /* 오프라인: PWA(run-calendar)에 함께 올린 Firefox 번역 엔진(Bergamot, MPL-2.0)과 Tesseract 파일을 휴대폰에 저장해 씀 */
 const JPOFF=/github\.io$/.test(location.hostname)||location.hostname==='localhost';
-const JPC='jp-off-v1';
-const JPPK={ocr:{n:'글자 인식',f:['tess/tesseract.min.js','tess/worker.min.js','tess/tesseract-core-simd-lstm.wasm.js','tess/tesseract-core-lstm.wasm.js','tess/jpn.traineddata.gz']},
+const JPC='jp-off-v1',JPB=window.JPB||'',JPU=x=>new URL(JPB+x,location.href).href;
+const JPPK={ocr:{n:'글자 인식',f:['tess/tesseract.min.js','tess/worker.min.js','tess/tesseract-core-simd-lstm.wasm.js','tess/tesseract-core-lstm.wasm.js','tess/jpn.traineddata.gz'].map(JPU)},
   jako:{n:'일본어 → 한국어',m:['jaen','enko']},koja:{n:'한국어 → 일본어',m:['koen','enja']}};
-const JPENG=['mt/translator.js','mt/worker/translator-worker.js','mt/worker/bergamot-translator-worker.js','mt/worker/bergamot-translator-worker.wasm','mt/registry.json'];
+const JPENG=['mt/translator.js','mt/worker/translator-worker.js','mt/worker/bergamot-translator-worker.js','mt/worker/bergamot-translator-worker.wasm','mt/registry.json'].map(JPU);
 let JPREG=null;
-async function jpReg(){if(JPREG)return JPREG;const c=await caches.open(JPC);let r=await c.match('mt/registry.json');if(!r)r=await fetch('mt/registry.json');JPREG=await r.json();return JPREG}
+async function jpReg(){if(JPREG)return JPREG;const c=await caches.open(JPC);let r=await c.match(JPU('mt/registry.json'));if(!r)r=await fetch(JPU('mt/registry.json'));JPREG=await r.json();for(const m of Object.values(JPREG))for(const f of Object.values(m))f.name=JPU(f.name);return JPREG}
 async function jpFiles(k){const p=JPPK[k];if(p.f)return p.f;const reg=await jpReg();return [...JPENG,...p.m.flatMap(m=>Object.values(reg[m]).map(f=>f.name))]}
 async function jpHave(k){if(!JPOFF||!window.caches)return false;try{const c=await caches.open(JPC);for(const f of await jpFiles(k))if(!await c.match(f))return false;return true}catch(e){return false}}
 const TRS=(()=>{try{return JSON.parse(localStorage.getItem('jp_tc')||'{}')}catch(e){return {}}})();
 function trSave(k,v){TRS[k]=v;const ks=Object.keys(TRS);if(ks.length>800)delete TRS[ks[0]];try{localStorage.setItem('jp_tc',JSON.stringify(TRS))}catch(e){}}
 let JPM=null;const JPT={};let JPQ=Promise.resolve();
 function offTr(q,sl,tl){const run=async()=>{
-    if(!JPM)JPM=import(new URL('mt/translator.js',location.href).href);
+    if(!JPM)JPM=import(JPU('mt/translator.js'));if(!JPT.u)JPT.u=URL.createObjectURL(new Blob([JSON.stringify(await jpReg())],{type:'application/json'}));
     const {LatencyOptimisedTranslator:LT}=await JPM;const k=sl+tl;
-    const t=JPT[k]||(JPT[k]=new LT({registryUrl:'mt/registry.json',downloadTimeout:0}));
+    const t=JPT[k]||(JPT[k]=new LT({registryUrl:JPT.u,downloadTimeout:0}));
     return (await t.translate({from:sl,to:tl,text:q,html:false})).target.text};
   const p=JPQ.then(run,run);JPQ=p.catch(()=>{});return p}
 async function onTr(q,sl,tl){
@@ -861,8 +861,8 @@ function jpStatus(t){const el=document.getElementById('jps');if(el)el.textConten
 function jpStop(){JP.live=false;JP.paused=false;JP.loop++;if(JP.stream){JP.stream.getTracks().forEach(t=>t.stop());JP.stream=null}}
 async function jpOCR(){
   if(!window.Tesseract){jpStatus('글자 인식 엔진 받는 중… (처음 한 번, 약 10MB · 와이파이 권장)');
-    await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=JPOFF?'tess/tesseract.min.js':'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-  if(!JP.worker){jpStatus('일본어 글자 사전 받는 중… (처음 한 번)');JP.worker=await Tesseract.createWorker('jpn',1,JPOFF?{workerPath:'tess/worker.min.js',corePath:'tess/',langPath:'tess/',workerBlobURL:false}:{})}
+    await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=JPOFF?JPU('tess/tesseract.min.js'):'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+  if(!JP.worker){jpStatus('일본어 글자 사전 받는 중… (처음 한 번)');JP.worker=await Tesseract.createWorker('jpn',1,JPOFF?{workerPath:JPU('tess/worker.min.js'),corePath:JPU('tess/'),langPath:JPU('tess/')}:{})}
   return JP.worker;
 }
 const JA_RE=/[぀-ヿ㐀-鿿ｦ-ﾟ]/;
@@ -974,7 +974,7 @@ function rJapan(){
   document.getElementById('jpj2k').onclick=()=>go('ja','ko');document.getElementById('jpk2j').onclick=()=>go('ko','ja');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.jsp');if(b)jpSay(b.dataset.say)});
-addEventListener('hashchange',()=>{if(location.hash!=='#japan')jpStop()});
+addEventListener('hashchange',()=>{if(location.hash!==(window.JPHASH||'#japan'))jpStop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jpStop()});
 const tab=()=>({'#today':'today','#weeks':'weeks','#japan':'japan','#peers':'peers'}[location.hash]||'calendar');
 

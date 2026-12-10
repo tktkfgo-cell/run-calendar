@@ -1,0 +1,1 @@
+{"name": "우리 일본 여행", "short_name": "일본여행", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#24345f", "theme_color": "#24345f", "lang": "ko", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
