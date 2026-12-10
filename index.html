@@ -243,6 +243,16 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
 .jofl{list-style:none;margin:0 0 10px;padding:0}.jofl li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.jofl small{color:var(--mute)}
 .jofm{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:12px 0 4px;line-height:1.4}.jofm input{margin-top:3px;width:18px;height:18px;flex:none}
 .jpm{color:var(--mute);font-size:12px}
+
+.pfsel{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;padding:10px 0;margin:-4px 0 6px;background:var(--bg)}
+.pfsel button{border:2px solid var(--line);background:var(--sf);color:var(--ink);border-radius:14px;padding:9px 12px;font:inherit;text-align:left;cursor:pointer}
+.pfsel button b{display:block;font-size:16px}.pfsel button small{color:var(--mute);font-size:12.5px}
+.pfsel button[aria-selected=true]{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,var(--sf))}.pfsel button[aria-selected=true] b{color:var(--pc)}
+.pfs{grid-template-columns:repeat(4,1fr)!important;margin-top:10px}
+.smap{position:relative;width:100%;aspect-ratio:640/300;overflow:hidden;border-radius:12px;margin-top:12px;background:#e8e6e1}
+.smi{position:absolute;left:0;top:0;width:640px;height:300px;transform-origin:0 0}.smi img,.smi svg{position:absolute;width:256px;height:256px;left:0;top:0}.smi svg{width:640px;height:300px}
+.satt{position:absolute;right:4px;bottom:3px;font-size:9px;color:#555;background:rgba(255,255,255,.75);padding:0 4px;border-radius:4px}
+.pfe>button[aria-expanded=true] .smap{display:none}
 </style>
 </head>
 <body>
@@ -727,7 +737,7 @@ function peersHTML(pr){
 
 
 /* ---------- 동료 피드 ---------- */
-let PF='all';const PD=window.PD||{};window.PD=PD;
+let PF=localStorage.getItem('pf_sel')||'';const PD=window.PD||{};window.PD=PD;
 const PCOL=['#2f6fd0','#2f9e5b','#d9a600','#8e44ad'];
 function prFeed(){const pr=(status&&status.pr)||{};const names=Object.keys(pr);const out=[];
   names.forEach((nm,ni)=>(pr[nm]||[]).forEach(r=>out.push({nm,ni,s:r[0],t:r[1],km:r[2],dur:r[3],pace:r[4],hr:r[5],title:r[6],loc:r[7]||(PD[r[8]]&&PD[r[8]].loc)||'',id:r[8]})));
@@ -753,22 +763,38 @@ async function drawMap(el,pts,col){
   L.circleMarker(pts[pts.length-1],{radius:6,color:'#fff',weight:2,fillColor:'#d6332c',fillOpacity:1}).addTo(m).bindTooltip('도착');
   m.fitBounds(ln.getBounds(),{padding:[18,18]});
 }
+
+/* 실제 지도(OSM 타일) 위 경로 그림. 논리 크기 640×300을 카드 폭에 맞춰 축소 */
+const SMW=640,SMH=300;
+function staticMap(pts,col){
+  const mx=(lo,z)=>(lo+180)/360*256*2**z,my=(la,z)=>{const s=Math.sin(la*Math.PI/180);return (.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
+  const box=z=>{const xs=pts.map(p=>mx(p[1],z)),ys=pts.map(p=>my(p[0],z));return [Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
+  let z=16,b=box(z);while(z>3&&(b[1]-b[0]>SMW-60||b[3]-b[2]>SMH-50)){z--;b=box(z)}
+  const ox=Math.round((b[0]+b[1])/2-SMW/2),oy=Math.round((b[2]+b[3])/2-SMH/2);let im='';
+  for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+SMW)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+SMH)/256);ty++)
+    im+=`<img src="https://tile.openstreetmap.org/${z}/${tx}/${ty}.png" style="left:${tx*256-ox}px;top:${ty*256-oy}px" loading="lazy" alt="" draggable="false">`;
+  const d=pts.map((p,i)=>(i?'L':'M')+(mx(p[1],z)-ox).toFixed(1)+' '+(my(p[0],z)-oy).toFixed(1)).join('');
+  const e=(p,c)=>`<circle cx="${(mx(p[1],z)-ox).toFixed(1)}" cy="${(my(p[0],z)-oy).toFixed(1)}" r="7" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+  return `<div class="smap" aria-hidden="true"><div class="smi">${im}<svg viewBox="0 0 ${SMW} ${SMH}" width="${SMW}" height="${SMH}"><path d="${d}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><path d="${d}" fill="none" stroke="${col}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>${e(pts[pts.length-1],'#d6332c')}${e(pts[0],'#2f9e5b')}</svg></div><span class="satt">© OpenStreetMap</span></div>`}
+function fitMaps(){document.querySelectorAll('.smap').forEach(m=>m.firstElementChild.style.transform=`scale(${m.clientWidth/SMW})`)}
+addEventListener('resize',fitMaps);
 function rPeers(){
   const {names,feed}=prFeed();
   if(!names.length){V.innerHTML='<h2>동료</h2><div class="card"><p class="pfn">아직 동료 기록이 없어요. Garmin 동기화 후 다시 확인해 주세요.</p></div>';return}
   const td=parse(TODAY),d7=new Date(td);d7.setDate(d7.getDate()-6);const k7=ymd(d7);
-  let h='<h2>동료 · Garmin 피드</h2><div class="pws">'+names.map((nm,i)=>{const w=feed.filter(f=>f.nm===nm&&f.s.slice(0,10)>=k7);return `<div><b><span style="color:${PCOL[i%4]}">●</span> ${esc(nm)}</b>최근 7일 <span class="num">${w.reduce((a,f)=>a+f.km,0).toFixed(1)}</span>km · ${w.length}회</div>`}).join('')+'</div>';
-  h+=`<div class="pfc" role="group" aria-label="사람 고르기">${['all',...names].map(n=>`<button data-pf="${esc(n)}" class="${PF===n?'on':''}">${n==='all'?'전체':esc(n)}</button>`).join('')}</div>`;
-  const list=feed.filter(f=>PF==='all'||f.nm===PF);
+  if(!names.includes(PF))PF=names[0];
+  let h=`<div class="pfsel" role="tablist" aria-label="동료 고르기">${names.map((nm,i)=>{const w=feed.filter(f=>f.nm===nm&&f.s.slice(0,10)>=k7);
+    return `<button role="tab" data-pf="${esc(nm)}" aria-selected="${PF===nm}" style="--pc:${PCOL[i%4]}"><b>${esc(nm)}</b><small>최근 7일 ${w.reduce((a,f)=>a+f.km,0).toFixed(1)}km · ${w.length}회</small></button>`}).join('')}</div>`;
+  const list=feed.filter(f=>f.nm===PF);
   h+=list.map(f=>{const t=parse(f.s.slice(0,10)),col=PCOL[f.ni%4],det=PD[f.id];
-    return `<article class="pfe" data-id="${esc(f.id)}"><button aria-expanded="false"><div class="pfh"><span class="pav" style="background:${col}">${esc(f.nm.slice(-2,-1)||f.nm[0])}</span><span class="who"><b>${esc(f.nm)}</b><small>${t.getMonth()+1}월 ${t.getDate()}일 (${DOW[(t.getDay()+6)%7]}) ${esc(f.s.slice(11,16))}${f.loc?' · '+esc(f.loc):''}</small></span></div>
-      <div class="pft">${esc(f.title||TYN[f.t]||'러닝')}</div>
-      <div class="pfb"><div class="pfs"><span>거리<b>${f.km.toFixed(2)} km</b></span><span>평균 페이스<b>${esc(f.pace||'-')} /km</b></span><span>시간<b>${hms(f.dur)}</b></span><span>평균 심박<b>${f.hr??'-'}</b></span></div>${det&&det.pts&&det.pts.length>1?routeSVG(det.pts,col):''}</div></button>
+    return `<article class="pfe" data-id="${esc(f.id)}"><button aria-expanded="false"><div class="pfh"><span class="pav" style="background:${col}">${esc(f.nm.slice(-2,-1)||f.nm[0])}</span><span class="who"><b>${esc(f.title||TYN[f.t]||'러닝')}</b><small>${t.getMonth()+1}월 ${t.getDate()}일 (${DOW[(t.getDay()+6)%7]}) ${esc(f.s.slice(11,16))}${f.loc?' · '+esc(f.loc):''}</small></span></div>
+      <div class="pfs"><span>거리<b>${f.km.toFixed(2)} km</b></span><span>페이스<b>${esc(f.pace||'-')}</b></span><span>시간<b>${hms(f.dur)}</b></span><span>심박<b>${f.hr??'-'}</b></span></div>
+      ${det&&det.pts&&det.pts.length>1?staticMap(det.pts,col):''}</button>
       <div class="pfd" hidden></div></article>`}).join('')||'<div class="card"><p class="pfn">최근 3주 기록이 없어요.</p></div>';
-  V.innerHTML=h+'<p class="foot">가민에서 연결된 동료가 공개한 운동만 보여요. 운동을 누르면 지도와 랩별 페이스가 나와요.</p>';
+  V.innerHTML=h+'<p class="foot">가민에서 연결된 동료가 공개한 운동만 보여요. 운동을 누르면 확대되는 지도와 랩별 페이스가 나와요.</p>';fitMaps();
 }
 V.addEventListener('click',e=>{
-  const c=e.target.closest('[data-pf]');if(c){PF=c.dataset.pf;rPeers();return}
+  const c=e.target.closest('[data-pf]');if(c){PF=c.dataset.pf;localStorage.setItem('pf_sel',PF);rPeers();V.scrollTop=0;return}
   const b=e.target.closest('.pfe>button');if(!b)return;
   const art=b.parentElement,id=art.dataset.id,box=art.querySelector('.pfd'),open=box.hidden;
   box.hidden=!open;b.setAttribute('aria-expanded',open);
