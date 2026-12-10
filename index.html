@@ -773,7 +773,7 @@ V.addEventListener('click',e=>{
   const art=b.parentElement,id=art.dataset.id,box=art.querySelector('.pfd'),open=box.hidden;
   box.hidden=!open;b.setAttribute('aria-expanded',open);
   if(open&&!box.dataset.done){box.dataset.done=1;const det=PD[id]||{};const f=prFeed().feed.find(x=>x.id==id);const col=PCOL[(f?f.ni:0)%4];
-    box.innerHTML=(det.pts&&det.pts.length>1?'<div class="pmap"></div>':`<p class="pfn">${/treadmill|indoor/.test(f&&f.t)?'실내(트레드밀) 운동이라 지도가 없어요.':'경로 정보가 없어요.'}</p>`)+lapsHTML(det.laps);
+    box.innerHTML=!PD[id]?'<p class="pfn">지도와 랩별 페이스는 휴대폰 홈 화면 앱(229)에서 보여요.</p>':(det.pts&&det.pts.length>1?'<div class="pmap"></div>':`<p class="pfn">${/treadmill|indoor/.test(f&&f.t)?'실내(트레드밀) 운동이라 지도가 없어요.':'경로 정보가 없어요.'}</p>`)+lapsHTML(det.laps);
     if(det.pts&&det.pts.length>1)drawMap(box.querySelector('.pmap'),det.pts,col);}
 });
 /* ---------- 일본 여행: 실시간 카메라 번역 ---------- */
