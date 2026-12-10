@@ -43,6 +43,10 @@ h2{font-size:17px;margin:18px 2px 8px}h2:first-child{margin-top:4px}
 .cat{display:grid;grid-template-columns:70px 1fr 90px;gap:8px;align-items:center;font-size:14px;padding:4px 0}.cat span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .ex{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.ex:first-child{border-top:0}
 .ex b{font-size:15.5px}.ex .amt{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.ex small{color:var(--mute);font-size:12.5px}.ex .amt small{display:block;font-weight:400}
+.rcb{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;margin-bottom:12px}.rcb label{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;padding:14px 8px;font-weight:700;font-size:15px;cursor:pointer;background:var(--sf);border:1px solid var(--line);color:var(--ink)}.rcb label:first-child{background:var(--red);border-color:var(--red);color:#fff}.rcb input{display:none}
+.rchd{display:grid;grid-template-columns:88px 1fr;gap:10px;align-items:start;font-size:14px}.rchd img{width:88px;height:110px;object-fit:cover;border-radius:10px;background:var(--line)}.rchd a{color:var(--red);font-weight:600;text-decoration:none}.rchd .lc{line-height:1.45}.rchd button{margin-top:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.rcnote{font-size:12.5px;color:var(--mute);margin-top:6px}
+.busy{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}.busy div{background:var(--sf);color:var(--ink);border-radius:16px;padding:20px 22px;max-width:80vw;text-align:center;font-size:15px;line-height:1.5}.busy i{display:block;width:34px;height:34px;margin:0 auto 10px;border:4px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
 .st li{padding:6px 0;font-size:15px}.st{margin:0;padding-left:18px}
 .lg{background:var(--sf);border-radius:16px;margin-bottom:12px;overflow:hidden}.lg .hd{padding:12px 14px 0;color:var(--mute);font-size:13px;display:flex;justify-content:space-between}
 .lg p{margin:6px 14px 12px;white-space:pre-wrap;font-size:15.5px;line-height:1.55}
@@ -134,6 +138,7 @@ const won=n=>Math.round(n).toLocaleString('ko-KR')+'원',yen=n=>'¥'+Math.round(
 function form(title,fields,val,onSave,onDel){
   const c=cfg();
   DLG.innerHTML=`<form class="fm" method="dialog"><h3>${esc(title)}</h3>${fields.map(f=>{const v=val[f.k]??f.def??'';
+    if(f.type==='html')return f.h;
     if(f.type==='who')return `<label>${esc(f.l)}</label><div class="who">${c.members.map(m=>`<label><input type="checkbox" name="${f.k}" value="${esc(m)}" ${(v||c.members).includes(m)?'checked':''}>${esc(m)}</label>`).join('')||'<small>설정에서 일행을 넣으면 나눠 계산돼요</small>'}</div>`;
     if(f.type==='sel')return `<label for="f_${f.k}">${esc(f.l)}</label><select id="f_${f.k}" name="${f.k}">${f.opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
     if(f.type==='area')return `<label for="f_${f.k}">${esc(f.l)}</label><textarea id="f_${f.k}" name="${f.k}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
@@ -143,7 +148,7 @@ function form(title,fields,val,onSave,onDel){
   const fm=DLG.querySelector('form');
   DLG.querySelector('#fx').onclick=()=>DLG.close();
   if(onDel)DLG.querySelector('#fdel').onclick=async()=>{if(confirm('삭제할까요?')){await onDel();DLG.close();route()}};
-  fm.onsubmit=async ev=>{ev.preventDefault();const o={};for(const f of fields){if(f.type==='who')o[f.k]=[...fm.querySelectorAll(`[name="${f.k}"]:checked`)].map(x=>x.value);else if(f.type==='file')o[f.k]=fm.querySelector(`[name="${f.k}"]`).files;else o[f.k]=fm.querySelector(`[name="${f.k}"]`).value.trim()}
+  fm.onsubmit=async ev=>{ev.preventDefault();const o={};for(const f of fields){if(f.type==='html')continue;if(f.type==='who')o[f.k]=[...fm.querySelectorAll(`[name="${f.k}"]:checked`)].map(x=>x.value);else if(f.type==='file')o[f.k]=fm.querySelector(`[name="${f.k}"]`).files;else o[f.k]=fm.querySelector(`[name="${f.k}"]`).value.trim()}
     const b=DLG.querySelector('#fok');b.disabled=true;b.textContent='저장 중…';
     try{if(await onSave(o)!==false){DLG.close();route()}}finally{b.disabled=false;b.textContent='저장'}};
   DLG.showModal();
@@ -182,16 +187,102 @@ function rExp(){const c=cfg(),ex=all('exp').sort((a,b)=>(b.d+b.u).localeCompare(
   <div class="card"><small style="color:var(--mute)">환율 100엔 = ${(RATE()*100).toFixed(1)}원 ${RATEAT()?'('+md(RATEAT())+' 기준)':''}</small>
   ${bycat.map(([k,v])=>`<div class="cat"><span>${k}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span>${won(v)}</span></div>`).join('')||'<p class="empty" style="padding:8px">아직 지출이 없어요.</p>'}</div>
   ${c.members.length>1&&st.length?`<h2>정산</h2><div class="card"><ul class="st">${st.map(([a,b,m])=>`<li><b>${esc(a)}</b> → <b>${esc(b)}</b> ${won(m)}</li>`).join('')}</ul></div>`:''}
-  <h2>지출 내역</h2>${ds.length>1?`<div class="chips"><button data-ex="all" aria-pressed="${EXF==='all'}">전체</button>${ds.map(d=>`<button data-ex="${d}" aria-pressed="${EXF===d}">${md(d)}</button>`).join('')}</div>`:''}
-  <div class="card">${list.map(e=>`<div class="ex" data-id="${e.id}"><div><b>${esc(e.memo||e.cat)}</b><br><small>${md(e.d)} · ${esc(e.cat)}${e.payer?' · '+esc(e.payer)+' 냄':''}</small></div><div class="amt">${e.cur==='KRW'?won(e.amt):yen(e.amt)}${e.cur==='KRW'?'':`<small>${won(krw(e))}</small>`}</div></div>`).join('')||'<p class="empty">+ 를 눌러 지출을 적어 보세요.</p>'}</div>
+  <h2>지출 내역</h2><div class="rcb"><label>📷 영수증 찍기<input type="file" accept="image/*" capture="environment" data-rc="cam"></label><label>🖼 사진에서<input type="file" accept="image/*" data-rc="gal"></label></div>${ds.length>1?`<div class="chips"><button data-ex="all" aria-pressed="${EXF==='all'}">전체</button>${ds.map(d=>`<button data-ex="${d}" aria-pressed="${EXF===d}">${md(d)}</button>`).join('')}</div>`:''}
+  <div class="card">${list.map(e=>`<div class="ex" data-id="${e.id}"><div><b>${esc(e.memo||e.cat)}</b><br><small>${md(e.d)} · ${esc(e.cat)}${e.payer?' · '+esc(e.payer)+' 냄':''}${e.loc?`<br>📍 ${esc(e.loc.name||'위치 저장됨')}`:''}${(e.ph||[]).length?' 🧾':''}</small></div><div class="amt">${e.cur==='KRW'?won(e.amt):yen(e.amt)}${e.cur==='KRW'?'':`<small>${won(krw(e))}</small>`}</div></div>`).join('')||'<p class="empty">+ 를 눌러 지출을 적어 보세요.</p>'}</div>
   <button class="fab" id="add" aria-label="지출 추가">+</button>`;
   document.getElementById('add').onclick=()=>expForm({});
+  V.querySelectorAll('[data-rc]').forEach(i=>i.onchange=()=>{const f=i.files[0];if(f)rcScan(f,i.dataset.rc==='cam')});
+  rcNames();
 }
-function expForm(e){const c=cfg(),ds=days();const dopts=[...new Set([...(ds.length?ds:[]),TODAY(),e.d].filter(Boolean))].sort();
-  form(e.id?'지출 고치기':'지출 추가',[{k:'amt',l:'금액',type:'number',ph:'예: 1500'},{k:'cur',l:'통화',type:'sel',opts:['JPY','KRW'],def:'JPY'},{k:'memo',l:'어디에 썼나요',ph:'예: 이치란 라멘'},{k:'cat',l:'분류',type:'sel',opts:CATS,def:'식비'},{k:'d',l:'날짜',type:'sel',opts:dopts,def:ds.includes(TODAY())||!ds.length?TODAY():ds[0]},
+function expForm(e,note){const c=cfg(),ds=days();const dopts=[...new Set([...(ds.length?ds:[]),TODAY(),e.d].filter(Boolean))].sort();
+  const hd=(e.ph||[]).length||e.loc?[{type:'html',h:`<div class="rchd">${(e.ph||[]).length?`<img data-rcph="${e.ph[0]}" alt="영수증 사진">`:'<span></span>'}<div class="lc">${rcLocHTML(e.loc)}</div></div>${note?`<div class="rcnote">${esc(note)}</div>`:''}`}]:[];
+  form(e.id?'지출 고치기':(e.ph?'영수증 확인':'지출 추가'),[...hd,{k:'amt',l:'금액',type:'number',ph:'예: 1500'},{k:'cur',l:'통화',type:'sel',opts:['JPY','KRW'],def:'JPY'},{k:'memo',l:'어디에 썼나요',ph:'예: 이치란 라멘'},{k:'cat',l:'분류',type:'sel',opts:CATS,def:'식비'},{k:'d',l:'날짜',type:'sel',opts:dopts,def:ds.includes(TODAY())||!ds.length?TODAY():ds[0]},
     ...(c.members.length?[{k:'payer',l:'누가 냈나요',type:'sel',opts:c.members,def:me()||c.members[0]},{k:'who',l:'누구 몫인가요 (나눠 계산)',type:'who'}]:[])],e,
   async o=>{const a=+String(o.amt).replace(/,/g,'');if(!(a>0)){alert('금액을 넣어 주세요');return false}
-    await put({...e,...o,amt:a,id:e.id||uid(),t:'exp',rate:o.cur==='JPY'?(e.rate&&e.cur==='JPY'?e.rate:RATE()):1})},e.id?()=>del(e):null)}
+    await put({...e,...o,amt:a,id:e.id||uid(),t:'exp',rate:o.cur==='JPY'?(e.rate&&e.cur==='JPY'?e.rate:RATE()):1})},e.id?()=>del(e):null);
+  rcWire(e)}
+
+/* ---------- 영수증 · 위치 ---------- */
+function rcLocHTML(l){if(!l)return '📍 위치 없음<br><button type="button" id="rcnow">지금 위치 넣기</button>';
+  const q=l.lat.toFixed(6)+','+l.lon.toFixed(6);
+  return `📍 <b>${esc(l.name||'이름 찾는 중… (인터넷 연결되면 표시)')}</b><br><small>${l.src==='exif'?'사진에 담긴 위치':'찍을 때 휴대폰 위치'}${l.acc?' · 오차 약 '+Math.round(l.acc)+'m':''}</small><br><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">구글 지도에서 보기</a> <button type="button" id="rcnow">지금 위치로 바꾸기</button>`}
+async function rcWire(e){const im=DLG.querySelector('img[data-rcph]');if(im){im.src=await phURL(im.dataset.rcph);im.onclick=()=>window.open(im.src,'_blank')}
+  const b=DLG.querySelector('#rcnow');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='위치 찾는 중…';const l=await rcGPS();
+    if(!l){b.disabled=false;b.textContent='위치를 못 찾았어요 (권한 확인)';return}
+    l.name=await rcPlace(l.lat,l.lon);e.loc=l;DLG.querySelector('.rchd .lc').innerHTML=rcLocHTML(l);rcWire(e)}}
+function rcGPS(){return new Promise(ok=>{if(!navigator.geolocation)return ok(null);const t=setTimeout(()=>ok(null),12000);
+  navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);ok({lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:p.coords.accuracy,src:'gps'})},()=>{clearTimeout(t);ok(null)},{enableHighAccuracy:true,timeout:11000,maximumAge:60000})})}
+// 사진 속 EXIF에서 위치·찍은 날짜 읽기 (갤러리 사진용)
+async function rcExif(f){try{const v=new DataView(await f.slice(0,262144).arrayBuffer());if(v.getUint16(0)!==0xFFD8)return {};let o=2;
+  while(o<v.byteLength-4){const m=v.getUint16(o),n=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10,le=v.getUint16(t)===0x4949,u16=x=>v.getUint16(x,le),u32=x=>v.getUint32(x,le);
+    const ifd=(a)=>{const r={};const k=u16(t+a);for(let i=0;i<k;i++){const e=t+a+2+i*12;r[u16(e)]={ty:u16(e+2),c:u32(e+4),p:e+8}}return r};
+    const val=(x)=>{if(!x)return null;const off=x.c*(x.ty===5?8:1)>4?t+u32(x.p):x.p;if(x.ty===2){let s='';for(let i=0;i<x.c-1;i++)s+=String.fromCharCode(v.getUint8(off+i));return s}
+      if(x.ty===5){const a=[];for(let i=0;i<x.c;i++)a.push(u32(off+i*8)/(u32(off+i*8+4)||1));return a}return null};
+    const r={},i0=ifd(u32(t+4));
+    if(i0[0x8769]){const ex=ifd(u32(i0[0x8769].p));const d=val(ex[0x9003]);if(d&&/^\d{4}:\d\d:\d\d/.test(d))r.d=d.slice(0,10).replace(/:/g,'-')}
+    if(i0[0x8825]){const g=ifd(u32(i0[0x8825].p)),la=val(g[2]),lo=val(g[4]);if(la&&lo){const dms=a=>a[0]+a[1]/60+a[2]/3600;let lat=dms(la),lon=dms(lo);
+      if(val(g[1])==='S')lat=-lat;if(val(g[3])==='W')lon=-lon;if(lat||lon)r.loc={lat:+lat.toFixed(6),lon:+lon.toFixed(6),src:'exif'}}}
+    return r}
+  if((m&0xFF00)!==0xFF00)break;o+=2+n}}catch(e){}return {}}
+const PLC=JSON.parse(localStorage.getItem('plc')||'{}');let plcAt=0;
+async function rcPlace(lat,lon){const k=lat.toFixed(4)+','+lon.toFixed(4);if(PLC[k])return PLC[k];if(!navigator.onLine)return '';
+  const w=plcAt+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));plcAt=Date.now();
+  try{const c=new AbortController();setTimeout(()=>c.abort(),8000);
+    const j=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ko&lat=${lat}&lon=${lon}`,{signal:c.signal})).json();
+    const a=j.address||{},pl=j.name||a.amenity||a.shop||a.tourism||a.building||'',ar=a.neighbourhood||a.quarter||a.suburb||a.city_district||'',ct=a.city||a.town||a.village||a.county||a.province||'';
+    const n=[pl,ar,ct].filter((x,i,s)=>x&&s.indexOf(x)===i).join(', ')||(j.display_name||'').split(',').slice(0,3).join(',');
+    if(n){PLC[k]=n;localStorage.setItem('plc',JSON.stringify(PLC))}return n}catch(e){return ''}}
+let rcBusyNames=false;
+async function rcNames(){if(rcBusyNames||!navigator.onLine)return;rcBusyNames=true;
+  try{for(const e of all('exp').filter(e=>e.loc&&!e.loc.name)){const n=await rcPlace(e.loc.lat,e.loc.lon);if(!n)break;e.loc={...e.loc,name:n};await put(e);if(location.hash==='#exp'&&!DLG.open)rExp()}}finally{rcBusyNames=false}}
+addEventListener('online',()=>rcNames());
+function busy(t){let b=document.getElementById('busy');if(t==null){b&&b.remove();return}
+  if(!b){b=document.createElement('div');b.id='busy';b.className='busy';b.innerHTML='<div><i></i><span></span></div>';document.body.appendChild(b)}b.querySelector('span').textContent=t}
+const RC_CHAIN=[[/セブン.?イレブン|7.?ELEVEN|SEVEN/i,'세븐일레븐','식비'],[/ローソン|LAWSON/i,'로손','식비'],[/ファミリーマート|FamilyMart|ファミマ/i,'패밀리마트','식비'],
+  [/ドン.?キホーテ|ドンキ/,'돈키호테','쇼핑'],[/ユニクロ|UNIQLO/i,'유니클로','쇼핑'],[/マツモトキヨシ|マツキヨ/,'마쓰모토키요시','쇼핑'],[/ダイソー|DAISO/i,'다이소','쇼핑'],
+  [/無印良品|MUJI/i,'무인양품','쇼핑'],[/ビックカメラ/,'빅카메라','쇼핑'],[/ヨドバシ/,'요도바시카메라','쇼핑'],[/スターバックス|STARBUCKS/i,'스타벅스','식비'],
+  [/マクドナルド|McDonald/i,'맥도날드','식비'],[/吉野家/,'요시노야','식비'],[/すき家/,'스키야','식비'],[/松屋/,'마쓰야','식비'],[/一蘭/,'이치란','식비'],[/ココカラ|サンドラッグ|ツルハ|スギ薬局|ウエルシア/,'드러그스토어','쇼핑']];
+const RC_CAT=[[/駅|JR|鉄道|電鉄|メトロ|地下鉄|切符|乗車|タクシー|TAXI|バス|交通|Suica|ICOCA|PASMO|新幹線|空港/i,'교통'],[/ホテル|HOTEL|旅館|宿泊|INN|ホステル/i,'숙소'],
+  [/入場|拝観|チケット|美術館|博物館|水族館|動物園|神社|寺|城|展望|テーマパーク|UNIVERSAL|USJ|ディズニー/i,'관광'],
+  [/食|レストラン|ラーメン|らーめん|寿司|鮨|すし|カフェ|CAFE|珈琲|コーヒー|居酒屋|弁当|定食|うどん|そば|蕎麦|焼肉|焼鳥|たこ焼|お好み|丼|ビール|ドリンク|飲料|おにぎり|パン|ベーカリー/i,'식비'],
+  [/ドラッグ|薬|化粧|衣料|書店|雑貨|百貨店|デパート|モール|土産|おみやげ|ストア|STORE|SHOP/i,'쇼핑']];
+const z2h=s=>s.replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[，､]/g,',').replace(/[．]/g,'.').replace(/[￥\\]/g,'¥').replace(/[：]/g,':').replace(/[／]/g,'/').replace(/[－ー—―−](?=\d)/g,'-');
+function rcNums(l){const r=[];l.replace(/[¥]?(\d{1,3}(?:[,.]\d{3})+|\d+)(?![\d%％点個])/g,(m,n)=>{const v=+n.replace(/[,.]/g,'');if(v>0&&v<10000000)r.push(v)});return r}
+function rcParse(lines){const L=lines.map(z2h);const out={};
+  const BAD=/小計|預|釣|おつり|対象|内税|外税|消費税|税率|点数|割引|値引|ポイント|Point|残高|課税|非課税/i;
+  const pick=re=>{for(let i=0;i<L.length;i++){if(!re.test(L[i])||(BAD.test(L[i])&&!/^.{0,2}(合計|総計)/.test(L[i])))continue;let n=rcNums(L[i].replace(re,' '));if(!n.length&&L[i+1])n=rcNums(L[i+1]);if(n.length)return n[n.length-1]}};
+  out.amt=pick(/合\s*計|総\s*計|ご?請求|お会計|総額|お支払|お買上|TOTAL|合言十/i)||pick(/小\s*計/);
+  if(!out.amt){let mx=0;for(const l of L){if(/預|釣|現金|TEL|電話|No|番号|〒|\d{2,4}-\d{2,4}-\d{3,4}|[年月日:]/.test(l))continue;for(const n of rcNums(l))if(/¥|円/.test(l)&&n>mx)mx=n}if(mx)out.amt=mx}
+  for(const l of L){let m=l.match(/(20\d\d)[年/.\-](\d{1,2})[月/.\-](\d{1,2})/)||l.match(/(?<!\d)(\d\d)[/.\-](\d{1,2})[/.\-](\d{1,2})(?!\d)/);
+    if(m){const y=m[1].length===2?2000+ +m[1]:+m[1],mo=+m[2],d=+m[3];if(y>=2020&&y<2040&&mo>=1&&mo<=12&&d>=1&&d<=31){out.d=`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;break}}}
+  const all=L.join('\n');for(const [re,ko,cat] of RC_CHAIN)if(re.test(all)){out.ko=ko;out.cat=cat;break}
+  const SK=/領収|レシート|明細|毎度|ありがとう|いらっしゃい|TEL|電話|〒|都|府|県|区|市|町|\d{3,}|登録番号|責|担当|レジ|No\.|^[\d\W]+$/;
+  out.store=L.slice(0,8).find(l=>l.length>=2&&l.length<=24&&!SK.test(l)&&/[぀-ヿ㐀-鿿A-Za-z]{2}/.test(l))||'';
+  if(!out.cat){for(const [re,c] of RC_CAT)if(re.test(out.store)||re.test(all)){out.cat=c;break}}
+  return out}
+async function rcPrep(f){const im=await createImageBitmap(f);const k=Math.min(1,1800/Math.max(im.width,im.height),1400/Math.min(im.width,im.height));
+  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.drawImage(im,0,0,c.width,c.height);
+  const d=g.getImageData(0,0,c.width,c.height),p=d.data;let lo=255,hi=0;const ys=new Uint8Array(p.length/4);
+  for(let i=0;i<ys.length;i++){const y=(p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11)|0;ys[i]=y;if(i%7===0){if(y<lo)lo=y;if(y>hi)hi=y}}
+  const s=255/Math.max(40,hi-lo);for(let i=0;i<ys.length;i++){const y=Math.max(0,Math.min(255,(ys[i]-lo)*s));p[i*4]=p[i*4+1]=p[i*4+2]=y}
+  g.putImageData(d,0,0);return c}
+const withTO=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(''),ms))]);
+async function rcScan(f,cam){
+  busy('영수증 사진 저장 중…');const gps=cam?rcGPS():Promise.resolve(null);let note='';
+  try{const ex=await rcExif(f);const phId=uid();await putPh(phId,await shrink(f));
+    let r={},lines=[];
+    try{busy('영수증 글자 읽는 중… (처음엔 엔진을 받느라 조금 걸려요)');const wk=await jpOCR();busy('영수증 글자 읽는 중…');
+      const {data}=await wk.recognize(await rcPrep(f));lines=(data.lines||[]).map(l=>l.text.replace(/\s+/g,'')).filter(Boolean);r=rcParse(lines)}
+    catch(err){note='글자 인식 엔진을 못 받았어요. 인터넷에 연결하거나 번역 탭에서 "오프라인용으로 받기"를 해 두세요.'}
+    let memo='';if(r.ko)memo=r.store&&!/[A-Za-z]{3}/.test(r.store)?`${r.ko} (${r.store})`:r.ko;
+    else if(r.store){busy('가게 이름 번역 중…');const k=await withTO(trText(r.store).catch(()=>''),6000);memo=k&&k!==r.store?`${k} (${r.store})`:r.store}
+    busy('위치 확인 중…');let loc=ex.loc||await gps;
+    if(loc){busy('장소 이름 찾는 중…');loc.name=await withTO(rcPlace(loc.lat,loc.lon),9000)||''}
+    if(!note){const miss=[!r.amt&&'금액',!r.d&&'날짜',!memo&&'가게 이름'].filter(Boolean);note=miss.length?`${miss.join('·')}을(를) 못 읽었어요. 직접 넣어 주세요.`:'읽은 내용이 맞는지 확인하고 저장하세요.'}
+    if(!loc)note+=cam?' 위치 권한을 허용하면 장소도 저장돼요.':' 이 사진엔 위치 정보가 없어요.';
+    busy();expForm({amt:r.amt||'',cur:'JPY',memo,cat:r.cat||'식비',d:r.d||ex.d||TODAY(),ph:[phId],loc:loc||undefined,ocr:lines.slice(0,60).join('\n')},note);
+  }catch(err){busy();alert('영수증을 처리하지 못했어요: '+err.message)}
+}
 
 /* ---------- 기록 ---------- */
 async function shrink(f){const im=await createImageBitmap(f).catch(()=>null);if(!im)return f;const k=Math.min(1,1600/Math.max(im.width,im.height));
