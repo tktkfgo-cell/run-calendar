@@ -223,6 +223,26 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
 .jsp{border:0;background:none;font-size:18px;cursor:pointer;padding:4px 6px;color:var(--ink)}
 .jph{list-style:none;margin:0;padding:0}.jph li{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:9px 0;border-top:1px solid var(--line)}.jph li:first-child{border-top:0}
 .jph .k{font-weight:600}.jph .j{font-size:15px}.jph .r{color:var(--mute);font-size:12.5px}
+
+.pfc{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.pfc button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}.pfc button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pws{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.pws div{background:var(--sf);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--mute)}.pws b{display:block;color:var(--ink);font-size:15px}.pws .num{font-size:20px;color:var(--ink)}
+.pfe{background:var(--sf);border-radius:18px;margin-bottom:12px;box-shadow:0 1px 0 var(--line);overflow:hidden}
+.pfe>button{all:unset;display:block;width:100%;box-sizing:border-box;padding:14px 16px;cursor:pointer}
+.pfe>button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.pfh{display:flex;align-items:center;gap:10px}.pav{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex:none}
+.pfh .who b{display:block;font-size:15.5px}.pfh .who small{color:var(--mute);font-size:12.5px}
+.pft{font-size:16px;font-weight:600;margin:10px 0 8px}
+.pfb{display:grid;grid-template-columns:1fr 96px;gap:10px;align-items:center}
+.pfs{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.pfs span{font-size:12px;color:var(--mute)}.pfs b{display:block;font-size:17px;color:var(--ink);font-weight:700}
+.pfm{width:96px;height:72px;border-radius:10px;background:color-mix(in srgb,var(--lng) 8%,var(--bg))}
+.pfd{padding:0 16px 16px}.pmap{height:260px;border-radius:14px;overflow:hidden;margin-bottom:12px;background:var(--bg)}
+.plt{width:100%;border-collapse:collapse;font-size:14px}.plt th{color:var(--mute);font-weight:500;font-size:12px;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}.plt th:first-child,.plt td:first-child{text-align:left}
+.plt td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.plt tr.rest td{color:var(--mute)}
+.pfn{color:var(--mute);font-size:13px;margin:4px 0 10px}
+
+.jofl{list-style:none;margin:0 0 10px;padding:0}.jofl li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.jofl small{color:var(--mute)}
+.jofm{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:12px 0 4px;line-height:1.4}.jofm input{margin-top:3px;width:18px;height:18px;flex:none}
+.jpm{color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
@@ -241,6 +261,7 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
     <a href="#calendar" id="t-calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>캘린더</a>
     <a href="#today" id="t-today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>오늘</a>
     <a href="#weeks" id="t-weeks"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>주간</a>
+    <a href="#peers" id="t-peers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.3c.5-.2 1-.3 1.5-.3 2.8 0 5 2.2 5 5"/></svg>동료</a>
     <a href="#japan" id="t-japan"><svg viewBox="0 0 24 24"><path d="M3 5c6 1.3 12 1.3 18 0M5 9h14M7 6.5V21M17 6.5V21"/></svg>일본</a>
     <a href="" id="t-coach" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>코치</a>
   </nav>
@@ -484,7 +505,7 @@ function runDetail(x){
   let h=analysisHTML(x)+`<div class="kv"><div><span>시간</span><b>${esc(hms(x.s))}</b></div><div><span>케이던스</span><b>${n1(x.cd)}<small> spm</small></b></div><div><span>보폭</span><b>${n1(x.st)}<small> m</small></b></div><div><span>트레이닝 부하</span><b>${n1(x.ld)}</b></div></div>`;
   if(x.wx){const w=x.wx;h+=`<div class="wx"><b>날씨</b> ${esc(w.d in WXK?WXK[w.d]:(w.d||''))} · <b>${n1(w.t)}°C</b>${w.f!=null?` (체감 ${esc(w.f)}°C)`:''}${w.h!=null?` · 습도 ${esc(w.h)}%`:''}${w.w!=null?` · 바람 ${esc(w.wd?String(w.wd).toUpperCase()+' ':'')}${esc(w.w)}m/s`:''}</div>`}
   else if(/treadmill|indoor/.test(x.ty||''))h+=`<div class="wx">실내 운동이라 날씨 정보가 없어요.</div>`;
-  if(x.lp&&x.lp.length){h+=`<h3>${ivals(x.lp)?'랩 (자동 랩 전체)':'랩'}</h3><div class="tw"><table class="tbl"><thead><tr><th>랩</th><th>거리</th><th>시간</th><th>페이스</th><th>심박</th><th>최대</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.lp.map((l,k)=>`<tr${l[3]==='REST'||l[3]==='RECOVERY'?' class="rest"':''}><td>${k+1}</td><td>${l[0]>=1000?esc((l[0]/1000).toFixed(2))+'km':esc(l[0])+'m'}</td><td>${esc(l[1]<600&&l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</td><td><b>${l[0]>0?esc(mmss(l[1]/l[0]*1000)):'–'}</b></td><td>${n1(l[2])}</td><td>${n1(l[6])}</td><td>${n1(l[4])}</td><td>${n1(l[5])}</td></tr>`).join('')}</tbody></table></div>`}
+  if(x.lp&&x.lp.length){h+=`<h3>${ivals(x.lp)?'랩 (자동 랩 전체)':'랩'}</h3><div class="tw"><table class="tbl"><thead><tr><th>랩</th><th>거리 km</th><th>시간</th><th>페이스</th><th>심박</th><th>최대</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.lp.map((l,k)=>`<tr${l[3]==='REST'||l[3]==='RECOVERY'?' class="rest"':''}><td>${k+1}</td><td>${l[0]>=1000?esc((l[0]/1000).toFixed(2))+'km':esc(l[0])+'m'}</td><td>${esc(l[1]<600&&l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</td><td><b>${l[0]>0?esc(mmss(l[1]/l[0]*1000)):'–'}</b></td><td>${n1(l[2])}</td><td>${n1(l[6])}</td><td>${n1(l[4])}</td><td>${n1(l[5])}</td></tr>`).join('')}</tbody></table></div>`}
   if(x.kms&&x.kms.length){const ps=x.kms.map(k=>k[1]/k[0]*1000),mn=Math.min(...ps),mx=Math.max(...ps);
     h+=`<h3>1km 구간</h3><div class="tw"><table class="tbl"><thead><tr><th>km</th><th>페이스</th><th></th><th>심박</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.kms.map((k,i)=>{const pc=k[1]/k[0]*1000;return `<tr><td>${k[0]<990?esc((i+k[0]/1000).toFixed(2)):i+1}</td><td><b>${esc(mmss(pc))}</b></td><td class="pb"><i style="width:${mx>mn?Math.round(100-(pc-mn)/(mx-mn)*70):100}%"></i></td><td>${n1(k[2])}</td><td>${n1(k[3])}</td><td>${n1(k[4])}</td></tr>`}).join('')}</tbody></table></div>`}
   if(!(x.lp&&x.lp.length)&&!(x.kms&&x.kms.length))h+=`<p class="foot">랩·1km 구간·날씨는 다음 Garmin 동기화 후 들어와요 (최근 3주 운동).</p>`;
@@ -639,7 +660,6 @@ function rToday(){
   if(status&&status.wt)h+=`<h2>체중</h2>${wtHTML(status.wt)}`;
   h+=`<h2>오늘 실제 · Garmin</h2><div class="card">${actualHTML(TODAY)}</div>`;
   h+=`<h2>내일 · ${esc(fmtD(tk))}</h2><div class="card">${sessHTML(tk)}</div>`;
-  if(status&&status.pr)h+=peersHTML(status.pr);
   V.innerHTML=h;
 }
 const hms=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
@@ -705,20 +725,107 @@ function peersHTML(pr){
   return h+'<p class="foot">가민에서 연결된 동료가 공개한 운동만 보여요.</p>';
 }
 
+
+/* ---------- 동료 피드 ---------- */
+let PF='all';const PD=window.PD||{};window.PD=PD;
+const PCOL=['#2f6fd0','#2f9e5b','#d9a600','#8e44ad'];
+function prFeed(){const pr=(status&&status.pr)||{};const names=Object.keys(pr);const out=[];
+  names.forEach((nm,ni)=>(pr[nm]||[]).forEach(r=>out.push({nm,ni,s:r[0],t:r[1],km:r[2],dur:r[3],pace:r[4],hr:r[5],title:r[6],loc:r[7]||(PD[r[8]]&&PD[r[8]].loc)||'',id:r[8]})));
+  return {names,feed:out.sort((a,b)=>b.s.localeCompare(a.s))}}
+function routeSVG(pts,col){if(!pts||pts.length<2)return '';
+  const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);const c=Math.cos((Math.min(...la)+Math.max(...la))/2*Math.PI/180);
+  const x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);const w=(x1-x0)*c||1e-6,h=(y1-y0)||1e-6;const k=Math.min(84/w,60/h);
+  const ox=(96-w*k)/2,oy=(72-h*k)/2;const d=pts.map((p,i)=>(i?'L':'M')+(ox+(p[1]-x0)*c*k).toFixed(1)+' '+(oy+(y1-p[0])*k).toFixed(1)).join('');
+  return `<svg class="pfm" viewBox="0 0 96 72" aria-hidden="true"><path d="${d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+const spdPace=v=>{if(!v)return '-';const t=1000/v;return Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0').replace('60','59')};
+function lapsHTML(L){if(!L||!L.length)return '<p class="pfn">랩 기록이 없어요.</p>';
+  return `<table class="plt"><thead><tr><th>랩</th><th>거리 km</th><th>시간</th><th>페이스</th><th>심박</th></tr></thead><tbody>${L.map((l,i)=>`<tr class="${l[5]==='REST'||l[5]==='RECOVERY'?'rest':''}"><td>${i+1}</td><td>${(l[0]/1000).toFixed(2)}</td><td>${hms(l[1]).replace(/^0:0?/,'')}</td><td>${spdPace(l[2])}</td><td>${l[3]??'-'}</td></tr>`).join('')}</tbody></table>`}
+let LFP=null;
+function loadLeaflet(){if(window.L)return Promise.resolve();if(LFP)return LFP;
+  LFP=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+    const j=document.createElement('script');j.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';j.onload=ok;j.onerror=no;document.head.appendChild(j)});return LFP}
+async function drawMap(el,pts,col){
+  try{await loadLeaflet()}catch(e){el.innerHTML='<p class="pfn" style="padding:12px">지도를 불러오지 못했어요.</p>';return}
+  const m=L.map(el,{zoomControl:true,attributionControl:true,scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+  const ln=L.polyline(pts,{color:col,weight:5,opacity:.9}).addTo(m);
+  L.circleMarker(pts[0],{radius:6,color:'#fff',weight:2,fillColor:'#2f9e5b',fillOpacity:1}).addTo(m).bindTooltip('출발');
+  L.circleMarker(pts[pts.length-1],{radius:6,color:'#fff',weight:2,fillColor:'#d6332c',fillOpacity:1}).addTo(m).bindTooltip('도착');
+  m.fitBounds(ln.getBounds(),{padding:[18,18]});
+}
+function rPeers(){
+  const {names,feed}=prFeed();
+  if(!names.length){V.innerHTML='<h2>동료</h2><div class="card"><p class="pfn">아직 동료 기록이 없어요. Garmin 동기화 후 다시 확인해 주세요.</p></div>';return}
+  const td=parse(TODAY),d7=new Date(td);d7.setDate(d7.getDate()-6);const k7=ymd(d7);
+  let h='<h2>동료 · Garmin 피드</h2><div class="pws">'+names.map((nm,i)=>{const w=feed.filter(f=>f.nm===nm&&f.s.slice(0,10)>=k7);return `<div><b><span style="color:${PCOL[i%4]}">●</span> ${esc(nm)}</b>최근 7일 <span class="num">${w.reduce((a,f)=>a+f.km,0).toFixed(1)}</span>km · ${w.length}회</div>`}).join('')+'</div>';
+  h+=`<div class="pfc" role="group" aria-label="사람 고르기">${['all',...names].map(n=>`<button data-pf="${esc(n)}" class="${PF===n?'on':''}">${n==='all'?'전체':esc(n)}</button>`).join('')}</div>`;
+  const list=feed.filter(f=>PF==='all'||f.nm===PF);
+  h+=list.map(f=>{const t=parse(f.s.slice(0,10)),col=PCOL[f.ni%4],det=PD[f.id];
+    return `<article class="pfe" data-id="${esc(f.id)}"><button aria-expanded="false"><div class="pfh"><span class="pav" style="background:${col}">${esc(f.nm.slice(-2,-1)||f.nm[0])}</span><span class="who"><b>${esc(f.nm)}</b><small>${t.getMonth()+1}월 ${t.getDate()}일 (${DOW[(t.getDay()+6)%7]}) ${esc(f.s.slice(11,16))}${f.loc?' · '+esc(f.loc):''}</small></span></div>
+      <div class="pft">${esc(f.title||TYN[f.t]||'러닝')}</div>
+      <div class="pfb"><div class="pfs"><span>거리<b>${f.km.toFixed(2)} km</b></span><span>평균 페이스<b>${esc(f.pace||'-')} /km</b></span><span>시간<b>${hms(f.dur)}</b></span><span>평균 심박<b>${f.hr??'-'}</b></span></div>${det&&det.pts&&det.pts.length>1?routeSVG(det.pts,col):''}</div></button>
+      <div class="pfd" hidden></div></article>`}).join('')||'<div class="card"><p class="pfn">최근 3주 기록이 없어요.</p></div>';
+  V.innerHTML=h+'<p class="foot">가민에서 연결된 동료가 공개한 운동만 보여요. 운동을 누르면 지도와 랩별 페이스가 나와요.</p>';
+}
+V.addEventListener('click',e=>{
+  const c=e.target.closest('[data-pf]');if(c){PF=c.dataset.pf;rPeers();return}
+  const b=e.target.closest('.pfe>button');if(!b)return;
+  const art=b.parentElement,id=art.dataset.id,box=art.querySelector('.pfd'),open=box.hidden;
+  box.hidden=!open;b.setAttribute('aria-expanded',open);
+  if(open&&!box.dataset.done){box.dataset.done=1;const det=PD[id]||{};const f=prFeed().feed.find(x=>x.id==id);const col=PCOL[(f?f.ni:0)%4];
+    box.innerHTML=(det.pts&&det.pts.length>1?'<div class="pmap"></div>':`<p class="pfn">${/treadmill|indoor/.test(f&&f.t)?'실내(트레드밀) 운동이라 지도가 없어요.':'경로 정보가 없어요.'}</p>`)+lapsHTML(det.laps);
+    if(det.pts&&det.pts.length>1)drawMap(box.querySelector('.pmap'),det.pts,col);}
+});
 /* ---------- 일본 여행: 실시간 카메라 번역 ---------- */
 const JP={stream:null,worker:null,live:false,paused:false,cache:new Map(),lines:[],loop:0};
 const JPH=[['감사합니다','ありがとうございます','아리가또 고자이마스'],['실례합니다(저기요)','すみません','스미마셍'],['이거 주세요','これをください','코레오 쿠다사이'],['얼마예요?','いくらですか？','이쿠라 데스까'],['화장실은 어디예요?','トイレはどこですか？','토이레와 도코 데스까'],['카드 돼요?','カードは使えますか？','카도와 츠카에마스까'],['두 명이에요','二人です','후타리 데스'],['추천 메뉴는 뭐예요?','おすすめは何ですか？','오스스메와 난 데스까'],['계산해 주세요','お会計お願いします','오카이케이 오네가이시마스'],['○○역에 가고 싶어요','○○駅に行きたいです','○○에키니 이키타이 데스'],['매운 거 빼 주세요','辛くしないでください','카라쿠 시나이데 쿠다사이'],['영수증 주세요','レシートをください','레시토오 쿠다사이']];
+/* 오프라인: PWA(run-calendar)에 함께 올린 Firefox 번역 엔진(Bergamot, MPL-2.0)과 Tesseract 파일을 휴대폰에 저장해 씀 */
+const JPOFF=/github\.io$/.test(location.hostname)||location.hostname==='localhost';
+const JPC='jp-off-v1';
+const JPPK={ocr:{n:'글자 인식',f:['tess/tesseract.min.js','tess/worker.min.js','tess/tesseract-core-simd-lstm.wasm.js','tess/tesseract-core-lstm.wasm.js','tess/jpn.traineddata.gz']},
+  jako:{n:'일본어 → 한국어',m:['jaen','enko']},koja:{n:'한국어 → 일본어',m:['koen','enja']}};
+const JPENG=['mt/translator.js','mt/worker/translator-worker.js','mt/worker/bergamot-translator-worker.js','mt/worker/bergamot-translator-worker.wasm','mt/registry.json'];
+let JPREG=null;
+async function jpReg(){if(JPREG)return JPREG;const c=await caches.open(JPC);let r=await c.match('mt/registry.json');if(!r)r=await fetch('mt/registry.json');JPREG=await r.json();return JPREG}
+async function jpFiles(k){const p=JPPK[k];if(p.f)return p.f;const reg=await jpReg();return [...JPENG,...p.m.flatMap(m=>Object.values(reg[m]).map(f=>f.name))]}
+async function jpHave(k){if(!JPOFF||!window.caches)return false;try{const c=await caches.open(JPC);for(const f of await jpFiles(k))if(!await c.match(f))return false;return true}catch(e){return false}}
+const TRS=(()=>{try{return JSON.parse(localStorage.getItem('jp_tc')||'{}')}catch(e){return {}}})();
+function trSave(k,v){TRS[k]=v;const ks=Object.keys(TRS);if(ks.length>800)delete TRS[ks[0]];try{localStorage.setItem('jp_tc',JSON.stringify(TRS))}catch(e){}}
+let JPM=null;const JPT={};let JPQ=Promise.resolve();
+function offTr(q,sl,tl){const run=async()=>{
+    if(!JPM)JPM=import(new URL('mt/translator.js',location.href).href);
+    const {LatencyOptimisedTranslator:LT}=await JPM;const k=sl+tl;
+    const t=JPT[k]||(JPT[k]=new LT({registryUrl:'mt/registry.json',downloadTimeout:0}));
+    return (await t.translate({from:sl,to:tl,text:q,html:false})).target.text};
+  const p=JPQ.then(run,run);JPQ=p.catch(()=>{});return p}
+async function onTr(q,sl,tl){
+  const sig=AbortSignal.timeout?AbortSignal.timeout(4000):undefined;
+  try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(q),{signal:sig});
+    if(r.ok){const j=await r.json();const t=(j[0]||[]).map(x=>x[0]).join('');if(t)return t}}catch(e){}
+  const r=await fetch('https://api.mymemory.translated.net/get?langpair='+sl+'|'+tl+'&q='+encodeURIComponent(q),{signal:AbortSignal.timeout?AbortSignal.timeout(5000):undefined});const j=await r.json();
+  return j.responseData?.translatedText||''}
+
+/* 오프라인 엔진 보정: 표지판에 자주 나오는 말(웹 문장으로 배운 모델이 틀리기 쉬운 것) */
+const JSIGN={'出口':'출구','入口':'입구','改札':'개찰구','改札口':'개찰구','乗り換え':'환승','のりかえ':'환승','乗換':'환승','お手洗い':'화장실','トイレ':'화장실','非常口':'비상구','禁煙':'금연','喫煙所':'흡연 구역','営業中':'영업 중','準備中':'준비 중','本日休業':'오늘 휴업','定休日':'정기 휴일','税込':'세금 포함','税抜':'세금 별도','押す':'미세요','引く':'당기세요','危険':'위험','立入禁止':'출입 금지','撮影禁止':'촬영 금지','案内所':'안내소','切符売り場':'매표소','精算機':'정산기','コインロッカー':'코인 로커','各駅停車':'완행(각 역 정차)','普通':'보통(완행)','快速':'쾌속','急行':'급행','特急':'특급','自由席':'자유석','指定席':'지정석','女性専用車':'여성 전용칸','優先席':'노약자석','食券':'식권','おすすめ':'추천','大盛り':'곱빼기','並':'보통','替え玉':'면 추가','おかわり自由':'리필 무료','持ち帰り':'포장','店内':'매장','セルフサービス':'셀프 서비스','現金のみ':'현금만','レジ':'계산대','会計':'계산','お会計':'계산','受付':'접수','満席':'만석','空席':'빈자리','少々お待ちください':'잠시만 기다려 주세요'};
+const KFIX=[[/금전 ?등록기/g,'계산대'],[/여기를 클릭하십시오|여기를 클릭하세요|여기를 클릭/g,'이쪽'],[/체크아웃/g,'계산']];
+async function offFix(q,sl,tl){
+  if(sl==='ja'){const k=q.replace(/[\s　]/g,'');if(JSIGN[k])return JSIGN[k];
+    const m=k.match(/^(.+?)(?:は|へは)?(?:こちら|この先|→)$/);if(m&&m[1].length<14){const a=JSIGN[m[1]]||await offTr(m[1],sl,tl);return a.replace(/[.。]$/,'')+' 이쪽'}
+    let t=await offTr(q,sl,tl);for(const [r,v] of KFIX)t=t.replace(r,v);return t}
+  return offTr(q.replace(/계산(할|해|하)/g,'결제$1'),sl,tl)}
+function jpMode(){return localStorage.getItem('jp_mode')||'auto'}
 async function trText(q,sl='ja',tl='ko'){
-  try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(q));
-    if(r.ok){const j=await r.json();return (j[0]||[]).map(x=>x[0]).join('')}}catch(e){}
-  const r=await fetch('https://api.mymemory.translated.net/get?langpair='+sl+'|'+tl+'&q='+encodeURIComponent(q));const j=await r.json();
-  return j.responseData?.translatedText||'';
-}
+  const key=sl+tl+'|'+q;if(TRS[key])return TRS[key];
+  const pk=sl==='ja'?'jako':'koja',have=await jpHave(pk);let t='';
+  if(!(have&&(jpMode()==='off'||navigator.onLine===false))){try{t=await onTr(q,sl,tl)}catch(e){}}
+  if(!t&&have){t=await offFix(q,sl,tl);JP.via='off'}else if(t)JP.via='on';
+  if(!t)throw new Error(have?'empty':'need-net');
+  trSave(key,t);return t}
 async function trLines(ts){
   const need=[...new Set(ts.filter(t=>!JP.cache.has(t)))];
   if(need.length){
-    let ko=(await trText(need.join('\n'))).split('\n');
-    if(ko.length!==need.length)ko=await Promise.all(need.map(t=>trText(t)));
+    let ko=navigator.onLine===false||jpMode()==='off'?[]:(await trText(need.join('\n'))).split('\n');
+    if(ko.length!==need.length){ko=[];for(const t of need)ko.push(await trText(t))}
     need.forEach((t,i)=>JP.cache.set(t,(ko[i]||'').trim()));
   }
   return ts.map(t=>JP.cache.get(t)||'');
@@ -728,8 +835,8 @@ function jpStatus(t){const el=document.getElementById('jps');if(el)el.textConten
 function jpStop(){JP.live=false;JP.paused=false;JP.loop++;if(JP.stream){JP.stream.getTracks().forEach(t=>t.stop());JP.stream=null}}
 async function jpOCR(){
   if(!window.Tesseract){jpStatus('글자 인식 엔진 받는 중… (처음 한 번, 약 10MB · 와이파이 권장)');
-    await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-  if(!JP.worker){jpStatus('일본어 글자 사전 받는 중… (처음 한 번)');JP.worker=await Tesseract.createWorker('jpn')}
+    await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=JPOFF?'tess/tesseract.min.js':'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+  if(!JP.worker){jpStatus('일본어 글자 사전 받는 중… (처음 한 번)');JP.worker=await Tesseract.createWorker('jpn',1,JPOFF?{workerPath:'tess/worker.min.js',corePath:'tess/',langPath:'tess/',workerBlobURL:false}:{})}
   return JP.worker;
 }
 const JA_RE=/[぀-ヿ㐀-鿿ｦ-ﾟ]/;
@@ -761,7 +868,7 @@ async function jpLive(){
       const lines=jpLines(data);const ko=lines.length?await trLines(lines.map(l=>l.t)):[];
       if(!JP.live||my!==JP.loop||JP.paused)continue;
       jpDraw(lines,ko,vw,vh,sx);if(lines.length){JP.lines=[lines,ko];jpList(lines,ko)}
-    }catch(e){jpStatus('번역 연결이 불안정해요. 인터넷을 확인해 주세요.');await new Promise(r=>setTimeout(r,1500))}
+    }catch(e){jpStatus(e.message==='need-net'?'인터넷이 없어요. 아래 "오프라인 번역"을 미리 받아 두면 인터넷 없이도 번역돼요.':'번역 연결이 불안정해요. 잠시 뒤 다시 시도할게요.');await new Promise(r=>setTimeout(r,1500))}
     await new Promise(r=>setTimeout(r,120));
   }
 }
@@ -788,8 +895,37 @@ async function jpPhoto(im){
   document.getElementById('jpov').getContext('2d').clearRect(0,0,9999,9999);
   try{const wk=await jpOCR();jpStatus('글자 읽는 중…');const {data}=await wk.recognize(c);const lines=jpLines(data);
     if(!lines.length){jpStatus('일본어를 찾지 못했어요.');jpList([],[]);return}
-    jpStatus('번역 중…');const ko=await trLines(lines.map(l=>l.t));jpDraw(lines,ko,w0,h0,sx);jpList(lines,ko);jpStatus(lines.length+'줄 번역했어요.')
-  }catch(e){jpStatus('번역하지 못했어요. 인터넷 연결을 확인해 주세요.')}
+    jpStatus('번역 중…');const ko=await trLines(lines.map(l=>l.t));jpDraw(lines,ko,w0,h0,sx);jpList(lines,ko);jpStatus(lines.length+'줄 번역했어요.'+(JP.via==='off'?' (오프라인)':''))
+  }catch(e){jpStatus(e.message==='need-net'?'인터넷이 없어요. "오프라인 번역"을 미리 받아 두세요.':'번역하지 못했어요. 다시 시도해 주세요.')}
+}
+
+const JPSZ={ocr:10,jako:107,koja:104};
+async function jpOffCard(){const el=document.getElementById('jof');if(!el)return;
+  const st={};for(const k in JPPK)st[k]=await jpHave(k);const all=Object.values(st).every(Boolean);
+  let used='';try{const e=await navigator.storage.estimate();if(e.usage)used=` · 이 앱 저장공간 ${Math.round(e.usage/1048576)}MB`}catch(e){}
+  el.innerHTML=`<ul class="jofl">${Object.entries(JPPK).map(([k,p])=>`<li><span>${st[k]?'✅':'⬜'} ${p.n}</span><small>약 ${JPSZ[k]}MB</small></li>`).join('')}</ul>
+    <div class="jpb">${all?'':`<button class="pri" id="jofget" type="button">⬇ 오프라인용으로 받기 (${Object.keys(JPPK).filter(k=>!st[k]).reduce((a,k)=>a+JPSZ[k],0)}MB)</button>`}${Object.values(st).some(Boolean)?'<button id="jofdel" type="button">삭제</button>':''}</div>
+    <label class="jofm"><input type="checkbox" id="jofmode" ${jpMode()==='off'?'checked':''} ${st.jako?'':'disabled'}> 인터넷이 있어도 오프라인 번역만 쓰기 (로밍 데이터 아끼기)</label>
+    <p class="jps" id="jofs" role="status" aria-live="polite">${all?'준비 완료 · 비행기 모드에서도 카메라 번역이 돼요'+used:'와이파이에서 미리 받아 두세요. 한 번만 받으면 돼요'+used}</p>`;
+  const g=document.getElementById('jofget');if(g)g.onclick=()=>jpOffGet(Object.keys(JPPK).filter(k=>!st[k]));
+  const d=document.getElementById('jofdel');if(d)d.onclick=async()=>{if(!confirm('오프라인 번역 파일을 지울까요?'))return;await caches.delete(JPC);for(const k in JPT){try{JPT[k].delete()}catch(e){}delete JPT[k]}jpOffCard()};
+  document.getElementById('jofmode').onchange=e=>{localStorage.setItem('jp_mode',e.target.checked?'off':'auto')};
+}
+async function jpOffGet(ks){const s=document.getElementById('jofs'),b=document.getElementById('jofget');if(b)b.disabled=true;
+  try{navigator.storage?.persist?.()}catch(e){}
+  try{const c=await caches.open(JPC);let files=[];for(const k of ks)files.push(...await jpFiles(k));files=[...new Set(files)];
+    const todo=[];for(const f of files)if(!await c.match(f))todo.push(f);
+    let done=0;const tot=todo.length;
+    for(const f of todo){const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw new Error(f+' '+r.status);
+      const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
+      for(;;){const {done:dn,value}=await rd.read();if(dn)break;parts.push(value);got+=value.length;
+        s.textContent=`받는 중 ${done+1}/${tot} · ${f.split('/').pop()} ${len?Math.round(got/len*100)+'%':Math.round(got/1048576)+'MB'}`}
+      await c.put(f,new Response(new Blob(parts),{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream'}}));done++}
+    s.textContent='확인 중…';
+    if(ks.includes('jako'))await offTr('出口','ja','ko');
+    if(ks.includes('koja'))await offTr('감사합니다','ko','ja');
+    jpOffCard();
+  }catch(e){s.textContent='받다가 멈췄어요. 와이파이를 확인하고 다시 눌러 주세요. ('+String(e.message||e).slice(0,60)+')';if(b)b.disabled=false}
 }
 function rJapan(){
   if(document.getElementById('jpshot'))return;
@@ -801,18 +937,20 @@ function rJapan(){
     <div class="jpb" style="margin-top:8px"><button id="jpj2k" type="button">일본어 → 한국어</button><button id="jpk2j" type="button">한국어 → 일본어</button></div>
     <div class="jpo" id="jpout" aria-live="polite"></div></div>
   <h2>자주 쓰는 말</h2><div class="card"><ul class="jph">${JPH.map(p=>`<li><span><span class="k">${esc(p[0])}</span><br><span class="j">${esc(p[1])}</span><br><span class="r">${esc(p[2])}</span></span><button class="jsp" data-say="${esc(p[1])}" aria-label="${esc(p[0])} 일본어로 듣기">🔊</button></li>`).join('')}</ul></div>
-  <p class="foot">번역은 인터넷이 필요해요(Google 번역). 데이터 로밍·포켓와이파이를 켜 두세요. 글자 인식 엔진은 처음 한 번 받아 두면 빨라져요.</p>`;
+  ${JPOFF?`<h2>오프라인 번역</h2><div class="card jof" id="jof"><p class="jps">불러오는 중…</p></div>`:''}
+  <p class="foot">${JPOFF?'인터넷이 있으면 Google 번역, 없으면 휴대폰에 받아 둔 번역 엔진(Firefox 번역 모델)으로 자동 전환돼요. 한 번 번역한 문장은 기억해 둬요.':'번역은 인터넷이 필요해요(Google 번역). 오프라인 번역은 홈 화면 앱(229)에서 쓸 수 있어요.'}</p>`;
+  if(JPOFF)jpOffCard();
   document.getElementById('jpshot').onclick=jpToggle;
   document.getElementById('jpstop').onclick=()=>{jpStop();document.getElementById('jpvid').hidden=true;document.getElementById('jpov').getContext('2d').clearRect(0,0,9999,9999);document.getElementById('jpe').hidden=false;document.getElementById('jpshot').textContent='📷 실시간 번역 켜기';jpStatus('')};
   document.getElementById('jpfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{jpPhoto(im);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);ev.target.value=''};
   const go=async(sl,tl)=>{const q=document.getElementById('jpin').value.trim();if(!q)return;const o=document.getElementById('jpout');o.textContent='번역 중…';
-    try{const t=await trText(q,sl,tl);o.innerHTML=esc(t)+(tl==='ja'?` <button class="jsp" data-say="${esc(t)}" aria-label="일본어로 듣기">🔊</button>`:'')}catch(e){o.textContent='번역하지 못했어요. 인터넷 연결을 확인해 주세요.'}};
+    try{const t=await trText(q,sl,tl);o.innerHTML=esc(t)+(tl==='ja'?` <button class="jsp" data-say="${esc(t)}" aria-label="일본어로 듣기">🔊</button>`:'')+(JP.via==='off'?' <small class="jpm">오프라인 번역</small>':'')}catch(e){o.textContent=e.message==='need-net'?'인터넷이 없어요. 아래 "오프라인 번역"을 미리 받아 두면 인터넷 없이도 번역돼요.':'번역하지 못했어요. 다시 시도해 주세요.'}};
   document.getElementById('jpj2k').onclick=()=>go('ja','ko');document.getElementById('jpk2j').onclick=()=>go('ko','ja');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.jsp');if(b)jpSay(b.dataset.say)});
 addEventListener('hashchange',()=>{if(location.hash!=='#japan')jpStop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jpStop()});
-const tab=()=>({'#today':'today','#weeks':'weeks','#japan':'japan'}[location.hash]||'calendar');
+const tab=()=>({'#today':'today','#weeks':'weeks','#japan':'japan','#peers':'peers'}[location.hash]||'calendar');
 
 let exTimer=null;
 function openEx(k){
@@ -842,8 +980,8 @@ function syncLabel(){
 }
 function route(){syncLabel();
   for(const v of Object.values(act))if(v&&v.cm)for(const r of v.runs||[])r.cm=v.cm[r.tm]||r.cm;
-  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','japan']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  ({today:rToday,calendar:rCal,weeks:rWeeks,japan:rJapan})[t]();V.scrollTop=0;
+  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','peers','japan']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  ({today:rToday,calendar:rCal,weeks:rWeeks,peers:rPeers,japan:rJapan})[t]();V.scrollTop=0;
 }
 V.addEventListener('click',e=>{
   const c=e.target.closest('.cell');if(c){sel=c.dataset.d;const ti=e.target.closest('.at');openRun=ti&&ti.dataset.i!=null?sel+'-'+ti.dataset.i:sel+'-*';const d=parse(sel);if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);rCal();(document.querySelector('.run[open]')||document.getElementById('dsel'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
@@ -868,7 +1006,7 @@ async function loadData(){
     const r=await fetch('data.enc.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
     const key=await crypto.subtle.importKey('raw',b(k),'AES-GCM',false,['decrypt']);
     const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(j.iv)},key,b(j.ct))));
-    act=d.actual||{};status=d.status||null;window.LOCKED=false;window.dataIv=j.iv;window.setChat(d.chat);
+    act=d.actual||{};status=d.status||null;window.PD=Object.assign(window.PD||{},d.peers||{});window.LOCKED=false;window.dataIv=j.iv;window.setChat(d.chat);
   }catch(e){if(!synced)window.LOCKED='bad'}
   synced=true;route();
 }
