@@ -183,7 +183,9 @@ function fltForm(f){const fs=flts(),c=cfg();
     {k:'bk',l:'예약번호'},{k:'seat',l:'좌석 (이름 좌석, 쉼표로 구분)',ph:'예: 아빠 32A, 엄마 32B, 지우 32C'},{k:'memo',l:'메모',type:'area',ph:'예: 2시간 전 도착, 수하물 15kg'}],f,
   async o=>{if(!o.d||!o.tm){alert('출발 날짜와 시간을 넣어 주세요');return false}if(o.ad===o.d)o.ad='';await put({...f,...o,id:f.id||uid(),t:'flt',by:f.by||me()});if(days().includes(o.d))SEL=o.d},f.id?()=>del(f):null)}
 function rPlan(){
-  const ds=days(),t=TODAY();if(!ds.length){V.innerHTML=`<div class="card"><p>여행 날짜를 먼저 넣어 주세요.</p><a class="btn pri wide" href="#set">여행 정보 넣기</a></div>${fltHTML()}`;document.getElementById('fladd').onclick=()=>fltForm({});return}
+  const ds=days(),t=TODAY();if(!ds.length){V.innerHTML=`<div class="card"><p>여행 날짜를 먼저 넣어 주세요.</p><a class="btn pri wide" href="#set">여행 정보 넣기</a>
+    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--mute)">가족에게 공유 링크를 받았다면, 링크를 <b>길게 눌러 복사</b>한 뒤 아래 버튼을 누르세요.${matchMedia('(display-mode: standalone)').matches||navigator.standalone?'<br>(홈 화면 앱은 사파리와 저장 공간이 따로라 여기서 한 번 더 넣어야 해요)':''}</p>
+    <button class="btn wide" id="pst">📋 받은 공유 링크 붙여넣기</button></div></div>${fltHTML()}`;document.getElementById('fladd').onclick=()=>fltForm({});document.getElementById('pst').onclick=pasteImport;return}
   if(!ds.includes(SEL))SEL=ds.includes(t)?t:ds[0];
   const fl=[];for(const f of flts()){const nm=[f.al,f.no].filter(Boolean).join(' ')||f.dir;
     if(f.d===SEL)fl.push({fid:f.id,tm:f.tm,title:`✈️ ${nm} 출발`,sub:`${f.from||''}${f.to?' → '+f.to:''}${f.term?' · '+f.term:''}`});
@@ -352,7 +354,7 @@ function rSet(){const c=cfg();
     async o=>{if(o.start&&o.end&&o.end<o.start){alert('날짜를 확인해 주세요');return false}await put({...c,...o,members:o.members.split(/[,，、]/).map(s=>s.trim()).filter(Boolean)});head()});
   V.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{localStorage.setItem('me',b.dataset.me);rSet()});
   document.getElementById('slink').onclick=shareLink;
-  document.getElementById('plink').onclick=()=>{const t=prompt('받은 링크를 붙여넣어 주세요');if(!t)return;const m=t.match(/imp=([\w\-]+)/)||t.trim().match(/^([\w\-]{20,})$/);if(m)codeImport(m[1]);else alert('링크를 찾지 못했어요')};
+  document.getElementById('plink').onclick=pasteImport;
   document.getElementById('share').onclick=()=>exportData(document.getElementById('wph').checked);
   document.getElementById('imp').onchange=ev=>{const f=ev.target.files[0];if(f)importData(f);ev.target.value=''};
   document.getElementById('rate1').onclick=async()=>{await updRate(true);toast('100엔 = '+(RATE()*100).toFixed(1)+'원');rSet()};
@@ -578,6 +580,11 @@ async function shortImport(id,kh){try{const k=await crypto.subtle.importKey('raw
     const z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
     const u=await pipe(z,new DecompressionStream('deflate-raw'));await importData(new File([new TextDecoder().decode(u)],'s.json'))}
   catch(e){alert('공유 내용을 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. ('+(e&&e.message||e)+')')}}
+function linkFrom(t){t=(t||'').trim();const sm=t.match(/s=([0-9a-f]{6,16})\.([0-9a-f]{32})/);if(sm)return ()=>shortImport(sm[1],sm[2]);
+  const m=t.match(/imp=([\w\-]+)/)||t.match(/^([\w\-]{20,})$/);return m?()=>codeImport(m[1]):null}
+async function pasteImport(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+  let f=linkFrom(t);if(!f){t=prompt('카카오톡에서 받은 링크를 길게 눌러 복사한 뒤 여기에 붙여넣어 주세요');if(!t)return;f=linkFrom(t)}
+  if(f)await f();else alert('링크를 찾지 못했어요. 링크 전체를 복사했는지 확인해 주세요.')}
 async function hashImport(){const sm=location.hash.match(/s=([0-9a-f]{6,16})\.([0-9a-f]{32})/);if(sm){history.replaceState(null,'',location.pathname+'#plan');await shortImport(sm[1],sm[2]);return}
   const m=location.hash.match(/imp=([\w\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+'#plan');await codeImport(m[1])}
 async function shareLink(){const url=await linkMake(),t=`${cfg().title||'일본 여행'} 일정이에요. 눌러서 열면 앱에 자동으로 들어가요 (사파리·크롬에서 열기)`;
