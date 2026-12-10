@@ -66,7 +66,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:va
 .fl .dir{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.fl .dir b{color:var(--ink);font-size:14px}
 .fl .rt{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.fl .rt div:last-child{text-align:right}
 .fl .rt big{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--nav)}@media (prefers-color-scheme:dark){.fl .rt big{color:#9db4ff}}
-.fl .rt small{color:var(--mute);font-size:13px}.fl .ar{color:var(--mute);font-size:20px}.fl .ex2{grid-column:1/-1;font-size:13px;color:var(--mute)}.fl .ex2 a{color:var(--red);font-weight:600;text-decoration:none}
+.fl .rt small{color:var(--mute);font-size:13px}.fl .ar{color:var(--mute);font-size:20px}.fl .ex2{grid-column:1/-1;font-size:13px;white-space:pre-line;line-height:1.5;color:var(--mute)}.fl .ex2 a{color:var(--red);font-weight:600;text-decoration:none}
 .flh{display:flex;justify-content:space-between;align-items:center}.flh h2{margin:4px 2px 8px}.flh button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
 .it.fit .tm{color:var(--red)}
 .foot{color:var(--mute);font-size:12.5px;text-align:center;margin:16px 8px}
@@ -170,7 +170,7 @@ function fltHTML(){const fs=flts();
   return `<div class="flh"><h2>✈️ 항공편</h2><button type="button" id="fladd">+ 항공편 추가</button></div><div class="card">${fs.map(f=>{const no=(f.no||'').replace(/\s/g,'');
     return `<div class="fl" data-fid="${f.id}"><div class="dir"><span><b>${esc(f.dir||'')}</b> ${esc([f.al,f.no].filter(Boolean).join(' '))}</span><span>${f.d?md(f.d):''}</span></div>
     <div class="rt"><div><big>${esc(f.tm||'--:--')}</big><small>${esc(f.from||'출발')}${f.term?' · '+esc(f.term):''}</small></div><span class="ar">→</span><div><big>${esc(f.atm||'--:--')}</big><small>${esc(f.to||'도착')}${f.ad&&f.ad!==f.d?' · '+md(f.ad):''}</small></div></div>
-    ${f.bk||f.seat||f.memo||no?`<div class="ex2">${f.bk?'🎫 예약 '+esc(f.bk)+' ':''}${f.seat?'💺 '+esc(f.seat)+' ':''}${f.memo?esc(f.memo)+' ':''}${no?`<a href="https://www.google.com/search?q=${encodeURIComponent(no+' 항공편')}" target="_blank" rel="noopener">운항 정보 보기</a>`:''}</div>`:''}</div>`}).join('')||'<p class="empty">비행기 편명과 출발·도착 시간을 넣어 두면 일정에도 자동으로 보여요.</p>'}</div>`}
+    ${f.bk||f.seat||f.memo||no?`<div class="ex2">${[f.bk&&'🎫 예약 '+esc(f.bk),f.seat&&'💺 '+esc(f.seat),f.memo&&esc(f.memo)].filter(Boolean).join('\n')}${no?'\n':''}${no?`<a href="https://www.google.com/search?q=${encodeURIComponent(no+' 항공편')}" target="_blank" rel="noopener">운항 정보 보기</a>`:''}</div>`:''}</div>`}).join('')||'<p class="empty">비행기 편명과 출발·도착 시간을 넣어 두면 일정에도 자동으로 보여요.</p>'}</div>`}
 function fltForm(f){const fs=flts(),c=cfg();
   const def=f.id?{}:{dir:fs.some(x=>x.dir==='가는 편')?'오는 편':'가는 편'};def.d=f.d||(def.dir==='오는 편'?c.end:c.start)||TODAY();
   form(f.id?'항공편 고치기':'항공편 추가',[{k:'dir',l:'구분',type:'sel',opts:FDIR,def:def.dir||'가는 편'},{k:'al',l:'항공사',ph:'예: 대한항공, 진에어'},{k:'no',l:'편명',ph:'예: KE781'},
