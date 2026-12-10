@@ -342,7 +342,7 @@ function rSet(){const c=cfg();
     <button class="btn wide" id="edit" style="margin-top:12px">여행 정보 고치기</button></div>
   <h2>이 휴대폰 사용자</h2><div class="card"><div class="chips">${c.members.map(m=>`<button data-me="${esc(m)}" aria-pressed="${me()===m}">${esc(m)}</button>`).join('')||'<small>여행 정보에서 일행을 먼저 넣어 주세요</small>'}</div><small style="color:var(--mute)">지출의 "누가 냈나요", 기록의 작성자에 자동으로 들어가요.</small></div>
   <h2>가족과 나누기</h2><div class="card"><p style="margin:0 0 10px;font-size:14.5px;line-height:1.5">일정·가계부·기록·준비물을 파일로 보내고, 받은 사람은 <b>불러오기</b>를 누르면 합쳐져요. 같은 항목은 더 최근에 고친 쪽으로 맞춰요.</p>
-    <div style="display:grid;gap:8px"><button class="btn pri" id="share">📤 가족에게 보내기 (카카오톡 등)</button><label class="btn"><input type="file" id="imp" accept=".json,application/json" hidden>📥 받은 파일 불러오기</label>
+    <div style="display:grid;gap:8px"><button class="btn pri" id="share">📤 가족에게 보내기 (카카오톡 등)</button><label class="btn"><input type="file" id="imp" hidden>📥 받은 파일 불러오기</label>
     <label style="font-size:14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="wph" checked style="width:18px;height:18px"> 사진도 함께 보내기 (파일이 커져요)</label></div></div>
   <h2>환율</h2><div class="card"><p style="margin:0 0 8px">100엔 = <b>${(RATE()*100).toFixed(1)}원</b> <small style="color:var(--mute)">${RATEAT()?md(RATEAT())+' 자동':'직접 입력'}</small></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="rate1">지금 환율 받기</button><button class="btn" id="rate2">직접 입력</button></div></div>
   <h2>긴급 연락처</h2><div class="card kv"><span>경찰</span><a href="tel:110">110</a><span>구급·화재</span><a href="tel:119">119</a><span>영사콜센터 (24시간)</span><a href="tel:+82232100404">+82-2-3210-0404</a><span>주일본 한국대사관</span><a href="tel:+81334552601">+81-3-3455-2601</a><span>일본 관광 안내 (JNTO)</span><a href="tel:+815038162787">050-3816-2787</a><span>입국 준비</span><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">Visit Japan Web</a></div>
@@ -547,7 +547,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jp
 const TABS={'#plan':rPlan,'#tr':rJapan,'#exp':rExp,'#log':rLog,'#chk':rChk,'#set':rSet};
 function route(){const h=TABS[location.hash]?location.hash:'#plan';document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(h!=='#tr')V.innerHTML='';TABS[h]();if(h!=='#tr')V.scrollTop=0}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#imp='))hashImport();else route()});
 V.addEventListener('click',e=>{
   const d=e.target.closest('[data-d]');if(d){SEL=d.dataset.d;rPlan();return}
   const x=e.target.closest('[data-ex]');if(x){EXF=x.dataset.ex;rExp();return}
@@ -560,7 +560,9 @@ V.addEventListener('click',e=>{
   const cd=e.target.closest('[data-ckdel]');if(cd){e.preventDefault();const r=R.get(cd.dataset.ckdel);if(confirm(`"${r.text}" 지울까요?`))del(r).then(rChk);return}
 });
 V.addEventListener('change',async e=>{const c=e.target.closest('[data-ck]');if(c){const r=R.get(c.dataset.ck);r.done=c.checked;await put(r);rChk()}});
-(async()=>{await load();head();route();updRate(false)})();
+async function hashImport(){const m=location.hash.match(/^#imp=([\w\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+'#plan');
+  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array([...b].map(c=>c.charCodeAt(0)));await importData(new File([new TextDecoder().decode(u)],'link.json'))}catch(e){alert('링크가 잘렸어요. 처음부터 다시 눌러 주세요.')}}
+(async()=>{await load();await hashImport();head();route();updRate(false)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
