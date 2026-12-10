@@ -67,6 +67,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:va
 .fl .rt{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.fl .rt div:last-child{text-align:right}
 .fl .rt big{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--nav)}@media (prefers-color-scheme:dark){.fl .rt big{color:#9db4ff}}
 .fl .rt small{color:var(--mute);font-size:13px}.fl .ar{color:var(--mute);font-size:20px}.fl .ex2{grid-column:1/-1;font-size:13px;white-space:pre-line;line-height:1.5;color:var(--mute)}.fl .ex2 a{color:var(--red);font-weight:600;text-decoration:none}
+.seats{display:grid;grid-template-columns:1fr auto;gap:3px 12px;background:var(--bg);border-radius:10px;padding:8px 12px;margin:6px 0 8px;white-space:normal;font-size:14px;color:var(--ink)}.seats .sh{grid-column:1/-1;font-size:12.5px;color:var(--mute);margin-bottom:2px}.seats b{font-variant-numeric:tabular-nums;color:var(--nav);text-align:right}@media (prefers-color-scheme:dark){.seats b{color:#9db4ff}}
 .flh{display:flex;justify-content:space-between;align-items:center}.flh h2{margin:4px 2px 8px}.flh button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
 .it.fit .tm{color:var(--red)}
 .foot{color:var(--mute);font-size:12.5px;text-align:center;margin:16px 8px}
@@ -170,13 +171,15 @@ function fltHTML(){const fs=flts();
   return `<div class="flh"><h2>✈️ 항공편</h2><button type="button" id="fladd">+ 항공편 추가</button></div><div class="card">${fs.map(f=>{const no=(f.no||'').replace(/\s/g,'');
     return `<div class="fl" data-fid="${f.id}"><div class="dir"><span><b>${esc(f.dir||'')}</b> ${esc([f.al,f.no].filter(Boolean).join(' '))}</span><span>${f.d?md(f.d):''}</span></div>
     <div class="rt"><div><big>${esc(f.tm||'--:--')}</big><small>${esc(f.from||'출발')}${f.term?' · '+esc(f.term):''}</small></div><span class="ar">→</span><div><big>${esc(f.atm||'--:--')}</big><small>${esc(f.to||'도착')}${f.ad&&f.ad!==f.d?' · '+md(f.ad):''}</small></div></div>
-    ${f.bk||f.seat||f.memo||no?`<div class="ex2">${[f.bk&&'🎫 예약 '+esc(f.bk),f.seat&&'💺 '+esc(f.seat),f.memo&&esc(f.memo)].filter(Boolean).join('\n')}${no?'\n':''}${no?`<a href="https://www.google.com/search?q=${encodeURIComponent(no+' 항공편')}" target="_blank" rel="noopener">운항 정보 보기</a>`:''}</div>`:''}</div>`}).join('')||'<p class="empty">비행기 편명과 출발·도착 시간을 넣어 두면 일정에도 자동으로 보여요.</p>'}</div>`}
+    ${f.bk||f.seat||f.memo||no?`<div class="ex2">${f.seat?seatHTML(f.seat):''}${[f.bk&&'🎫 예약 '+esc(f.bk),f.memo&&esc(f.memo)].filter(Boolean).join('\n')}${no?'\n':''}${no?`<a href="https://www.google.com/search?q=${encodeURIComponent(no+' 항공편')}" target="_blank" rel="noopener">운항 정보 보기</a>`:''}</div>`:''}</div>`}).join('')||'<p class="empty">비행기 편명과 출발·도착 시간을 넣어 두면 일정에도 자동으로 보여요.</p>'}</div>`}
+function seatHTML(t){const ps=t.split(/[·,，\n\/]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.*?)\s*(\d{1,2}[A-Ka-k])$/);return m?[m[1],m[2].toUpperCase()]:['',x]});
+  return `<div class="seats"><div class="sh">💺 좌석</div>${ps.map(([n,c])=>`<span>${esc(n)}</span><b>${esc(c)}</b>`).join('')}</div>`}
 function fltForm(f){const fs=flts(),c=cfg();
   const def=f.id?{}:{dir:fs.some(x=>x.dir==='가는 편')?'오는 편':'가는 편'};def.d=f.d||(def.dir==='오는 편'?c.end:c.start)||TODAY();
   form(f.id?'항공편 고치기':'항공편 추가',[{k:'dir',l:'구분',type:'sel',opts:FDIR,def:def.dir||'가는 편'},{k:'al',l:'항공사',ph:'예: 대한항공, 진에어'},{k:'no',l:'편명',ph:'예: KE781'},
     {k:'d',l:'출발 날짜',type:'date',def:def.d},{k:'tm',l:'출발 시간',type:'time'},{k:'from',l:'출발 공항',ph:'예: 인천 T2, 김해'},{k:'term',l:'터미널·탑승구',ph:'예: T2 · 23번 게이트'},
     {k:'ad',l:'도착 날짜 (출발과 같으면 비워 두세요)',type:'date'},{k:'atm',l:'도착 시간',type:'time'},{k:'to',l:'도착 공항',ph:'예: 후쿠오카 국제선'},
-    {k:'bk',l:'예약번호'},{k:'seat',l:'좌석',ph:'예: 32A, 32B, 32C'},{k:'memo',l:'메모',type:'area',ph:'예: 2시간 전 도착, 수하물 15kg'}],f,
+    {k:'bk',l:'예약번호'},{k:'seat',l:'좌석 (이름 좌석, 쉼표로 구분)',ph:'예: 아빠 32A, 엄마 32B, 지우 32C'},{k:'memo',l:'메모',type:'area',ph:'예: 2시간 전 도착, 수하물 15kg'}],f,
   async o=>{if(!o.d||!o.tm){alert('출발 날짜와 시간을 넣어 주세요');return false}if(o.ad===o.d)o.ad='';await put({...f,...o,id:f.id||uid(),t:'flt',by:f.by||me()});if(days().includes(o.d))SEL=o.d},f.id?()=>del(f):null)}
 function rPlan(){
   const ds=days(),t=TODAY();if(!ds.length){V.innerHTML=`<div class="card"><p>여행 날짜를 먼저 넣어 주세요.</p><a class="btn pri wide" href="#set">여행 정보 넣기</a></div>${fltHTML()}`;document.getElementById('fladd').onclick=()=>fltForm({});return}
