@@ -210,6 +210,7 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
 .jpv{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;max-height:62vh;margin:0 auto 10px}
 .jpv video,.jpv canvas{width:100%;height:100%;object-fit:contain;display:block}
 .jpv [hidden]{display:none!important}
+.jpv .jpov{position:absolute;inset:0;pointer-events:none}
 .jpv .jpe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ccc;font-size:14px;text-align:center;padding:20px}
 .jpb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.jpb button,.jpb label{border:1px solid var(--line);border-radius:12px;min-height:48px;background:var(--sf);color:var(--ink);font:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
 .jpb .pri{background:var(--red);border-color:var(--red);color:#fff;grid-column:1/-1;min-height:56px;font-size:17px}
@@ -704,8 +705,8 @@ function peersHTML(pr){
   return h+'<p class="foot">가민에서 연결된 동료가 공개한 운동만 보여요.</p>';
 }
 
-/* ---------- 일본 여행: 카메라 번역 ---------- */
-const JP={stream:null,worker:null,busy:false};
+/* ---------- 일본 여행: 실시간 카메라 번역 ---------- */
+const JP={stream:null,worker:null,live:false,paused:false,cache:new Map(),lines:[],loop:0};
 const JPH=[['감사합니다','ありがとうございます','아리가또 고자이마스'],['실례합니다(저기요)','すみません','스미마셍'],['이거 주세요','これをください','코레오 쿠다사이'],['얼마예요?','いくらですか？','이쿠라 데스까'],['화장실은 어디예요?','トイレはどこですか？','토이레와 도코 데스까'],['카드 돼요?','カードは使えますか？','카도와 츠카에마스까'],['두 명이에요','二人です','후타리 데스'],['추천 메뉴는 뭐예요?','おすすめは何ですか？','오스스메와 난 데스까'],['계산해 주세요','お会計お願いします','오카이케이 오네가이시마스'],['○○역에 가고 싶어요','○○駅に行きたいです','○○에키니 이키타이 데스'],['매운 거 빼 주세요','辛くしないでください','카라쿠 시나이데 쿠다사이'],['영수증 주세요','レシートをください','레시토오 쿠다사이']];
 async function trText(q,sl='ja',tl='ko'){
   try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+sl+'&tl='+tl+'&q='+encodeURIComponent(q));
@@ -713,72 +714,104 @@ async function trText(q,sl='ja',tl='ko'){
   const r=await fetch('https://api.mymemory.translated.net/get?langpair='+sl+'|'+tl+'&q='+encodeURIComponent(q));const j=await r.json();
   return j.responseData?.translatedText||'';
 }
+async function trLines(ts){
+  const need=[...new Set(ts.filter(t=>!JP.cache.has(t)))];
+  if(need.length){
+    let ko=(await trText(need.join('\n'))).split('\n');
+    if(ko.length!==need.length)ko=await Promise.all(need.map(t=>trText(t)));
+    need.forEach((t,i)=>JP.cache.set(t,(ko[i]||'').trim()));
+  }
+  return ts.map(t=>JP.cache.get(t)||'');
+}
 function jpSay(t,lang='ja-JP'){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function jpStatus(t){const el=document.getElementById('jps');if(el)el.textContent=t}
-function jpStop(){if(JP.stream){JP.stream.getTracks().forEach(t=>t.stop());JP.stream=null}}
-async function jpCam(){
-  const v=document.getElementById('jpvid'),c=document.getElementById('jpcv'),e=document.getElementById('jpe');
-  try{
-    JP.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
-    v.srcObject=JP.stream;await v.play();v.hidden=false;c.hidden=true;e.hidden=true;
-    document.getElementById('jpshot').textContent='📸 찍어서 번역';jpStatus('글자가 화면에 크게, 반듯하게 보이게 맞춘 뒤 누르세요.');
-  }catch(err){e.hidden=false;e.textContent='카메라를 열 수 없어요. 브라우저의 카메라 권한을 허용하거나 "사진 불러오기"를 쓰세요.';jpStatus('')}
-}
+function jpStop(){JP.live=false;JP.paused=false;JP.loop++;if(JP.stream){JP.stream.getTracks().forEach(t=>t.stop());JP.stream=null}}
 async function jpOCR(){
   if(!window.Tesseract){jpStatus('글자 인식 엔진 받는 중… (처음 한 번, 약 10MB · 와이파이 권장)');
     await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-  if(!JP.worker){jpStatus('일본어 글자 사전 받는 중… (처음 한 번)');JP.worker=await Tesseract.createWorker('jpn',1,{logger:m=>{if(m.status==='recognizing text')jpStatus('글자 읽는 중… '+Math.round(m.progress*100)+'%')}})}
+  if(!JP.worker){jpStatus('일본어 글자 사전 받는 중… (처음 한 번)');JP.worker=await Tesseract.createWorker('jpn')}
   return JP.worker;
 }
-async function jpRun(src){
-  if(JP.busy)return;JP.busy=true;
-  const c=document.getElementById('jpcv'),v=document.getElementById('jpvid'),list=document.getElementById('jpres');
+const JA_RE=/[぀-ヿ㐀-鿿ｦ-ﾟ]/;
+function jpLines(data){return (data.lines||[]).map(l=>({t:l.text.replace(/\s+/g,'').trim(),b:l.bbox,c:l.confidence})).filter(l=>l.t.length>0&&l.c>40&&JA_RE.test(l.t))}
+// 화면(object-fit:contain)에 맞춰 덮어 그리기. sx: 인식용 이미지 → 원본 비율
+function jpDraw(lines,ko,srcW,srcH,sx){
+  const ov=document.getElementById('jpov'),box=ov.parentElement,W=box.clientWidth,H=box.clientHeight,dpr=devicePixelRatio||1;
+  ov.width=W*dpr;ov.height=H*dpr;const g=ov.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const k=Math.min(W/srcW,H/srcH),ox=(W-srcW*k)/2,oy=(H-srcH*k)/2,f=k/sx;
+  lines.forEach((l,i)=>{const t=ko[i];if(!t)return;const b=l.b,x=ox+b.x0*f,y=oy+b.y0*f,w=(b.x1-b.x0)*f,h=(b.y1-b.y0)*f;
+    let fs=Math.max(11,Math.min(h*.85,30));g.font=`700 ${fs}px sans-serif`;
+    while(fs>10&&g.measureText(t).width>Math.max(w*1.5,90)){fs-=1;g.font=`700 ${fs}px sans-serif`}
+    const tw=Math.min(Math.max(w*1.12+h*.4,g.measureText(t).width),W-x-2),bh=Math.max(h,fs*1.25);
+    g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.roundRect?g.roundRect(x-4,y-3,tw+8,bh+6,6):g.rect(x-4,y-3,tw+8,bh+6);g.fill();
+    g.fillStyle='#111';g.textBaseline='middle';g.fillText(t,x,y+bh/2,tw)});
+}
+function jpList(lines,ko){const list=document.getElementById('jpres');if(!list)return;
+  list.innerHTML=lines.map((l,i)=>`<li><div class="ja">${esc(l.t)} <button class="jsp" data-say="${esc(l.t)}" aria-label="일본어 읽기">🔊</button></div><div class="ko">${esc(ko[i]||'')}</div></li>`).join('')}
+async function jpLive(){
+  const v=document.getElementById('jpvid'),off=document.createElement('canvas'),my=++JP.loop;
+  const wk=await jpOCR();if(my!==JP.loop)return;
+  jpStatus('실시간 번역 중 · 글자를 화면 가운데에 크게 비춰 주세요');
+  while(JP.live&&my===JP.loop){
+    if(JP.paused||!v.videoWidth){await new Promise(r=>setTimeout(r,200));continue}
+    const vw=v.videoWidth,vh=v.videoHeight,sx=Math.min(1,960/Math.max(vw,vh));
+    off.width=Math.round(vw*sx);off.height=Math.round(vh*sx);off.getContext('2d').drawImage(v,0,0,off.width,off.height);
+    try{
+      const {data}=await wk.recognize(off);if(!JP.live||my!==JP.loop||JP.paused)continue;
+      const lines=jpLines(data);const ko=lines.length?await trLines(lines.map(l=>l.t)):[];
+      if(!JP.live||my!==JP.loop||JP.paused)continue;
+      jpDraw(lines,ko,vw,vh,sx);if(lines.length){JP.lines=[lines,ko];jpList(lines,ko)}
+    }catch(e){jpStatus('번역 연결이 불안정해요. 인터넷을 확인해 주세요.');await new Promise(r=>setTimeout(r,1500))}
+    await new Promise(r=>setTimeout(r,120));
+  }
+}
+async function jpStart(){
+  const v=document.getElementById('jpvid'),e=document.getElementById('jpe'),c=document.getElementById('jpcv');
   try{
-    const w0=src.videoWidth||src.naturalWidth||src.width,h0=src.videoHeight||src.naturalHeight||src.height;
-    const sc=Math.min(1,1600/Math.max(w0,h0));c.width=Math.round(w0*sc);c.height=Math.round(h0*sc);
-    const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
-    const img=g.getImageData(0,0,c.width,c.height);
-    c.hidden=false;v.hidden=true;jpStop();document.getElementById('jpe').hidden=true;
-    document.getElementById('jpshot').textContent='📷 다시 찍기';
-    const wk=await jpOCR();jpStatus('글자 읽는 중…');
-    const {data}=await wk.recognize(c);
-    const lines=(data.lines||[]).map(l=>({t:l.text.replace(/\s+/g,'').trim(),b:l.bbox,c:l.confidence})).filter(l=>l.t&&l.c>35&&/[぀-ヿ㐀-鿿ｦ-ﾟ]/.test(l.t));
-    if(!lines.length){jpStatus('일본어를 찾지 못했어요. 더 가까이, 밝은 곳에서 다시 찍어 보세요.');list.innerHTML='';return}
-    jpStatus('번역 중…');
-    let ko=(await trText(lines.map(l=>l.t).join('\n'))).split('\n');
-    if(ko.length!==lines.length)ko=await Promise.all(lines.map(l=>trText(l.t)));
-    g.putImageData(img,0,0);
-    lines.forEach((l,i)=>{const b=l.b,bw=b.x1-b.x0,bh=b.y1-b.y0;
-      let fs=Math.max(12,bh*.8);g.font=`700 ${fs}px sans-serif`;
-      while(fs>10&&g.measureText(ko[i]||'').width>bw*1.4+40){fs-=1;g.font=`700 ${fs}px sans-serif`}
-      const tw=Math.max(bw,Math.min(g.measureText(ko[i]||'').width,c.width-b.x0));
-      g.fillStyle='#fff';g.fillRect(b.x0-4,b.y0-4,tw+8,bh+8);
-      g.fillStyle='#111';g.textBaseline='middle';g.fillText(ko[i]||'',b.x0,b.y0+bh/2,tw)});
-    list.innerHTML=lines.map((l,i)=>`<li><div class="ja">${esc(l.t)} <button class="jsp" data-say="${esc(l.t)}" aria-label="일본어 읽기">🔊</button></div><div class="ko">${esc(ko[i]||'')}</div></li>`).join('');
-    jpStatus(lines.length+'줄 번역했어요. 사진 위 흰 칸이 번역이에요.');
-  }catch(err){jpStatus('번역하지 못했어요. 인터넷 연결을 확인해 주세요.')}
-  finally{JP.busy=false}
+    JP.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false});
+    v.srcObject=JP.stream;await v.play();v.hidden=false;c.hidden=true;e.hidden=true;JP.live=true;JP.paused=false;
+    document.getElementById('jpshot').textContent='⏸ 멈춰서 보기';jpLive();
+  }catch(err){e.hidden=false;e.textContent='카메라를 열 수 없어요. 브라우저의 카메라 권한을 허용하거나 "사진 불러오기"를 쓰세요.';jpStatus('')}
+}
+function jpToggle(){
+  const v=document.getElementById('jpvid'),b=document.getElementById('jpshot');
+  if(!JP.live){jpStart();return}
+  JP.paused=!JP.paused;
+  if(JP.paused){v.pause();b.textContent='▶ 실시간 번역 계속';jpStatus('멈춤 · 화면을 천천히 읽어 보세요')}
+  else{v.play();b.textContent='⏸ 멈춰서 보기';jpStatus('실시간 번역 중')}
+}
+async function jpPhoto(im){
+  jpStop();const v=document.getElementById('jpvid'),c=document.getElementById('jpcv');v.hidden=true;document.getElementById('jpe').hidden=true;
+  document.getElementById('jpshot').textContent='📷 실시간 번역 켜기';
+  const w0=im.naturalWidth,h0=im.naturalHeight,sx=Math.min(1,1600/Math.max(w0,h0));
+  c.width=Math.round(w0*sx);c.height=Math.round(h0*sx);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.hidden=false;
+  document.getElementById('jpov').getContext('2d').clearRect(0,0,9999,9999);
+  try{const wk=await jpOCR();jpStatus('글자 읽는 중…');const {data}=await wk.recognize(c);const lines=jpLines(data);
+    if(!lines.length){jpStatus('일본어를 찾지 못했어요.');jpList([],[]);return}
+    jpStatus('번역 중…');const ko=await trLines(lines.map(l=>l.t));jpDraw(lines,ko,w0,h0,sx);jpList(lines,ko);jpStatus(lines.length+'줄 번역했어요.')
+  }catch(e){jpStatus('번역하지 못했어요. 인터넷 연결을 확인해 주세요.')}
 }
 function rJapan(){
   if(document.getElementById('jpshot'))return;
-  V.innerHTML=`<h2>일본 여행 · 카메라 번역</h2><div class="card">
-    <div class="jpv"><video id="jpvid" playsinline muted hidden></video><canvas id="jpcv" hidden></canvas><div class="jpe" id="jpe">카메라를 켜고 간판·메뉴판·안내문을 비춘 뒤<br>"찍어서 번역"을 누르세요.</div></div>
-    <div class="jpb"><button class="pri" id="jpshot" type="button">📷 카메라 켜기</button><label>🖼 사진 불러오기<input id="jpfile" type="file" accept="image/*"></label><button id="jpstop" type="button">■ 카메라 끄기</button></div>
+  V.innerHTML=`<h2>일본 여행 · 실시간 카메라 번역</h2><div class="card">
+    <div class="jpv"><video id="jpvid" playsinline muted hidden></video><canvas id="jpcv" hidden></canvas><canvas id="jpov" class="jpov"></canvas><div class="jpe" id="jpe">카메라를 켜고 간판·메뉴판·안내문을 비추면<br>일본어 위에 한국어가 바로 떠요.</div></div>
+    <div class="jpb"><button class="pri" id="jpshot" type="button">📷 실시간 번역 켜기</button><label>🖼 사진 불러오기<input id="jpfile" type="file" accept="image/*"></label><button id="jpstop" type="button">■ 카메라 끄기</button></div>
     <p class="jps" id="jps" role="status" aria-live="polite"></p><ul class="jpr" id="jpres"></ul></div>
   <h2>직접 입력 번역</h2><div class="card jpt"><textarea id="jpin" placeholder="일본어 또는 한국어를 입력하세요"></textarea>
     <div class="jpb" style="margin-top:8px"><button id="jpj2k" type="button">일본어 → 한국어</button><button id="jpk2j" type="button">한국어 → 일본어</button></div>
     <div class="jpo" id="jpout" aria-live="polite"></div></div>
   <h2>자주 쓰는 말</h2><div class="card"><ul class="jph">${JPH.map(p=>`<li><span><span class="k">${esc(p[0])}</span><br><span class="j">${esc(p[1])}</span><br><span class="r">${esc(p[2])}</span></span><button class="jsp" data-say="${esc(p[1])}" aria-label="${esc(p[0])} 일본어로 듣기">🔊</button></li>`).join('')}</ul></div>
   <p class="foot">번역은 인터넷이 필요해요(Google 번역). 데이터 로밍·포켓와이파이를 켜 두세요. 글자 인식 엔진은 처음 한 번 받아 두면 빨라져요.</p>`;
-  document.getElementById('jpshot').onclick=()=>{const v=document.getElementById('jpvid');if(JP.stream&&!v.hidden)jpRun(v);else jpCam()};
-  document.getElementById('jpstop').onclick=()=>{jpStop();const v=document.getElementById('jpvid');v.hidden=true;document.getElementById('jpshot').textContent='📷 카메라 켜기'};
-  document.getElementById('jpfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{jpRun(im);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);ev.target.value=''};
+  document.getElementById('jpshot').onclick=jpToggle;
+  document.getElementById('jpstop').onclick=()=>{jpStop();document.getElementById('jpvid').hidden=true;document.getElementById('jpov').getContext('2d').clearRect(0,0,9999,9999);document.getElementById('jpe').hidden=false;document.getElementById('jpshot').textContent='📷 실시간 번역 켜기';jpStatus('')};
+  document.getElementById('jpfile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{jpPhoto(im);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f);ev.target.value=''};
   const go=async(sl,tl)=>{const q=document.getElementById('jpin').value.trim();if(!q)return;const o=document.getElementById('jpout');o.textContent='번역 중…';
     try{const t=await trText(q,sl,tl);o.innerHTML=esc(t)+(tl==='ja'?` <button class="jsp" data-say="${esc(t)}" aria-label="일본어로 듣기">🔊</button>`:'')}catch(e){o.textContent='번역하지 못했어요. 인터넷 연결을 확인해 주세요.'}};
   document.getElementById('jpj2k').onclick=()=>go('ja','ko');document.getElementById('jpk2j').onclick=()=>go('ko','ja');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('.jsp');if(b)jpSay(b.dataset.say)});
 addEventListener('hashchange',()=>{if(location.hash!=='#japan')jpStop()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jpStop()});
 const tab=()=>({'#today':'today','#weeks':'weeks','#japan':'japan'}[location.hash]||'calendar');
 
 let exTimer=null;
