@@ -62,6 +62,13 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:va
 .fm .bt{display:flex;gap:8px;margin-top:16px}.fm .bt .btn{flex:1}.fm .del{color:var(--red)}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--bg);color:var(--ink);padding:10px;font:inherit;font-size:15px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--nav);color:#fff}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14.5px}.kv a{color:var(--red);font-weight:600;text-decoration:none}
+.fl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.fl:first-of-type{border-top:0}
+.fl .dir{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.fl .dir b{color:var(--ink);font-size:14px}
+.fl .rt{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.fl .rt div:last-child{text-align:right}
+.fl .rt big{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--nav)}@media (prefers-color-scheme:dark){.fl .rt big{color:#9db4ff}}
+.fl .rt small{color:var(--mute);font-size:13px}.fl .ar{color:var(--mute);font-size:20px}.fl .ex2{grid-column:1/-1;font-size:13px;color:var(--mute)}.fl .ex2 a{color:var(--red);font-weight:600;text-decoration:none}
+.flh{display:flex;justify-content:space-between;align-items:center}.flh h2{margin:4px 2px 8px}.flh button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.it.fit .tm{color:var(--red)}
 .foot{color:var(--mute);font-size:12.5px;text-align:center;margin:16px 8px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw}
 .vw{position:fixed;inset:0;background:#000;z-index:30;display:flex;align-items:center;justify-content:center}.vw img{max-width:100%;max-height:100%}
@@ -156,16 +163,34 @@ function form(title,fields,val,onSave,onDel){
 
 /* ---------- 일정 ---------- */
 let SEL='';
+/* ---------- 항공편 ---------- */
+const FDIR=['가는 편','오는 편','기타 이동'];
+const flts=()=>all('flt').sort((a,b)=>((a.d||'')+(a.tm||'')).localeCompare((b.d||'')+(b.tm||'')));
+function fltHTML(){const fs=flts();
+  return `<div class="flh"><h2>✈️ 항공편</h2><button type="button" id="fladd">+ 항공편 추가</button></div><div class="card">${fs.map(f=>{const no=(f.no||'').replace(/\s/g,'');
+    return `<div class="fl" data-fid="${f.id}"><div class="dir"><span><b>${esc(f.dir||'')}</b> ${esc([f.al,f.no].filter(Boolean).join(' '))}</span><span>${f.d?md(f.d):''}</span></div>
+    <div class="rt"><div><big>${esc(f.tm||'--:--')}</big><small>${esc(f.from||'출발')}${f.term?' · '+esc(f.term):''}</small></div><span class="ar">→</span><div><big>${esc(f.atm||'--:--')}</big><small>${esc(f.to||'도착')}${f.ad&&f.ad!==f.d?' · '+md(f.ad):''}</small></div></div>
+    ${f.bk||f.seat||f.memo||no?`<div class="ex2">${f.bk?'🎫 예약 '+esc(f.bk)+' ':''}${f.seat?'💺 '+esc(f.seat)+' ':''}${f.memo?esc(f.memo)+' ':''}${no?`<a href="https://www.google.com/search?q=${encodeURIComponent(no+' 항공편')}" target="_blank" rel="noopener">운항 정보 보기</a>`:''}</div>`:''}</div>`}).join('')||'<p class="empty">비행기 편명과 출발·도착 시간을 넣어 두면 일정에도 자동으로 보여요.</p>'}</div>`}
+function fltForm(f){const fs=flts(),c=cfg();
+  const def=f.id?{}:{dir:fs.some(x=>x.dir==='가는 편')?'오는 편':'가는 편'};def.d=f.d||(def.dir==='오는 편'?c.end:c.start)||TODAY();
+  form(f.id?'항공편 고치기':'항공편 추가',[{k:'dir',l:'구분',type:'sel',opts:FDIR,def:def.dir||'가는 편'},{k:'al',l:'항공사',ph:'예: 대한항공, 진에어'},{k:'no',l:'편명',ph:'예: KE781'},
+    {k:'d',l:'출발 날짜',type:'date',def:def.d},{k:'tm',l:'출발 시간',type:'time'},{k:'from',l:'출발 공항',ph:'예: 인천 T2, 김해'},{k:'term',l:'터미널·탑승구',ph:'예: T2 · 23번 게이트'},
+    {k:'ad',l:'도착 날짜 (출발과 같으면 비워 두세요)',type:'date'},{k:'atm',l:'도착 시간',type:'time'},{k:'to',l:'도착 공항',ph:'예: 후쿠오카 국제선'},
+    {k:'bk',l:'예약번호'},{k:'seat',l:'좌석',ph:'예: 32A, 32B, 32C'},{k:'memo',l:'메모',type:'area',ph:'예: 2시간 전 도착, 수하물 15kg'}],f,
+  async o=>{if(!o.d||!o.tm){alert('출발 날짜와 시간을 넣어 주세요');return false}if(o.ad===o.d)o.ad='';await put({...f,...o,id:f.id||uid(),t:'flt',by:f.by||me()});if(days().includes(o.d))SEL=o.d},f.id?()=>del(f):null)}
 function rPlan(){
-  const ds=days(),t=TODAY();if(!ds.length){V.innerHTML=`<div class="card"><p>여행 날짜를 먼저 넣어 주세요.</p><a class="btn pri wide" href="#set">여행 정보 넣기</a></div>`;return}
+  const ds=days(),t=TODAY();if(!ds.length){V.innerHTML=`<div class="card"><p>여행 날짜를 먼저 넣어 주세요.</p><a class="btn pri wide" href="#set">여행 정보 넣기</a></div>${fltHTML()}`;document.getElementById('fladd').onclick=()=>fltForm({});return}
   if(!ds.includes(SEL))SEL=ds.includes(t)?t:ds[0];
-  const items=all('plan').filter(p=>p.d===SEL).sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
-  V.innerHTML=`<div class="chips" role="group" aria-label="날짜">${ds.map((d,i)=>`<button data-d="${d}" aria-pressed="${d===SEL}"><b>${i+1}일차</b>${md(d)}</button>`).join('')}</div>
-  <div class="card">${items.map(p=>{const q=encodeURIComponent(p.place||'');return `<div class="it" data-id="${p.id}"><span class="tm">${esc(p.tm||'')}</span><div><b>${esc(p.title)}</b>${p.place?`<small>📍 ${esc(p.place)}</small>`:''}${p.bk?`<small>🎫 예약 ${esc(p.bk)}</small>`:''}${p.memo?`<small>${esc(p.memo)}</small>`:''}
+  const fl=[];for(const f of flts()){const nm=[f.al,f.no].filter(Boolean).join(' ')||f.dir;
+    if(f.d===SEL)fl.push({fid:f.id,tm:f.tm,title:`✈️ ${nm} 출발`,sub:`${f.from||''}${f.to?' → '+f.to:''}${f.term?' · '+f.term:''}`});
+    if((f.ad||f.d)===SEL&&f.atm)fl.push({fid:f.id,tm:f.atm,title:`🛬 ${nm} 도착`,sub:f.to||''})}
+  const items=[...all('plan').filter(p=>p.d===SEL),...fl].sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
+  V.innerHTML=`${fltHTML()}<div class="chips" role="group" aria-label="날짜">${ds.map((d,i)=>`<button data-d="${d}" aria-pressed="${d===SEL}"><b>${i+1}일차</b>${md(d)}</button>`).join('')}</div>
+  <div class="card">${items.map(p=>{if(p.fid)return `<div class="it fit" data-fid="${p.fid}"><span class="tm">${esc(p.tm||'')}</span><div><b>${esc(p.title)}</b>${p.sub?`<small>${esc(p.sub)}</small>`:''}</div></div>`;const q=encodeURIComponent(p.place||'');return `<div class="it" data-id="${p.id}"><span class="tm">${esc(p.tm||'')}</span><div><b>${esc(p.title)}</b>${p.place?`<small>📍 ${esc(p.place)}</small>`:''}${p.bk?`<small>🎫 예약 ${esc(p.bk)}</small>`:''}${p.memo?`<small>${esc(p.memo)}</small>`:''}
     ${p.place?`<div class="acts"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">지도 보기</a><a href="https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=transit" target="_blank" rel="noopener">가는 길</a></div>`:''}</div></div>`}).join('')||'<p class="empty">이날 일정이 없어요. + 를 눌러 추가하세요.</p>'}</div>
   <p class="foot">장소를 넣으면 구글 지도로 바로 길찾기가 돼요.</p><button class="fab" id="add" aria-label="일정 추가">+</button>`;
   V.querySelector('.chips [aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});
-  document.getElementById('add').onclick=()=>planForm({});
+  document.getElementById('add').onclick=()=>planForm({});document.getElementById('fladd').onclick=()=>fltForm({});
 }
 function planForm(p){const ds=days();
   form(p.id?'일정 고치기':'일정 추가',[{k:'d',l:'날짜',type:'sel',opts:ds,def:SEL},{k:'tm',l:'시간',type:'time'},{k:'title',l:'할 일',ph:'예: 오사카성 구경'},{k:'place',l:'장소 (구글 지도 검색어)',ph:'예: 大阪城 또는 오사카성'},{k:'bk',l:'예약번호 (호텔·항공·투어)'},{k:'memo',l:'메모',type:'area'}],p,
@@ -524,6 +549,7 @@ V.addEventListener('click',e=>{
   const d=e.target.closest('[data-d]');if(d){SEL=d.dataset.d;rPlan();return}
   const x=e.target.closest('[data-ex]');if(x){EXF=x.dataset.ex;rExp();return}
   if(e.target.closest('a'))return;
+  const fe=e.target.closest('[data-fid]');if(fe){fltForm(R.get(fe.dataset.fid));return}
   const it=e.target.closest('.it');if(it){planForm(R.get(it.dataset.id));return}
   const ex=e.target.closest('.ex');if(ex){expForm(R.get(ex.dataset.id));return}
   const im=e.target.closest('img[data-ph]');if(im){const w=document.createElement('div');w.className='vw';w.innerHTML=`<img src="${im.src}" alt="">`;w.onclick=()=>w.remove();document.body.appendChild(w);return}
