@@ -550,7 +550,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jp
 const TABS={'#plan':rPlan,'#tr':rJapan,'#exp':rExp,'#log':rLog,'#chk':rChk,'#set':rSet};
 function route(){const h=TABS[location.hash]?location.hash:'#plan';document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(h!=='#tr')V.innerHTML='';TABS[h]();if(h!=='#tr')V.scrollTop=0}
-addEventListener('hashchange',()=>{if(location.hash.startsWith('#imp='))hashImport();else route()});
+addEventListener('hashchange',()=>{if(/^#(imp|s)=/.test(location.hash))hashImport();else route()});
 V.addEventListener('click',e=>{
   const d=e.target.closest('[data-d]');if(d){SEL=d.dataset.d;rPlan();return}
   const x=e.target.closest('[data-ex]');if(x){EXF=x.dataset.ex;rExp();return}
@@ -572,8 +572,14 @@ async function linkMake(){const recs=[...R.values()].filter(r=>r.t!=='flag'&&!r.
   return location.origin+location.pathname+'#imp='+code}
 async function codeImport(code){try{let u;if(code[0]==='h'||code[0]==='z'){const raw=code[0]==='h'?new Uint8Array(code.slice(1).match(/../g).map(x=>parseInt(x,16))):ub64(code.slice(1));if(!window.DecompressionStream){alert('휴대폰 브라우저가 오래돼서 못 열어요. 운영체제를 업데이트하거나 파일로 받아 주세요.');return}u=await pipe(raw,new DecompressionStream('deflate-raw'))}
     else u=ub64(code[0]==='j'?code.slice(1):code);
-    await importData(new File([new TextDecoder().decode(u)],'link.json'))}catch(e){alert('링크가 잘렸거나 잘못됐어요. 링크 전체를 다시 보내 주세요. ('+code.length+'자, '+(e&&e.message||e)+')')}}
-async function hashImport(){const m=location.hash.match(/imp=([\w\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+'#plan');await codeImport(m[1])}
+    await importData(new File([new TextDecoder().decode(u)],'link.json'))}catch(e){alert('링크가 중간에 잘렸어요. 카카오톡 메시지를 길게 눌러 복사한 뒤, 앱 ⚙ 설정 → "받은 링크 붙여넣기"에 넣어 주세요. ('+code.length+'자, '+(e&&e.message||e)+')')}}
+async function shortImport(id,kh){try{const k=await crypto.subtle.importKey('raw',new Uint8Array(kh.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['decrypt']);
+    const r=await fetch('s/'+id+'.bin',{cache:'no-store'});if(!r.ok)throw new Error('파일 없음 '+r.status);const b=new Uint8Array(await r.arrayBuffer());
+    const z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
+    const u=await pipe(z,new DecompressionStream('deflate-raw'));await importData(new File([new TextDecoder().decode(u)],'s.json'))}
+  catch(e){alert('공유 내용을 열지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. ('+(e&&e.message||e)+')')}}
+async function hashImport(){const sm=location.hash.match(/s=([0-9a-f]{6,16})\.([0-9a-f]{32})/);if(sm){history.replaceState(null,'',location.pathname+'#plan');await shortImport(sm[1],sm[2]);return}
+  const m=location.hash.match(/imp=([\w\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+'#plan');await codeImport(m[1])}
 async function shareLink(){const url=await linkMake(),t=`${cfg().title||'일본 여행'} 일정이에요. 눌러서 열면 앱에 자동으로 들어가요 (사파리·크롬에서 열기)`;
   if(navigator.share){try{await navigator.share({title:cfg().title,text:t,url});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카카오톡에 붙여넣어 보내 주세요.')}catch(e){prompt('이 링크를 복사해서 보내 주세요',url)}}
