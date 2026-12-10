@@ -568,11 +568,11 @@ const ub64=t=>{const b=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new U
 const pipe=async(u,st)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(st)).arrayBuffer());
 async function linkMake(){const recs=[...R.values()].filter(r=>r.t!=='flag'&&!r.del).map(r=>{const o={...r};delete o.ocr;return o});
   const u=new TextEncoder().encode(JSON.stringify({app:'jtrip',v:1,from:me(),at:Date.now(),recs}));
-  const code=window.CompressionStream?'z'+b64u(await pipe(u,new CompressionStream('deflate-raw'))):'j'+b64u(u);
+  const hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');const code=window.CompressionStream?'h'+hex(await pipe(u,new CompressionStream('deflate-raw'))):'j'+b64u(u);
   return location.origin+location.pathname+'#imp='+code}
-async function codeImport(code){try{let u;if(code[0]==='z'){if(!window.DecompressionStream){alert('휴대폰 브라우저가 오래돼서 못 열어요. 운영체제를 업데이트하거나 파일로 받아 주세요.');return}u=await pipe(ub64(code.slice(1)),new DecompressionStream('deflate-raw'))}
+async function codeImport(code){try{let u;if(code[0]==='h'||code[0]==='z'){const raw=code[0]==='h'?new Uint8Array(code.slice(1).match(/../g).map(x=>parseInt(x,16))):ub64(code.slice(1));if(!window.DecompressionStream){alert('휴대폰 브라우저가 오래돼서 못 열어요. 운영체제를 업데이트하거나 파일로 받아 주세요.');return}u=await pipe(raw,new DecompressionStream('deflate-raw'))}
     else u=ub64(code[0]==='j'?code.slice(1):code);
-    await importData(new File([new TextDecoder().decode(u)],'link.json'))}catch(e){alert('링크가 잘렸거나 잘못됐어요. 링크 전체를 다시 보내 주세요.')}}
+    await importData(new File([new TextDecoder().decode(u)],'link.json'))}catch(e){alert('링크가 잘렸거나 잘못됐어요. 링크 전체를 다시 보내 주세요. ('+code.length+'자, '+(e&&e.message||e)+')')}}
 async function hashImport(){const m=location.hash.match(/imp=([\w\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+'#plan');await codeImport(m[1])}
 async function shareLink(){const url=await linkMake(),t=`${cfg().title||'일본 여행'} 일정이에요. 눌러서 열면 앱에 자동으로 들어가요 (사파리·크롬에서 열기)`;
   if(navigator.share){try{await navigator.share({title:cfg().title,text:t,url});return}catch(e){if(e.name==='AbortError')return}}
