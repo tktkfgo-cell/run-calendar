@@ -70,6 +70,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:va
 .seats{display:grid;grid-template-columns:1fr auto;gap:3px 12px;background:var(--bg);border-radius:10px;padding:8px 12px;margin:6px 0 8px;white-space:normal;font-size:14px;color:var(--ink)}.seats .sh{grid-column:1/-1;font-size:12.5px;color:var(--mute);margin-bottom:2px}.seats b{font-variant-numeric:tabular-nums;color:var(--nav);text-align:right}@media (prefers-color-scheme:dark){.seats b{color:#9db4ff}}
 .flh{display:flex;justify-content:space-between;align-items:center}.flh h2{margin:4px 2px 8px}.flh button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
 .it.fit .tm{color:var(--red)}
+.kk{position:fixed;left:10px;right:10px;top:10px;z-index:35;background:#fff6d6;color:#3a2d00;border-radius:14px;padding:12px 38px 12px 14px;font-size:14px;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.25)}.kk button{position:absolute;right:6px;top:6px;border:0;background:none;font-size:18px;color:#3a2d00;padding:6px;cursor:pointer}
 .foot{color:var(--mute);font-size:12.5px;text-align:center;margin:16px 8px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw}
 .vw{position:fixed;inset:0;background:#000;z-index:30;display:flex;align-items:center;justify-content:center}.vw img{max-width:100%;max-height:100%}
@@ -341,8 +342,8 @@ function rSet(){const c=cfg();
   V.innerHTML=`<h2>여행 정보</h2><div class="card"><div class="kv"><span>이름</span><b>${esc(c.title)}</b><span>날짜</span><span>${c.start?md(c.start)+' ~ '+md(c.end||c.start):'-'}</span><span>도시</span><span>${esc(c.cities||'-')}</span><span>일행</span><span>${esc(c.members.join(', ')||'-')}</span></div>
     <button class="btn wide" id="edit" style="margin-top:12px">여행 정보 고치기</button></div>
   <h2>이 휴대폰 사용자</h2><div class="card"><div class="chips">${c.members.map(m=>`<button data-me="${esc(m)}" aria-pressed="${me()===m}">${esc(m)}</button>`).join('')||'<small>여행 정보에서 일행을 먼저 넣어 주세요</small>'}</div><small style="color:var(--mute)">지출의 "누가 냈나요", 기록의 작성자에 자동으로 들어가요.</small></div>
-  <h2>가족과 나누기</h2><div class="card"><p style="margin:0 0 10px;font-size:14.5px;line-height:1.5">일정·가계부·기록·준비물을 파일로 보내고, 받은 사람은 <b>불러오기</b>를 누르면 합쳐져요. 같은 항목은 더 최근에 고친 쪽으로 맞춰요.</p>
-    <div style="display:grid;gap:8px"><button class="btn pri" id="share">📤 가족에게 보내기 (카카오톡 등)</button><label class="btn"><input type="file" id="imp" hidden>📥 받은 파일 불러오기</label>
+  <h2>가족과 나누기</h2><div class="card"><p style="margin:0 0 10px;font-size:14.5px;line-height:1.5"><b>초대 링크</b>에는 여행 정보·일정·항공편·가계부·준비물이 들어가요(사진 빼고). 받은 사람이 링크를 누르면 앱에 바로 합쳐져요. 같은 항목은 더 최근에 고친 쪽으로 맞춰요.</p>
+    <div style="display:grid;gap:8px"><button class="btn pri" id="slink">🔗 가족 초대 링크 보내기</button><button class="btn" id="plink">📋 받은 링크 붙여넣기</button><button class="btn" id="share">📤 파일로 보내기 (사진 포함 가능)</button><label class="btn"><input type="file" id="imp" hidden>📥 받은 파일 불러오기</label>
     <label style="font-size:14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="wph" checked style="width:18px;height:18px"> 사진도 함께 보내기 (파일이 커져요)</label></div></div>
   <h2>환율</h2><div class="card"><p style="margin:0 0 8px">100엔 = <b>${(RATE()*100).toFixed(1)}원</b> <small style="color:var(--mute)">${RATEAT()?md(RATEAT())+' 자동':'직접 입력'}</small></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="rate1">지금 환율 받기</button><button class="btn" id="rate2">직접 입력</button></div></div>
   <h2>긴급 연락처</h2><div class="card kv"><span>경찰</span><a href="tel:110">110</a><span>구급·화재</span><a href="tel:119">119</a><span>영사콜센터 (24시간)</span><a href="tel:+82232100404">+82-2-3210-0404</a><span>주일본 한국대사관</span><a href="tel:+81334552601">+81-3-3455-2601</a><span>일본 관광 안내 (JNTO)</span><a href="tel:+815038162787">050-3816-2787</a><span>입국 준비</span><a href="https://www.vjw.digital.go.jp/" target="_blank" rel="noopener">Visit Japan Web</a></div>
@@ -350,6 +351,8 @@ function rSet(){const c=cfg();
   document.getElementById('edit').onclick=()=>form('여행 정보',[{k:'title',l:'여행 이름',ph:'예: 2027 가족 오사카 여행'},{k:'start',l:'출발일',type:'date'},{k:'end',l:'돌아오는 날',type:'date'},{k:'cities',l:'도시',ph:'예: 오사카 · 교토'},{k:'members',l:'일행 (쉼표로 구분)',ph:'예: 아빠, 엄마, 지우'}],{...c,members:c.members.join(', ')},
     async o=>{if(o.start&&o.end&&o.end<o.start){alert('날짜를 확인해 주세요');return false}await put({...c,...o,members:o.members.split(/[,，、]/).map(s=>s.trim()).filter(Boolean)});head()});
   V.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{localStorage.setItem('me',b.dataset.me);rSet()});
+  document.getElementById('slink').onclick=shareLink;
+  document.getElementById('plink').onclick=()=>{const t=prompt('받은 링크를 붙여넣어 주세요');if(!t)return;const m=t.match(/imp=([\w\-]+)/)||t.trim().match(/^([\w\-]{20,})$/);if(m)codeImport(m[1]);else alert('링크를 찾지 못했어요')};
   document.getElementById('share').onclick=()=>exportData(document.getElementById('wph').checked);
   document.getElementById('imp').onchange=ev=>{const f=ev.target.files[0];if(f)importData(f);ev.target.value=''};
   document.getElementById('rate1').onclick=async()=>{await updRate(true);toast('100엔 = '+(RATE()*100).toFixed(1)+'원');rSet()};
@@ -560,9 +563,25 @@ V.addEventListener('click',e=>{
   const cd=e.target.closest('[data-ckdel]');if(cd){e.preventDefault();const r=R.get(cd.dataset.ckdel);if(confirm(`"${r.text}" 지울까요?`))del(r).then(rChk);return}
 });
 V.addEventListener('change',async e=>{const c=e.target.closest('[data-ck]');if(c){const r=R.get(c.dataset.ck);r.done=c.checked;await put(r);rChk()}});
-async function hashImport(){const m=location.hash.match(/^#imp=([\w\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+'#plan');
-  try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array([...b].map(c=>c.charCodeAt(0)));await importData(new File([new TextDecoder().decode(u)],'link.json'))}catch(e){alert('링크가 잘렸어요. 처음부터 다시 눌러 주세요.')}}
-(async()=>{await load();await hashImport();head();route();updRate(false)})();
+const b64u=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{const b=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const pipe=async(u,st)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(st)).arrayBuffer());
+async function linkMake(){const recs=[...R.values()].filter(r=>r.t!=='flag'&&!r.del).map(r=>{const o={...r};delete o.ocr;return o});
+  const u=new TextEncoder().encode(JSON.stringify({app:'jtrip',v:1,from:me(),at:Date.now(),recs}));
+  const code=window.CompressionStream?'z'+b64u(await pipe(u,new CompressionStream('deflate-raw'))):'j'+b64u(u);
+  return location.origin+location.pathname+'#imp='+code}
+async function codeImport(code){try{let u;if(code[0]==='z'){if(!window.DecompressionStream){alert('휴대폰 브라우저가 오래돼서 못 열어요. 운영체제를 업데이트하거나 파일로 받아 주세요.');return}u=await pipe(ub64(code.slice(1)),new DecompressionStream('deflate-raw'))}
+    else u=ub64(code[0]==='j'?code.slice(1):code);
+    await importData(new File([new TextDecoder().decode(u)],'link.json'))}catch(e){alert('링크가 잘렸거나 잘못됐어요. 링크 전체를 다시 보내 주세요.')}}
+async function hashImport(){const m=location.hash.match(/imp=([\w\-]+)/);if(!m)return;history.replaceState(null,'',location.pathname+'#plan');await codeImport(m[1])}
+async function shareLink(){const url=await linkMake(),t=`${cfg().title||'일본 여행'} 일정이에요. 눌러서 열면 앱에 자동으로 들어가요 (사파리·크롬에서 열기)`;
+  if(navigator.share){try{await navigator.share({title:cfg().title,text:t,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카카오톡에 붙여넣어 보내 주세요.')}catch(e){prompt('이 링크를 복사해서 보내 주세요',url)}}
+// 카카오톡 안 브라우저는 저장 공간이 따로라 바깥 브라우저(사파리·크롬)로 넘김
+const KAKAO=/KAKAOTALK/i.test(navigator.userAgent);
+if(KAKAO&&!sessionStorage.getItem('kk')){sessionStorage.setItem('kk','1');location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)}
+(async()=>{if(KAKAO)await new Promise(r=>setTimeout(r,1200));await load();await hashImport();head();route();
+  if(KAKAO){const b=document.createElement('div');b.className='kk';b.innerHTML='카카오톡 안에서 열렸어요. 여기 저장한 내용은 사파리·크롬과 따로예요.<br><b>오른쪽 아래 ⋯ (또는 공유) → "다른 브라우저로 열기"</b>를 눌러 주세요.<button aria-label="닫기">✕</button>';b.querySelector('button').onclick=()=>b.remove();document.body.appendChild(b)}updRate(false)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
