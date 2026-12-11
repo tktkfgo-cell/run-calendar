@@ -43,6 +43,15 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .tabs a[hidden]{display:none}.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
 .tabs a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:8px}.chd h2{margin:0}.chd button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.cmsgs{display:flex;flex-direction:column;gap:10px;padding:12px 0 8px}
+.cb{max-width:86%;padding:10px 13px;border-radius:16px;line-height:1.6;word-break:break-word}.cb p{margin:0 0 6px}.cb p:last-child{margin:0}.cb ul{margin:4px 0 6px;padding-left:18px}
+.cu{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}.ca{align-self:flex-start;background:var(--sf);box-shadow:0 1px 0 var(--line);border-bottom-left-radius:5px}
+.cdot{color:var(--mute)}.csep{align-self:center;font-size:11px;color:var(--mute);background:var(--line);border-radius:999px;padding:2px 10px}
+.chint{color:var(--mute);font-size:13px;margin:8px 0}.cerr{color:var(--race);font-size:13px}
+.csug{display:flex;flex-wrap:wrap;gap:8px}.csug button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer}
+.cform{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end;padding:8px 0;background:var(--bg)}.cform textarea{flex:1;font:inherit;font-size:15px;line-height:1.4;box-sizing:border-box;height:44px;min-height:0;resize:none;border:1px solid var(--line);border-radius:18px;padding:10px 14px;background:var(--sf);color:var(--ink);max-height:140px}
+.cform button{font:inherit;border:0;border-radius:18px;padding:10px 16px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;min-height:44px}.cform button.stop{background:var(--mute)}
 .card{background:var(--sf);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
 .hero{background:var(--red);color:#fff;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30px;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.2) 46px 48px)}
@@ -422,7 +431,7 @@ const bHTML=b=>`<details class="bx" style="--c:${BCOL[b.k]}"><summary><span clas
 const wkOf=w=>P.w.find(x=>x.w===w);
 const now=new Date();const TODAY=ymd(now);
 const first=P.s[0].d;
-window.setChat=u=>{const a=document.getElementById('t-coach');if(a&&u&&/^https:\/\/claude\.ai\//.test(u)){a.href=u;a.hidden=false}};window.setChat(document.getElementById('t-coach').getAttribute('href'));
+window.setChat=u=>{if(window.COACH_IN)return;const a=document.getElementById('t-coach');if(a&&u&&/^https:\/\/claude\.ai\//.test(u)){a.href=u;a.hidden=false}};window.setChat(document.getElementById('t-coach').getAttribute('href'));
 let act={},status=null,db=null,synced=false,openRun=null;
 window.refreshApp=window.refreshApp||(()=>location.reload());
 document.getElementById('rf').addEventListener('click',e=>{e.currentTarget.classList.add('spin');setTimeout(()=>window.refreshApp(),50)});
@@ -978,7 +987,7 @@ function rJapan(){
 document.addEventListener('click',e=>{const b=e.target.closest('.jsp');if(b)jpSay(b.dataset.say)});
 addEventListener('hashchange',()=>{if(location.hash!==(window.JPHASH||'#japan'))jpStop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jpStop()});
-const tab=()=>({'#today':'today','#weeks':'weeks','#japan':'japan','#peers':'peers'}[location.hash]||'calendar');
+const tab=()=>(location.hash==='#coach'&&window.COACH_IN?'coach':{'#today':'today','#weeks':'weeks','#japan':'japan','#peers':'peers'}[location.hash]||'calendar');
 
 let exTimer=null;
 function openEx(k){
@@ -1006,10 +1015,107 @@ function syncLabel(){
   el.textContent='Garmin 동기화 '+(same(t,td)?'오늘':same(t,yd)?'어제':(t.getMonth()+1)+'/'+t.getDate())+' '+hm;
   el.title=t.toLocaleString('ko-KR');
 }
+// ── 전담 코치 대화 (claude.ai 앱: sample + db coach/*) ──
+let SAMPLE=null,CDB=null,CMSG=[],cBusy=false,cAbort=null,cLive='',cErr='',cLoaded=false;
+const CSYS=`너는 러닝 앱 "229"의 전담 코치다. 선수 한 명만 맡는다.
+선수 정보: 2027-03-21 서울 동아마라톤 풀코스 2:29(평균 3:32/km) 목표. 최대심박 178. 심박 구간 Z1 <134 · Z2 134–147 · Z3(마라톤) 148–156 · Z4(역치) 157–163 · Z5 >163. 핵심 지표는 3:32/km를 심박 155~160에서 유지할 수 있는지(같은 페이스에서 심박이 내려가는지).
+훈련 구조: 화·목 더블 역치(오전 긴 반복/오후 짧은 반복), 토 짧은 인터벌·언덕, 일 장거리, 나머지 쉬운 조깅. 반복 사이 휴식은 트랙 200m 조깅 약 70초. 오후 역치 생략 기준: 아침 안정시 심박 ≥52, HRV <40, 준비도 <20 중 하나라도 해당. 2/21 하프 테스트(1:12 이내면 2:29 유지), 2/28 정읍 30km 점검. 거위발 건염 이력(2026-09), 2026-11 말 독감. 키 172cm, 레이스 체중 약 60kg 희망.
+규칙: 한국어 존댓말. 휴대폰 화면이니 짧고 구체적으로(보통 3~8문장, 필요하면 짧은 목록), 숫자 근거를 든다. 아래 데이터와 도구 결과에 없는 기록은 지어내지 말고 모른다고 말한다. 다른 날짜·랩이 필요하면 도구로 조회한다. 통증·질병 등 의학적 판단이 필요하면 전문가 상담을 권한다. 계획을 바꾸자고 하면 이유와 대안을 구체적으로 준다.`;
+const cDow=d=>DOW[(parse(d).getDay()+6)%7];
+function cDay(d){
+  const p=(byDay[d]||[]).map(s=>`${s.k}${s.t?'('+s.t+')':''} ${s.x}${s.h?' / '+s.h:''}${s.p?' / 목표 '+s.p+'/km':''}`).join('; ');
+  const b=[...new Set((bDay[d]||[]).map(x=>x.x))].join(', ');
+  const a=act[d];
+  const r=a&&a.runs?a.runs.map(x=>`${x.tm} ${x.nm} ${x.km}km ${x.p}/km 평균심박 ${x.hr} 최고 ${x.mx} 케이던스 ${x.cd} 보폭 ${x.st}m 부하 ${x.ld}${x.cm&&x.cm.t?` [코치 한마디: ${x.cm.t}]`:''}`).join('; '):'';
+  return `${d}(${cDow(d)}) 계획: ${p||'휴식'}${b?' | 보강: '+b:''}${r?' | 실제: '+r:''}${a&&a.rhr?` | 아침 안정시심박 ${a.rhr} HRV ${a.hrv} 준비도 ${a.rd}`:''}`;
+}
+const cShift=(d,n)=>{const t=parse(d);t.setDate(t.getDate()+n);return ymd(t)};
+function cCtx(){
+  const L=[`오늘: ${TODAY}(${cDow(TODAY)}), 대회까지 D-${Math.round((parse(RACE)-parse(TODAY))/864e5)}`];
+  if(status){const s=status,sl=s.sl||{};
+    L.push(`최근 아침 컨디션(${s.date}): 안정시심박 ${s.rhr}, HRV ${s.hrv}, 준비도 ${s.readiness}, 수면 ${s.sleep}시간`+(sl.sleep_score!=null?` (점수 ${sl.sleep_score}, ${sl.sleep_start}~${sl.sleep_end}, 깊은 ${sl.deep_h}h, 렘 ${sl.rem_h}h, 7일 평균 ${sl.wk}h)`:''));
+    const w=s.wt&&s.wt.p&&s.wt.p[s.wt.p.length-1];if(w)L.push(`최근 체중(${w[0]}): ${w[1]}kg, 체지방 ${w[2]}%`);}
+  L.push('최근 14일과 앞으로 14일:');
+  for(let i=-14;i<=14;i++)L.push(cDay(cShift(TODAY,i)));
+  return L.join('\n');
+}
+const CTOOLS=[
+  {name:'get_days',description:'기간의 날짜별 훈련 계획·실제 Garmin 기록·코치 한마디·아침 컨디션을 가져온다(최대 42일).',
+   inputSchema:{type:'object',properties:{from:{type:'string',description:'YYYY-MM-DD'},to:{type:'string',description:'YYYY-MM-DD'}},required:['from','to']},
+   execute:({from,to})=>{if(!/^\d{4}-\d\d-\d\d$/.test(from||'')||!/^\d{4}-\d\d-\d\d$/.test(to||''))throw new Error('날짜 형식은 YYYY-MM-DD');const o=[];let d=from;for(let i=0;i<42&&d<=to;i++,d=cShift(d,1))o.push(cDay(d));return o.join('\n')}},
+  {name:'get_laps',description:'그날 운동의 1km 구간(거리m, 초, 심박, 케이던스, 보폭m)과 랩(거리m, 초, 평균심박, 구분, 케이던스, 보폭m, 최고심박), 날씨를 가져온다.',
+   inputSchema:{type:'object',properties:{date:{type:'string',description:'YYYY-MM-DD'}},required:['date']},
+   execute:({date})=>{const a=act[date];if(!a||!a.runs||!a.runs.length)return '그날 기록 없음';return JSON.stringify(a.runs.map(x=>({시각:x.tm,이름:x.nm,km:x.km,페이스:x.p,km구간:x.kms,랩:x.lp,날씨:x.wx})))}}
+];
+function cMd(t){let h=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  return h.split(/\n{2,}/).map(p=>/^\s*([-•]|\d+\.)\s/.test(p)?'<ul>'+p.split('\n').map(l=>`<li>${l.replace(/^\s*([-•]|\d+\.)\s/,'')}</li>`).join('')+'</ul>':`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
+const cSess=()=>{let i=CMSG.length-1;while(i>=0&&CMSG[i].r!=='n')i--;return CMSG.slice(i+1).filter(m=>m.r==='u'||m.r==='a')};
+function cDraw(){
+  const box=document.getElementById('cmsgs');if(!box)return;
+  const atEnd=V.scrollHeight-V.scrollTop-V.clientHeight<80;
+  const ms=CMSG.slice(-80);let h='';
+  for(const m of ms){
+    if(m.r==='n'){h+=`<div class="csep">새 대화 · ${esc(new Date(m.ts).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</div>`;continue}
+    h+=m.r==='u'?`<div class="cb cu">${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div class="cb ca">${cMd(m.t)}</div>`;
+  }
+  if(cBusy)h+=`<div class="cb ca">${cLive?cMd(cLive):'<span class="cdot">생각하는 중…</span>'}</div>`;
+  if(cErr)h+=`<div class="cerr">${esc(cErr)}</div>`;
+  if(!cSess().length&&!cBusy){
+    if(!cLoaded)h+='<p class="chint">대화 불러오는 중…</p>';
+    else h+=`<p class="chint">최근 4주 훈련 계획과 Garmin 기록, 오늘 아침 컨디션을 보고 답해요. 대화는 앱에 저장돼서 다음에 이어서 할 수 있어요.</p><div class="csug">${['오늘 훈련 어떻게 할까요?','어제 운동 평가해 주세요','이번 주 훈련량 괜찮아요?','2:29 페이스 감은 어때요?'].map(q=>`<button type="button" data-cq="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+  }
+  box.innerHTML=h;
+  const b=document.getElementById('csend');if(b){b.textContent=cBusy?'멈춤':'보내기';b.classList.toggle('stop',cBusy)}
+  if(atEnd||cBusy)V.scrollTop=V.scrollHeight;
+}
+async function cSave(m){CMSG.push(m);cDraw();if(!CDB)return;try{await CDB.doc('coach/'+m.id).set(m)}catch(e){}}
+let cSeq=0;const cId=()=>'m'+Date.now()+'_'+(cSeq++);
+async function cAsk(q){
+  q=(q||'').trim();if(!q||cBusy||!SAMPLE)return;
+  cErr='';await cSave({id:cId(),r:'u',t:q,ts:Date.now()});
+  const hist=cSess().slice(-30);
+  const input=[{role:'user',content:CSYS+'\n\n[앱 데이터]\n'+cCtx()+'\n\n이제 선수와 대화를 시작한다. 알겠으면 "네"라고만 답해.'},{role:'assistant',content:'네'}];
+  for(const m of hist){const role=m.r==='u'?'user':'assistant';const last=input[input.length-1];if(last.role===role)last.content+='\n\n'+m.t;else input.push({role,content:m.t})}
+  cBusy=true;cLive='';cAbort=new AbortController();cDraw();
+  try{
+    const r=await SAMPLE(input,{cache:false,signal:cAbort.signal,tools:CTOOLS,onText:({text})=>{cLive=text;if(tab()==='coach')cDraw()}});
+    cBusy=false;const t=(r&&r.text||cLive||'').trim();cLive='';
+    if(t)await cSave({id:cId(),r:'a',t:t+(r&&r.truncated?'\n\n(답이 길어서 중간에 끊겼어요.)':''),ts:Date.now()});
+  }catch(e){cBusy=false;const part=(e&&e.text||cLive||'').trim();cLive='';
+    if(part)await cSave({id:cId(),r:'a',t:part+'\n\n(중간에 멈췄어요.)',ts:Date.now()});
+    if(e&&e.name==='AbortError'){}else if(e&&e.code==='rate_limited')cErr='잠시 뒤에 다시 물어봐 주세요. (요청이 너무 많아요)';
+    else if(e&&e.code==='not_granted')cErr='코치 기능 사용이 허용되지 않았어요. 다시 보내면 허용 창이 떠요.';
+    else if(!part)cErr='답을 받지 못했어요. 다시 보내 주세요.';}
+  cAbort=null;cDraw();
+}
+function rCoach(){
+  if(!SAMPLE){location.hash='calendar';return}
+  V.innerHTML=`<div class="chd"><h2>전담 코치</h2><button type="button" id="cnew">새 대화</button></div><div id="cmsgs" class="cmsgs" aria-live="polite"></div>
+  <form id="cform" class="cform"><textarea id="cin" rows="1" placeholder="코치에게 물어보세요" aria-label="코치에게 보낼 말"></textarea><button id="csend" type="submit">보내기</button></form>`;
+  const ta=document.getElementById('cin');
+  const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,140)+'px'};
+  ta.addEventListener('input',fit);fit();
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();document.getElementById('cform').requestSubmit()}});
+  document.getElementById('cform').onsubmit=e=>{e.preventDefault();if(cBusy){cAbort?.abort();return}const v=ta.value;ta.value='';fit();cAsk(v)};
+  document.getElementById('cnew').onclick=()=>{if(cBusy||!cSess().length)return;cErr='';cSave({id:cId(),r:'n',t:'',ts:Date.now()})};
+  document.getElementById('cmsgs').addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(b)cAsk(b.dataset.cq)});
+  cDraw();V.scrollTop=V.scrollHeight;
+}
+(async()=>{
+  let s=null;try{s=await window.claude?.use?.('sample')}catch(e){s=null}
+  if(!s)return;SAMPLE=s;window.COACH_IN=true;
+  const a=document.getElementById('t-coach');a.href='#coach';a.removeAttribute('target');a.removeAttribute('rel');a.hidden=false;
+  try{CDB=await window.claude.use('db')}catch(e){CDB=null}
+  if(CDB){const to=setTimeout(()=>{cLoaded=true;if(tab()==='coach')cDraw()},10000);
+    try{CDB.collection('coach').onSnapshot(sn=>{clearTimeout(to);const m=new Map(CMSG.map(x=>[x.id,x]));for(const d of sn.docs){const v=d.data();if(v&&v.id)m.set(v.id,{...v})}CMSG=[...m.values()].sort((x,y)=>x.ts-y.ts);cLoaded=true;if(tab()==='coach')cDraw()},()=>{clearTimeout(to);cLoaded=true;if(tab()==='coach')cDraw()})}catch(e){cLoaded=true}}
+  else cLoaded=true;
+  if(location.hash==='#coach')route();
+})();
+
 function route(){syncLabel();
   for(const v of Object.values(act))if(v&&v.cm)for(const r of v.runs||[])r.cm=v.cm[r.tm]||r.cm;
-  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','peers','japan']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  ({today:rToday,calendar:rCal,weeks:rWeeks,peers:rPeers,japan:rJapan})[t]();V.scrollTop=0;
+  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','peers','japan','coach']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  ({today:rToday,calendar:rCal,weeks:rWeeks,peers:rPeers,japan:rJapan,coach:rCoach})[t]();if(t!=='coach')V.scrollTop=0;
 }
 V.addEventListener('click',e=>{
   const c=e.target.closest('.cell');if(c){sel=c.dataset.d;const ti=e.target.closest('.at');openRun=ti&&ti.dataset.i!=null?sel+'-'+ti.dataset.i:sel+'-*';const d=parse(sel);if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);rCal();(document.querySelector('.run[open]')||document.getElementById('dsel'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
