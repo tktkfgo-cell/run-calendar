@@ -64,6 +64,15 @@ h2{font-size:17.5px;margin:18px 4px 8px;line-height:1.2}
 h2:first-child{margin-top:0}
 .ss{border-left:6px solid var(--jog);padding:2px 0 2px 12px;margin:12px 0}
 .ss:first-child{margin-top:0}
+.te{margin:8px 0 2px;font-size:13px}
+.te summary{cursor:pointer;color:var(--mute);font-weight:700;min-height:32px;display:flex;align-items:center}
+.te table{border-collapse:collapse;margin:4px 0 8px;width:100%;max-width:340px}
+.te th,.te td{text-align:left;padding:4px 8px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.te th{font-size:11.5px;color:var(--mute);font-weight:400}
+.te tr.me td{font-weight:700}
+.tecp{font:inherit;font-weight:700;min-height:40px;border:0;border-radius:10px;padding:6px 14px;cursor:pointer;background:var(--ink,#222);color:var(--bg,#fff)}
+.tetx[hidden]{display:none}
+.tetx{display:block;width:100%;max-width:420px;margin-top:8px;font:inherit;font-size:13px;min-height:0}
 .ss .hd{display:flex;gap:8px;align-items:baseline}
 .ss .hd b{font-size:14px}
 .ss .hd span{font-size:11.5px;color:var(--mute)}
@@ -450,11 +459,26 @@ function verdict(){
   const bad=[status.rhr>=52,status.hrv!=null&&status.hrv<40,status.readiness!=null&&status.readiness<20].filter(Boolean).length;
   return bad>=2?['오늘은 쉬엄쉬엄! 오전도 쉬운 조깅','#fde2df']:bad===1?['오후 역치는 쉬어가요','#fff1d6']:['계획대로 가요!','#dff3e6'];
 }
+const TEG=[['229',8940],['239',9540],['249',10140],['259',10740],['315',11700]];
+const teP=(s,T)=>secs(s.p)*T/8940;
+const teRep=(s,T)=>s.rm?mmss(teP(s,T)*s.rm/1000):'';
+function teText(d,s){const x=String(s.x||'').replace(/\s*※.*$/,'');
+  return [`[TEAM ENDURANCE] ${fmtD(d)}${s.t?' '+s.t:''} ${s.k} 훈련`,x,'',
+    ...TEG.map(([g,T])=>`· ${g[0]}:${g.slice(1)}조  ${mmss(teP(s,T))}/km${s.rm?` (${s.rm>=1000?s.rm/1000+'km':s.rm+'m'} ${teRep(s,T)})`:''}`),
+    '',`강도: ${s.h}`,'목표 기록 기준 페이스예요. 그날 컨디션 보고 심박 위주로 조절하세요.'].join('\n')}
+function teHTML(d,s){if(!s.p||!secs(s.p)||!['역치','MP','스피드'].includes(s.k))return '';
+  const lab=s.rm?(s.rm>=1000?s.rm/1000+'km':s.rm+'m')+' 1회':'';
+  return `<details class="te"><summary>TEAM ENDURANCE 조별 페이스</summary><table><thead><tr><th>조</th><th>/km</th>${lab?`<th>${esc(lab)}</th>`:''}</tr></thead><tbody>${TEG.map(([g,T])=>`<tr${g==='229'?' class="me"':''}><td>${g[0]}:${g.slice(1)}</td><td class="num">${mmss(teP(s,T))}</td>${lab?`<td class="num">${teRep(s,T)}</td>`:''}</tr>`).join('')}</tbody></table><button type="button" class="tecp" data-d="${esc(d)}" data-t="${esc(s.t||'')}" data-k="${esc(s.k)}">공지 문구 복사</button><textarea class="tetx" readonly hidden aria-label="공지 문구"></textarea></details>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('.tecp');if(!b)return;
+  const s=(byDay[b.dataset.d]||[]).find(v=>(v.t||'')===b.dataset.t&&v.k===b.dataset.k);if(!s)return;
+  const txt=teText(b.dataset.d,s),ta=b.nextElementSibling;
+  try{await navigator.clipboard.writeText(txt);b.textContent='복사했어요 · 단톡방에 붙여 넣기';setTimeout(()=>b.textContent='공지 문구 복사',2500)}
+  catch(_){ta.hidden=false;ta.value=txt;ta.style.height=ta.scrollHeight+'px';ta.focus();ta.select();b.textContent='아래 글을 길게 눌러 복사하세요'}});
 const kmh=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?(3600/(+m[1]*60+ +m[2])).toFixed(1):''};
 function sessHTML(d){
   const ss=byDay[d]||[];
   const bb=bDay[d]||[];const pre=s=>bb.filter(b=>b.at==='전'&&b.t===s.t).map(bHTML).join(''),post=bb.filter(b=>b.at==='후').map(bHTML).join('');
-  return ss.length?ss.map(s=>pre(s)+`<div class="ss" style="border-left-color:${COL[s.k]}"><div class="hd"><b>${esc(s.k)}</b><span>${esc(s.t)}</span></div><p>${esc(s.x)}</p><div class="f3">${s.p?`<div><span class="num">${esc(s.p)}</span><span class="tmk">러닝머신 ${kmh(s.p)} km/h</span>목표 /km</div>`:''}${s.r?`<div><span class="num">${esc(s.r)}</span>${esc(s.rm>=1000?s.rm/1000+'km':s.rm+'m')} 1회</div>`:''}<div><span class="num">${esc(s.km)}</span>km</div></div><div class="hr">${esc(s.h)}</div></div>`).join('')+post:'<p class="empty">훈련 일정이 없는 날이에요. 푹 쉬어요.</p>';
+  return ss.length?ss.map(s=>pre(s)+`<div class="ss" style="border-left-color:${COL[s.k]}"><div class="hd"><b>${esc(s.k)}</b><span>${esc(s.t)}</span></div><p>${esc(s.x)}</p><div class="f3">${s.p?`<div><span class="num">${esc(s.p)}</span><span class="tmk">러닝머신 ${kmh(s.p)} km/h</span>목표 /km</div>`:''}${s.r?`<div><span class="num">${esc(s.r)}</span>${esc(s.rm>=1000?s.rm/1000+'km':s.rm+'m')} 1회</div>`:''}<div><span class="num">${esc(s.km)}</span>km</div></div><div class="hr">${esc(s.h)}</div>${teHTML(d,s)}</div>`).join('')+post:'<p class="empty">훈련 일정이 없는 날이에요. 푹 쉬어요.</p>';
 }
 const secs=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
