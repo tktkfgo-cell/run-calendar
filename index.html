@@ -68,7 +68,9 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .psbk em{font-style:normal;font-weight:800;font-size:10.5px;color:var(--c)}
 .psbk.sd{background:#fff4d1;color:#4a3a00}
 .psbk.sn{background:#26344f;color:#fff}
-.psbk.sn em{color:#fff;background:var(--c);border-radius:4px;padding:0 3px}.psg tr.we td:first-child{color:var(--red)}
+.psbk.sn em{color:#fff;background:var(--c);border-radius:4px;padding:0 3px}
+.psbk.so{background:var(--line);color:var(--mute)}
+.psbk.so em{color:var(--mute)}.psg tr.we td:first-child{color:var(--red)}
 .psg tr.today{background:color-mix(in srgb,var(--red) 10%,transparent)}.psg td:first-child{text-align:left;white-space:nowrap}.psg td small{color:var(--mute)}
 .pss{display:inline-block;min-width:26px;border-radius:7px;padding:2px 6px;font-weight:700;font-size:13px}.pss.sd{background:#ffe9a8;color:#7a5600}.pss.sn{background:#26344f;color:#fff}.pss.so{background:var(--line);color:var(--mute)}
 .psk{font-size:12px;color:var(--mute);margin:8px 2px 0}
@@ -1200,8 +1202,8 @@ function rPosco(){
   h+=`<div class="card psg"><div class="pscal">${DOW.map((w,x)=>`<div class="pswd${x>4?' we':''}">${w}</div>`).join('')}`;
   for(let i=0;i<14;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d),w=(d.getDay()+6)%7,a=psWho(k,'주')[0],b=psWho(k,'야')[0];
     h+=`<div class="psday${k===k0?' today':''}${w>4?' we':''}"><b class="psdn">${d.getDate()===1||i===0?(d.getMonth()+1)+'/':''}${d.getDate()}</b>
-      <div class="psbk sd" style="--c:${PS_COL[a]}"><em>☀ ${a}</em>${pnm(a)}</div><div class="psbk sn" style="--c:${PS_COL[b]}"><em>🌙 ${b}</em>${pnm(b)}</div></div>`}
-  h+=`</div><p class="psk"><span class="pss sd">☀ 주간</span> 07~19 · <span class="pss sn">🌙 야간</span> 19~07 · 나머지 두 조 휴무</p></div>`;
+      <div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div><div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>${psWho(k,'휴').map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}</div>`}
+  h+=`</div><p class="psk"><span class="pss sd">주</span> 주간 07~19 · <span class="pss sn">야</span> 야간 19~07 · <span class="pss so">휴</span> 휴무</p></div>`;
   // 조별 팀원
   h+=`<h2>조별 팀원</h2>`+PS_CR.map(c=>{const nx=[];for(let i=0;i<8;i++){const d=new Date(td);d.setDate(d.getDate()+i);nx.push(psShift(c,ymd(d)))}
     return `<div class="card psc2" style="--c:${PS_COL[c]}"><div class="pshd">${psChip(c)}<span class="psnx">${nx.map(t=>`<span class="pss s${t==='주'?'d':t==='야'?'n':'o'}">${t}</span>`).join('')}</span><small>오늘부터 8일</small></div>
