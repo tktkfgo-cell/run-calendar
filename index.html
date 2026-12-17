@@ -63,6 +63,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .pswd.su,.psday.su .psdn{color:var(--red)}
 .pswd.sa,.psday.sa .psdn{color:#2f6fd0}
 .psday{border:1px solid var(--line);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;gap:2px;min-height:70px}
+.psday.psx{border:0;min-height:0}
 .psday.today{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
 .psdn{font-size:11px;padding-left:2px}
 .psbk{border-radius:5px;padding:1px 1px 2px;font-size:9px;line-height:1.2;letter-spacing:-.3px;display:flex;flex-direction:column;align-items:center;word-break:keep-all;text-align:center}
@@ -1209,12 +1210,12 @@ function rPosco(){
     <div class="psr"><span class="psl">휴무</span>${psWho(k0,'휴').map(c=>psChip(c)).join(' ')}</div>
     ${PSN.f&&PSN.f.b?`<div class="psr"><span class="psl">🚒 ${esc(PSN.f.n||'소방')}</span><span class="psf2 ${psFire(k0)==='당'?'on':''}">${psFire(k0)==='당'?'당직':'비번'}</span></div>`:''}</div>`;
   // 2주 달력
-  const st=new Date(td);st.setDate(st.getDate()-st.getDay()+PSWK*14);
-  h+=`<div class="psnav"><button data-psw="-1" aria-label="이전 2주">‹</button><b>${st.getMonth()+1}/${st.getDate()} ~ ${(()=>{const e=new Date(st);e.setDate(e.getDate()+13);return (e.getMonth()+1)+'/'+e.getDate()})()}</b><button data-psw="1" aria-label="다음 2주">›</button></div>`;
+  const m1=new Date(td.getFullYear(),td.getMonth()+PSWK,1),mN=new Date(m1.getFullYear(),m1.getMonth()+1,0).getDate(),st=new Date(m1);st.setDate(1-m1.getDay());const nCell=Math.ceil((m1.getDay()+mN)/7)*7;
+  h+=`<div class="psnav"><button data-psw="-1" aria-label="이전 달">‹</button><b>${m1.getFullYear()}년 ${m1.getMonth()+1}월</b><button data-psw="1" aria-label="다음 달">›</button></div>`;
   const pnm=c=>PSN[c].length?PSN[c].map(n=>`<span>${esc(n)}</span>`).join(''):'';
   h+=`<div class="card psg"><div class="pscal">${['일','월','화','수','목','금','토'].map((w,x)=>`<div class="pswd${x===0?' su':x===6?' sa':''}">${w}</div>`).join('')}`;
-  for(let i=0;i<14;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d),w=d.getDay(),a=psWho(k,'주')[0],b=psWho(k,'야')[0];
-    h+=`<div class="psday${k===k0?' today':''}${w===0?' su':w===6?' sa':''}"><b class="psdn">${d.getDate()===1||i===0?(d.getMonth()+1)+'/':''}${d.getDate()}</b>
+  for(let i=0;i<nCell;i++){const d=new Date(st);d.setDate(d.getDate()+i);if(d.getMonth()!==m1.getMonth()){h+='<div class="psday psx"></div>';continue}const k=ymd(d),w=d.getDay(),a=psWho(k,'주')[0],b=psWho(k,'야')[0];
+    h+=`<div class="psday${k===k0?' today':''}${w===0?' su':w===6?' sa':''}"><b class="psdn">${d.getDate()}</b>
       <div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div><div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>${psWho(k,'휴').map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}${psFire(k)==='당'?`<div class="psbk sf"><em>당</em><span>${esc(PSN.f.n||'소방')}</span></div>`:''}</div>`}
   h+=`</div><p class="psk"><span class="pss sd">주</span> 주간 07~19 · <span class="pss sn">야</span> 야간 19~07 · <span class="pss so">휴</span> 휴무 · <span class="pss sf">당</span> 당직</p></div>`;
   { const f=PSN.f||{n:'동생',b:''};
