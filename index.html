@@ -60,7 +60,8 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .psg{padding:8px}.psg table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.psg th,.psg td{padding:6px 2px}
 .pscal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .pswd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
-.pswd.we,.psday.we .psdn{color:var(--red)}
+.pswd.su,.psday.su .psdn{color:var(--red)}
+.pswd.sa,.psday.sa .psdn{color:#2f6fd0}
 .psday{border:1px solid var(--line);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;gap:2px;min-height:84px}
 .psday.today{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
 .psdn{font-size:12px;padding-left:2px}
@@ -1196,12 +1197,12 @@ function rPosco(){
     <div class="psr"><span class="psl">🌙 야간 19~07</span>${psChip(nz)}<span class="psm">${nm(nz)}</span></div>
     <div class="psr"><span class="psl">휴무</span>${psWho(k0,'휴').map(c=>psChip(c)).join(' ')}</div></div>`;
   // 2주 달력
-  const st=new Date(td);st.setDate(st.getDate()-((st.getDay()+6)%7)+PSWK*14);
+  const st=new Date(td);st.setDate(st.getDate()-st.getDay()+PSWK*14);
   h+=`<div class="psnav"><button data-psw="-1" aria-label="이전 2주">‹</button><b>${st.getMonth()+1}/${st.getDate()} ~ ${(()=>{const e=new Date(st);e.setDate(e.getDate()+13);return (e.getMonth()+1)+'/'+e.getDate()})()}</b><button data-psw="1" aria-label="다음 2주">›</button></div>`;
   const pnm=c=>PSN[c].length?PSN[c].map(n=>`<span>${esc(n)}</span>`).join(''):'';
-  h+=`<div class="card psg"><div class="pscal">${DOW.map((w,x)=>`<div class="pswd${x>4?' we':''}">${w}</div>`).join('')}`;
-  for(let i=0;i<14;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d),w=(d.getDay()+6)%7,a=psWho(k,'주')[0],b=psWho(k,'야')[0];
-    h+=`<div class="psday${k===k0?' today':''}${w>4?' we':''}"><b class="psdn">${d.getDate()===1||i===0?(d.getMonth()+1)+'/':''}${d.getDate()}</b>
+  h+=`<div class="card psg"><div class="pscal">${['일','월','화','수','목','금','토'].map((w,x)=>`<div class="pswd${x===0?' su':x===6?' sa':''}">${w}</div>`).join('')}`;
+  for(let i=0;i<14;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d),w=d.getDay(),a=psWho(k,'주')[0],b=psWho(k,'야')[0];
+    h+=`<div class="psday${k===k0?' today':''}${w===0?' su':w===6?' sa':''}"><b class="psdn">${d.getDate()===1||i===0?(d.getMonth()+1)+'/':''}${d.getDate()}</b>
       <div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div><div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>${psWho(k,'휴').map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}</div>`}
   h+=`</div><p class="psk"><span class="pss sd">주</span> 주간 07~19 · <span class="pss sn">야</span> 야간 19~07 · <span class="pss so">휴</span> 휴무</p></div>`;
   // 조별 팀원
