@@ -53,6 +53,18 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .cform{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:flex-end;padding:8px 0;background:var(--bg)}.cform textarea{flex:1;font:inherit;font-size:15px;line-height:1.4;box-sizing:border-box;height:44px;min-height:0;resize:none;border:1px solid var(--line);border-radius:18px;padding:10px 14px;background:var(--sf);color:var(--ink);max-height:140px}
 .cform button{font:inherit;border:0;border-radius:18px;padding:10px 16px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;min-height:44px}.cform button.stop{background:var(--mute)}
 .xdc{display:flex;align-items:center;gap:12px;justify-content:space-between}.xdc small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}.xdc button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 14px;background:var(--lng);color:#fff;cursor:pointer;min-height:44px;flex:none}
+.pst .psh{font-weight:700;margin-bottom:8px}.psr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.psr:first-of-type{border-top:0}
+.psl{min-width:92px;font-size:13px;color:var(--mute)}.psm{font-size:14px}.psm i{color:var(--mute);font-style:normal}
+.psc{display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:12px;border-radius:8px;padding:2px 7px}
+.psnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.psnav button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;width:40px;height:36px;font-size:20px}
+.psg{padding:8px}.psg table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.psg th,.psg td{padding:6px 2px}.psg tr.we td:first-child{color:var(--red)}
+.psg tr.today{background:color-mix(in srgb,var(--red) 10%,transparent)}.psg td:first-child{text-align:left;white-space:nowrap}.psg td small{color:var(--mute)}
+.pss{display:inline-block;min-width:26px;border-radius:7px;padding:2px 6px;font-weight:700;font-size:13px}.pss.sd{background:#ffe9a8;color:#7a5600}.pss.sn{background:#26344f;color:#fff}.pss.so{background:var(--line);color:var(--mute)}
+.psk{font-size:12px;color:var(--mute);margin:8px 2px 0}
+.psc2{border-left:4px solid var(--c)}.pshd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.psnx{display:flex;gap:3px}.psnx .pss{min-width:0;padding:2px 5px;font-size:11.5px}.pshd small{color:var(--mute);font-size:11px}
+.psmb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.psp{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:16px;padding:4px 6px 4px 10px;font-size:14px}
+.psp button{border:0;background:none;color:var(--mute);font-size:13px;min-width:28px;min-height:28px}.psno{color:var(--mute);font-size:13px}
+.psf{display:flex;gap:6px}.psf input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);color:var(--ink);font-size:15px}.psf button{border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:700;padding:0 14px}
 .card{background:var(--sf);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
 .hero{background:var(--red);color:#fff;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30px;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.2) 46px 48px)}
@@ -293,6 +305,7 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
     <a href="#today" id="t-today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>오늘</a>
     <a href="#weeks" id="t-weeks"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>주간</a>
     <a href="#peers" id="t-peers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.3c.5-.2 1-.3 1.5-.3 2.8 0 5 2.2 5 5"/></svg>동료</a>
+    <a href="#posco" id="t-posco"><svg viewBox="0 0 24 24"><path d="M3 21V10l5 3V10l5 3V6l5-3v18z"/><path d="M2 21h20M15 17h1M10 17h1M6 17h1"/></svg>POSCO</a>
     <a href="#japan" id="t-japan" hidden><svg viewBox="0 0 24 24"><path d="M3 5c6 1.3 12 1.3 18 0M5 9h14M7 6.5V21M17 6.5V21"/></svg>일본</a>
     <a href="" id="t-coach" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>코치</a>
   </nav>
@@ -1024,7 +1037,7 @@ function rJapan(){
 document.addEventListener('click',e=>{const b=e.target.closest('.jsp');if(b)jpSay(b.dataset.say)});
 addEventListener('hashchange',()=>{if(location.hash!==(window.JPHASH||'#japan'))jpStop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jpStop()});
-const tab=()=>(location.hash==='#coach'&&window.COACH_IN?'coach':{'#today':'today','#weeks':'weeks','#peers':'peers'}[location.hash]||'calendar');
+const tab=()=>(location.hash==='#coach'&&window.COACH_IN?'coach':{'#today':'today','#weeks':'weeks','#peers':'peers','#posco':'posco'}[location.hash]||'calendar');
 
 let exTimer=null;
 function openEx(k){
@@ -1149,10 +1162,50 @@ function rCoach(){
   if(location.hash==='#coach')route();
 })();
 
+// ── POSCO 4조 2교대 (2026-12-18) ──
+// 기준일 2026-12-19: A 주주휴휴야야휴휴 · B 휴휴주주휴휴야야 · C 휴휴야야휴휴주주 · D 야야휴휴주주휴휴 (8일 주기)
+const PS_BASE='2026-12-19',PS_A='주주휴휴야야휴휴',PS_OFF={A:0,B:6,C:2,D:4},PS_CR=['A','B','C','D'];
+const PS_COL={A:'#2f6fd0',B:'#2f9e5b',C:'#ee8a2b',D:'#8e44ad'};
+const PS_T={주:'주간 07~19',야:'야간 19~07',휴:'휴무'};
+let PSN={A:[],B:[],C:[],D:[]},PSDB=null,PSOPEN=null,PSWK=0;
+try{const v=JSON.parse(localStorage.getItem('posco_crews')||'null');if(v)PSN={...PSN,...v}}catch(e){}
+const psIdx=k=>{const n=Math.round((parse(k)-parse(PS_BASE))/864e5);return((n%8)+8)%8};
+const psShift=(c,k)=>PS_A[(psIdx(k)+PS_OFF[c])%8];
+const psWho=(k,t)=>PS_CR.filter(c=>psShift(c,k)===t);
+async function psSave(){localStorage.setItem('posco_crews',JSON.stringify(PSN));if(PSDB){try{await PSDB.doc('posco/crews').set({...PSN,u:Date.now()})}catch(e){}}}
+function psChip(c){return `<span class="psc" style="--c:${PS_COL[c]}">${c}조</span>`}
+function rPosco(){
+  const k0=TODAY,td=parse(k0);
+  const dz=psWho(k0,'주')[0],nz=psWho(k0,'야')[0];
+  const nm=c=>PSN[c].length?PSN[c].map(esc).join(', '):'<i>팀원 없음</i>';
+  let h=`<h2>POSCO 4조 2교대</h2><div class="card pst"><div class="psh">${td.getMonth()+1}월 ${td.getDate()}일 (${DOW[(td.getDay()+6)%7]}) 오늘</div>
+    <div class="psr"><span class="psl">☀️ 주간 07~19</span>${psChip(dz)}<span class="psm">${nm(dz)}</span></div>
+    <div class="psr"><span class="psl">🌙 야간 19~07</span>${psChip(nz)}<span class="psm">${nm(nz)}</span></div>
+    <div class="psr"><span class="psl">휴무</span>${psWho(k0,'휴').map(c=>psChip(c)).join(' ')}</div></div>`;
+  // 2주 달력
+  const st=new Date(td);st.setDate(st.getDate()-((st.getDay()+6)%7)+PSWK*14);
+  h+=`<div class="psnav"><button data-psw="-1" aria-label="이전 2주">‹</button><b>${st.getMonth()+1}/${st.getDate()} ~ ${(()=>{const e=new Date(st);e.setDate(e.getDate()+13);return (e.getMonth()+1)+'/'+e.getDate()})()}</b><button data-psw="1" aria-label="다음 2주">›</button></div>`;
+  h+=`<div class="card psg"><table><thead><tr><th>날짜</th>${PS_CR.map(c=>`<th>${psChip(c)}</th>`).join('')}</tr></thead><tbody>`;
+  for(let i=0;i<14;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d),w=(d.getDay()+6)%7;
+    h+=`<tr class="${k===k0?'today':''}${w>4?' we':''}"><td>${d.getMonth()+1}/${d.getDate()} <small>${DOW[w]}</small></td>${PS_CR.map(c=>{const t=psShift(c,k);return `<td><span class="pss s${t==='주'?'d':t==='야'?'n':'o'}">${t}</span></td>`}).join('')}</tr>`}
+  h+=`</tbody></table><p class="psk"><span class="pss sd">주</span> 07~19 · <span class="pss sn">야</span> 19~07 · <span class="pss so">휴</span> 휴무</p></div>`;
+  // 조별 팀원
+  h+=`<h2>조별 팀원</h2>`+PS_CR.map(c=>{const nx=[];for(let i=0;i<8;i++){const d=new Date(td);d.setDate(d.getDate()+i);nx.push(psShift(c,ymd(d)))}
+    return `<div class="card psc2" style="--c:${PS_COL[c]}"><div class="pshd">${psChip(c)}<span class="psnx">${nx.map(t=>`<span class="pss s${t==='주'?'d':t==='야'?'n':'o'}">${t}</span>`).join('')}</span><small>오늘부터 8일</small></div>
+      <div class="psmb">${PSN[c].map((n,i)=>`<span class="psp">${esc(n)}<button data-psdel="${c}:${i}" aria-label="${esc(n)} 빼기">✕</button></span>`).join('')||'<span class="psno">아직 팀원이 없어요</span>'}</div>
+      <form class="psf" data-psc="${c}"><input name="n" maxlength="20" placeholder="${c}조 팀원 이름" aria-label="${c}조 팀원 이름" autocomplete="off"><button>추가</button></form></div>`}).join('');
+  h+=`<p class="foot">8일 주기(주주·휴휴·야야·휴휴)로 자동 계산돼요. 이름은 이 앱에 저장돼요.</p>`;
+  V.innerHTML=h;
+}
+V.addEventListener('submit',e=>{const f=e.target.closest('.psf');if(!f)return;e.preventDefault();const c=f.dataset.psc,v=f.n.value.trim();if(!v)return;
+  if(!PSN[c].includes(v))PSN[c].push(v);psSave();rPosco();V.querySelector(`.psf[data-psc="${c}"] input`)?.focus()});
+V.addEventListener('click',e=>{const w=e.target.closest('[data-psw]');if(w){PSWK+=+w.dataset.psw;rPosco();return}
+  const x=e.target.closest('[data-psdel]');if(x){const[c,i]=x.dataset.psdel.split(':');const n=PSN[c][+i];if(n!=null&&confirm(`${c}조에서 ${n} 님을 뺄까요?`)){PSN[c].splice(+i,1);psSave();rPosco()}}});
+
 function route(){syncLabel();
   for(const v of Object.values(act))if(v&&v.cm)for(const r of v.runs||[])r.cm=v.cm[r.tm]||r.cm;
-  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','peers','japan','coach']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  ({today:rToday,calendar:rCal,weeks:rWeeks,peers:rPeers,japan:rJapan,coach:rCoach})[t]();if(t!=='coach')V.scrollTop=0;
+  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','peers','posco','japan','coach']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  ({today:rToday,calendar:rCal,weeks:rWeeks,peers:rPeers,posco:rPosco,japan:rJapan,coach:rCoach})[t]();if(t!=='coach')V.scrollTop=0;
 }
 V.addEventListener('click',e=>{
   const c=e.target.closest('.cell');if(c){sel=c.dataset.d;const ti=e.target.closest('.at');openRun=ti&&ti.dataset.i!=null?sel+'-'+ti.dataset.i:sel+'-*';const d=parse(sel);if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);rCal();(document.querySelector('.run[open]')||document.getElementById('dsel'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
