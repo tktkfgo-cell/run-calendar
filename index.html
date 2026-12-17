@@ -99,6 +99,8 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .psff{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px;font-size:12px;color:var(--mute)}
 .psff label{display:flex;flex-direction:column;gap:3px}
 .psff input{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);font-size:15px;max-width:150px}
+.psff button.psfx{background:none;color:var(--mute);padding:9px 8px}
+.psff+.psff{border-top:1px solid var(--line);padding-top:10px}
 .psff button{border:0;border-radius:10px;background:#c2412d;color:#fff;font-weight:700;padding:9px 14px}
 .psbk.so em{color:var(--mute)}.psg tr.we td:first-child{color:var(--red)}
 .psg tr.today{background:color-mix(in srgb,var(--red) 10%,transparent)}.psg td:first-child{text-align:left;white-space:nowrap}.psg td small{color:var(--mute)}
@@ -1210,9 +1212,12 @@ function rCoach(){
 const PS_BASE='2026-12-19',PS_A='주주휴휴야야휴휴',PS_OFF={A:0,B:6,C:2,D:4},PS_CR=['A','B','C','D'];
 const PS_COL={A:'#2f6fd0',B:'#2f9e5b',C:'#ee8a2b',D:'#8e44ad'};
 const PS_T={주:'주간 07~19',야:'야간 19~07',휴:'휴무'};
-let PSN={A:[],B:[],C:[],D:[],f:{n:'동생',b:'2026-12-10'},m:{}},PSDB=null,PSOPEN=null,PSWK=0,PSSEL=new Set(JSON.parse(localStorage.getItem('posco_sel')||'[]'));
-try{const v=JSON.parse(localStorage.getItem('posco_crews')||'null');if(v)PSN={...PSN,...v}}catch(e){}
-const psFire=k=>{const f=PSN.f||{};if(!f.b)return'';const n=Math.round((parse(k)-parse(f.b))/864e5);return((n%3)+3)%3===0?'당':'비'};
+let PSN={A:[],B:[],C:[],D:[],fs:[{n:'동생',b:'2026-12-10'}],m:{}},PSDB=null,PSOPEN=null,PSWK=0,PSSEL=new Set(JSON.parse(localStorage.getItem('posco_sel')||'[]'));
+try{const v=JSON.parse(localStorage.getItem('posco_crews')||'null');if(v){PSN={...PSN,...v};if(!v.fs&&v.f)PSN.fs=v.f.b?[v.f]:[]}}catch(e){}
+delete PSN.f;
+const psFireP=(f,k)=>{if(!f||!f.b)return'';const n=Math.round((parse(k)-parse(f.b))/864e5);return((n%3)+3)%3===0?'당':'비'};
+const psFS=()=>(PSN.fs||[]).filter(f=>f&&f.b);
+const psFireOn=k=>psFS().filter(f=>psFireP(f,k)==='당');
 const psIdx=k=>{const n=Math.round((parse(k)-parse(PS_BASE))/864e5);return((n%8)+8)%8};
 const psShift=(c,k)=>PS_A[(psIdx(k)+PS_OFF[c])%8];
 const psWho=(k,t)=>PS_CR.filter(c=>psShift(c,k)===t);
@@ -1221,32 +1226,34 @@ const PS_HOL={'2026-01-01':'신정','2026-02-16':'설날','2026-02-17':'설날',
 const psMonthDays=()=>{const t=parse(TODAY),m1=new Date(t.getFullYear(),t.getMonth()+PSWK,1),n=new Date(m1.getFullYear(),m1.getMonth()+1,0).getDate();return[...Array(n)].map((_,i)=>ymd(new Date(m1.getFullYear(),m1.getMonth(),i+1)))};
 const psCrewOf=n=>PS_CR.find(c=>PSN[c].includes(n));
 // 대상: 'A'..'D'(조), 'f'(소방), 또는 이름
-const psDuty=(who,k)=>who==='f'?psFire(k):PS_CR.includes(who)?psShift(who,k):(PSN.f&&who===PSN.f.n&&!psCrewOf(who))?psFire(k):psCrewOf(who)?psShift(psCrewOf(who),k):'';
-function psIcs(who){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//229//shift//KO','CALSCALE:GREGORIAN'],t=parse(TODAY),st=new Date(t.getFullYear(),t.getMonth()+PSWK,1),lab=who==='f'?(PSN.f.n||'소방'):PS_CR.includes(who)?who+'조':who;
+const psFn=who=>who.startsWith('f:')?psFS()[+who.slice(2)]:(!PS_CR.includes(who)&&!psCrewOf(who))?psFS().find(f=>f.n===who):null;
+const psDuty=(who,k)=>{const f=psFn(who);if(f)return psFireP(f,k);return PS_CR.includes(who)?psShift(who,k):psCrewOf(who)?psShift(psCrewOf(who),k):''};
+const psLab=who=>who.startsWith('f:')?((psFS()[+who.slice(2)]||{}).n||'소방'):PS_CR.includes(who)?who+'조':who;
+function psIcs(who){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//229//shift//KO','CALSCALE:GREGORIAN'],t=parse(TODAY),st=new Date(t.getFullYear(),t.getMonth()+PSWK,1),lab=psLab(who);
   const z=(d,h)=>new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),h-9)).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
   for(let i=0;i<92;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d),x=psDuty(who,k);let s0,e0,nm;
     if(x==='주'){s0=z(d,7);e0=z(d,19);nm='주간 근무'}else if(x==='야'){s0=z(d,19);e0=z(d,31);nm='야간 근무'}else if(x==='당'){s0=z(d,9);e0=z(d,33);nm='당직'}else continue;
     L.push('BEGIN:VEVENT','UID:'+k+'-'+encodeURIComponent(lab)+'@229shift','DTSTAMP:'+stamp,'DTSTART:'+s0,'DTEND:'+e0,'SUMMARY:'+lab+' '+nm,'END:VEVENT')}
-  L.push('END:VCALENDAR');return {name:'shift_'+(PS_CR.includes(who)?who:who==='f'?'fire':'p')+'_'+ymd(st).slice(0,7)+'.ics',text:L.join('\r\n')}}
+  L.push('END:VCALENDAR');return {name:'shift_'+(PS_CR.includes(who)?who:who.startsWith('f:')?'fire'+who.slice(2):'p')+'_'+ymd(st).slice(0,7)+'.ics',text:L.join('\r\n')}}
 async function psDl(who){const {name,text}=psIcs(who),bytes=new TextEncoder().encode(text);
   if(DLP){try{await DLP.save({filename:name,data:bytes})}catch(e){alert('이 앱에서는 파일을 저장할 수 없어요. 휴대폰에 설치한 229 앱에서 받아 주세요.')}return}
   const u=URL.createObjectURL(new Blob([bytes],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);setTimeout(()=>URL.revokeObjectURL(u),10000)}
 function psStats(){const ds=psMonthDays(),fl=PSSEL.size>0;const rows=[];
-  const who=fl?[...PSSEL]:[...PS_CR.filter(c=>1),...(PSN.f&&PSN.f.b?['f']:[])];
+  const who=fl?[...PSSEL]:[...PS_CR,...psFS().map((_,i)=>'f:'+i)];
   for(const w of who){const c={주:0,야:0,휴:0,당:0,비:0};let hol=0;for(const k of ds){const x=psDuty(w,k);if(x)c[x]++;if(PS_HOL[k]&&(x==='주'||x==='야'||x==='당'))hol++}
-    const lab=w==='f'?(PSN.f.n||'소방'):PS_CR.includes(w)?w+'조':w;rows.push({lab,c,hol,fire:w==='f'||(!PS_CR.includes(w)&&!psCrewOf(w))})}
+    rows.push({lab:psLab(w),c,hol,fire:!!psFn(w)})}
   return rows}
-function psText(){const ds=psMonthDays(),m=parse(ds[0]),fl=PSSEL.size>0,fn=(PSN.f&&PSN.f.n)||'소방';let t=`📅 ${m.getMonth()+1}월 교대 근무\n`;
+function psText(){const ds=psMonthDays(),m=parse(ds[0]),fl=PSSEL.size>0;let t=`📅 ${m.getMonth()+1}월 교대 근무\n`;
   for(const k of ds){const d=parse(k),a=psWho(k,'주')[0],b=psWho(k,'야')[0];const nm=c=>{const l=PSN[c].filter(n=>!fl||PSSEL.has(n));return l.length?'('+l.join(',')+')':''};
     const parts=[];if(!fl||PSN[a].some(n=>PSSEL.has(n)))parts.push('주 '+a+nm(a));if(!fl||PSN[b].some(n=>PSSEL.has(n)))parts.push('야 '+b+nm(b));
-    if(psFire(k)==='당'&&(!fl||PSSEL.has(fn)))parts.push('당 '+fn);const mo=PSN.m&&PSN.m[k];if(mo)parts.push('📝'+mo);
+    {const fo=psFireOn(k).map(f=>f.n).filter(n=>!fl||PSSEL.has(n));if(fo.length)parts.push('당 '+fo.join(','))}const mo=PSN.m&&PSN.m[k];if(mo)parts.push('📝'+mo);
     if(parts.length)t+=`${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]}) ${parts.join(' · ')}\n`}
   return t.trim()}
-function psDayOpen(k){const d=parse(k),a=psWho(k,'주')[0],b=psWho(k,'야')[0],fn=(PSN.f&&PSN.f.n)||'소방',nm=c=>PSN[c].length?PSN[c].map(esc).join(', '):'팀원 없음';
+function psDayOpen(k){const d=parse(k),a=psWho(k,'주')[0],b=psWho(k,'야')[0],nm=c=>PSN[c].length?PSN[c].map(esc).join(', '):'팀원 없음';
   const o=document.createElement('div');o.className='psov';o.innerHTML=`<div class="psdlg" role="dialog" aria-label="${d.getMonth()+1}월 ${d.getDate()}일"><b>${d.getMonth()+1}월 ${d.getDate()}일 (${'일월화수목금토'[d.getDay()]})${PS_HOL[k]?' · <span class="pshn">'+PS_HOL[k]+'</span>':''}</b>
     <div class="psr"><span class="pss sd">주</span>${psChip(a)}<span class="psm">${nm(a)}</span></div><div class="psr"><span class="pss sn">야</span>${psChip(b)}<span class="psm">${nm(b)}</span></div>
     ${psWho(k,'휴').map(c=>`<div class="psr"><span class="pss so">휴</span>${psChip(c)}<span class="psm">${nm(c)}</span></div>`).join('')}
-    ${PSN.f&&PSN.f.b?`<div class="psr"><span class="pss ${psFire(k)==='당'?'sf':'so'}">${psFire(k)==='당'?'당':'비'}</span><span class="psm">🚒 ${esc(fn)} ${psFire(k)==='당'?'당직':'비번'}</span></div>`:''}
+    ${psFS().map(f=>{const x=psFireP(f,k);return `<div class="psr"><span class="pss ${x==='당'?'sf':'so'}">${x}</span><span class="psm">🚒 ${esc(f.n)} ${x==='당'?'당직':'비번'}</span></div>`}).join('')}
     <label class="psml">📝 메모 (근무 변경·약속 등)<textarea maxlength="200" rows="3">${esc((PSN.m||{})[k]||'')}</textarea></label>
     <div class="psbt"><button data-x="c">닫기</button><button data-x="s" class="pri">저장</button></div></div>`;
   o.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(e.target===o||x&&x.dataset.x==='c'){o.remove();return}
@@ -1262,11 +1269,11 @@ function rPosco(){
     <div class="psr"><span class="psl">☀️ 주간 07~19</span>${psChip(dz)}<span class="psm">${nm(dz)}</span></div>
     <div class="psr"><span class="psl">🌙 야간 19~07</span>${psChip(nz)}<span class="psm">${nm(nz)}</span></div>
     <div class="psr"><span class="psl">휴무</span>${psWho(k0,'휴').map(c=>psChip(c)).join(' ')}</div>
-    ${PSN.f&&PSN.f.b?`<div class="psr"><span class="psl">🚒 ${esc(PSN.f.n||'소방')}</span><span class="psf2 ${psFire(k0)==='당'?'on':''}">${psFire(k0)==='당'?'당직':'비번'}</span></div>`:''}</div>`;
+    ${psFS().length?`<div class="psr"><span class="psl">🚒 소방</span><span class="psm">${psFS().map(f=>{const x=psFireP(f,k0);return `${esc(f.n)} <span class="psf2 ${x==='당'?'on':''}">${x==='당'?'당직':'비번'}</span>`}).join(' ')}</span></div>`:''}</div>`;
   // 2주 달력
   const m1=new Date(td.getFullYear(),td.getMonth()+PSWK,1),mN=new Date(m1.getFullYear(),m1.getMonth()+1,0).getDate(),st=new Date(m1);st.setDate(1-m1.getDay());const nCell=Math.ceil((m1.getDay()+mN)/7)*7;
   h+=`<div class="psnav"><button data-psw="-1" aria-label="이전 달">‹</button><b>${m1.getFullYear()}년 ${m1.getMonth()+1}월${PSWK?' <button class="pstd" data-psw0>오늘</button>':''}</b><button data-psw="1" aria-label="다음 달">›</button></div>`;
-  const fnm=(PSN.f&&PSN.f.n)||'소방',all=[...new Set([...PS_CR.flatMap(c=>PSN[c]),...(PSN.f&&PSN.f.b?[fnm]:[])])];
+  const all=[...new Set([...PS_CR.flatMap(c=>PSN[c]),...psFS().map(f=>f.n)])];
   for(const n of[...PSSEL])if(!all.includes(n))PSSEL.delete(n);
   const fl=PSSEL.size>0,vis=c=>!fl||PSN[c].some(n=>PSSEL.has(n));
   const pnm=c=>PSN[c].filter(n=>!fl||PSSEL.has(n)).map(n=>`<span>${esc(n)}</span>`).join('');
@@ -1274,15 +1281,16 @@ function rPosco(){
   h+=`<div class="card psg"><div class="pscal">${['일','월','화','수','목','금','토'].map((w,x)=>`<div class="pswd${x===0?' su':x===6?' sa':''}">${w}</div>`).join('')}`;
   for(let i=0;i<nCell;i++){const d=new Date(st);d.setDate(d.getDate()+i);if(d.getMonth()!==m1.getMonth()){h+='<div class="psday psx"></div>';continue}const k=ymd(d),w=d.getDay(),a=psWho(k,'주')[0],b=psWho(k,'야')[0];
     h+=`<div class="psday${k===k0?' today':''}${w===0||PS_HOL[k]?' su':w===6?' sa':''}" data-psday="${k}" role="button" tabindex="0"><b class="psdn">${d.getDate()}${(PSN.m||{})[k]?' 📝':''}</b>${PS_HOL[k]?`<small class="pshn">${PS_HOL[k]}</small>`:''}
-      ${vis(a)?`<div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div>`:''}${vis(b)?`<div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>`:''}${psWho(k,'휴').filter(vis).map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}${psFire(k)==='당'&&(!fl||PSSEL.has(fnm))?`<div class="psbk sf"><em>당</em><span>${esc(PSN.f.n||'소방')}</span></div>`:''}</div>`}
+      ${vis(a)?`<div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div>`:''}${vis(b)?`<div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>`:''}${psWho(k,'휴').filter(vis).map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}${(()=>{const fo=psFireOn(k).filter(f=>!fl||PSSEL.has(f.n));return fo.length?`<div class="psbk sf"><em>당</em>${fo.map(f=>`<span>${esc(f.n)}</span>`).join('')}</div>`:''})()}</div>`}
   h+=`</div><p class="psk"><span class="pss sd">주</span> 주간 07~19 · <span class="pss sn">야</span> 야간 19~07 · <span class="pss so">휴</span> 휴무 · <span class="pss sf">당</span> 당직 · 날짜를 누르면 상세·메모</p></div>`;
   { const st=psStats();
     h+=`<div class="card"><b>📊 ${m1.getMonth()+1}월 근무 집계${PSSEL.size?' (체크한 사람)':''}</b><table class="psst"><tr><th></th><th>주간</th><th>야간</th><th>휴무</th><th>당직</th><th>휴일근무</th></tr>${st.map(r=>`<tr><td>${esc(r.lab)}</td><td>${r.fire?'-':r.c.주}</td><td>${r.fire?'-':r.c.야}</td><td>${r.fire?r.c.비:r.c.휴}</td><td>${r.fire?r.c.당:'-'}</td><td>${r.hol}</td></tr>`).join('')}</table>
       <div class="pstool"><button data-pscopy>📋 ${m1.getMonth()+1}월 근무표 문구 복사</button></div>
-      <div class="pstool"><select id="psics" aria-label="캘린더로 보낼 대상">${PS_CR.map(c=>`<option value="${c}">${c}조${PSN[c].length?' ('+esc(PSN[c].join(','))+')':''}</option>`).join('')}${PSN.f&&PSN.f.b?`<option value="f">🚒 ${esc(PSN.f.n||'소방')}</option>`:''}</select><button data-psics>📆 내 캘린더에 넣기</button></div>
+      <div class="pstool"><select id="psics" aria-label="캘린더로 보낼 대상">${PS_CR.map(c=>`<option value="${c}">${c}조${PSN[c].length?' ('+esc(PSN[c].join(','))+')':''}</option>`).join('')}${psFS().map((f,i)=>`<option value="f:${i}">🚒 ${esc(f.n)}</option>`).join('')}</select><button data-psics>📆 내 캘린더에 넣기</button></div>
       <small class="psk">문구 복사는 체크한 사람 기준이에요. 캘린더에 넣기는 이번 달부터 3개월 치 파일(.ics)을 받아요. 열면 삼성·구글 캘린더에 근무 일정으로 들어가요.</small></div>`; }
-  { const f=PSN.f||{n:'동생',b:''};
-    h+=`<div class="card"><b>🚒 소방 당직 (당비비 · 3일 주기)</b><form class="psff"><label>이름 <input name="fn" maxlength="12" value="${esc(f.n||'')}"></label><label>당직이었던 날 <input type="date" name="fb" value="${esc(f.b||'')}"></label><button>저장</button></form></div>`; }
+  h+=`<div class="card"><b>🚒 소방 당직 인원 (당비비 · 3일 주기)</b>${(PSN.fs||[]).map((f,i)=>`<form class="psff" data-i="${i}"><label>이름 <input name="fn" maxlength="12" value="${esc(f.n||'')}"></label><label>당직이었던 날 <input type="date" name="fb" value="${esc(f.b||'')}"></label><button>저장</button><button type="button" class="psfx" data-psfdel="${i}" aria-label="${esc(f.n)} 빼기">✕</button></form>`).join('')}
+    <form class="psff" data-i="new"><label>새 인원 이름 <input name="fn" maxlength="12" placeholder="이름"></label><label>당직이었던 날 <input type="date" name="fb"></label><button>추가</button></form>
+    <small class="psk">당직이었던 날 하루만 넣으면 3일마다 자동으로 계산돼요.</small></div>`;
   // 조별 팀원
   h+=`<h2>조별 팀원</h2>`+PS_CR.map(c=>{const nx=[];for(let i=0;i<8;i++){const d=new Date(td);d.setDate(d.getDate()+i);nx.push(psShift(c,ymd(d)))}
     return `<div class="card psc2" style="--c:${PS_COL[c]}"><div class="pshd">${psChip(c)}<span class="psnx">${nx.map(t=>`<span class="pss s${t==='주'?'d':t==='야'?'n':'o'}">${t}</span>`).join('')}</span><small>오늘부터 8일</small></div>
@@ -1291,10 +1299,12 @@ function rPosco(){
   h+=`<p class="foot">8일 주기(주주·휴휴·야야·휴휴)로 자동 계산돼요. 이름은 이 앱에 저장돼요.</p>`;
   V.innerHTML=h;
 }
-V.addEventListener('submit',e=>{const g=e.target.closest('.psff');if(!g)return;e.preventDefault();PSN.f={n:g.fn.value.trim()||'동생',b:g.fb.value||''};psSave();rPosco()});
+V.addEventListener('submit',e=>{const g=e.target.closest('.psff');if(!g)return;e.preventDefault();const n=g.fn.value.trim(),b=g.fb.value||'';PSN.fs=PSN.fs||[];
+  if(g.dataset.i==='new'){if(!n||!b){alert('이름과 당직이었던 날을 넣어 주세요.');return}PSN.fs.push({n,b})}else{const i=+g.dataset.i,o=PSN.fs[i];if(!o)return;if(o.n!==n&&PSSEL.has(o.n)){PSSEL.delete(o.n);if(n)PSSEL.add(n);localStorage.setItem('posco_sel',JSON.stringify([...PSSEL]))}PSN.fs[i]={n:n||o.n,b:b||o.b}}psSave();rPosco()});
 V.addEventListener('submit',e=>{const f=e.target.closest('.psf');if(!f)return;e.preventDefault();const c=f.dataset.psc,v=f.n.value.trim();if(!v)return;
   if(!PSN[c].includes(v))PSN[c].push(v);psSave();rPosco();V.querySelector(`.psf[data-psc="${c}"] input`)?.focus()});
 V.addEventListener('click',async e=>{if(e.target.closest('[data-psw0]')){PSWK=0;rPosco();return}
+  const fx=e.target.closest('[data-psfdel]');if(fx){const i=+fx.dataset.psfdel,f=(PSN.fs||[])[i];if(f&&confirm(`소방 당직에서 ${f.n} 님을 뺄까요?`)){PSN.fs.splice(i,1);psSave();rPosco()}return}
   const dy=e.target.closest('[data-psday]');if(dy){psDayOpen(dy.dataset.psday);return}
   if(e.target.closest('[data-pscopy]')){const t=psText();try{await navigator.clipboard.writeText(t);alert('복사했어요. 카톡에 붙여넣기 하세요.')}catch(_){prompt('아래 문구를 길게 눌러 복사하세요',t)}return}
   if(e.target.closest('[data-psics]')){psDl(document.getElementById('psics').value);return}
