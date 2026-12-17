@@ -59,14 +59,14 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .psnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.psnav button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;width:40px;height:36px;font-size:20px}
 .psg{padding:8px}.psg table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.psg th,.psg td{padding:6px 2px}
 .pscal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.pswd{text-align:center;font-size:12px;color:var(--mute);padding:2px 0}
+.pswd{text-align:center;font-size:11px;color:var(--mute);padding:2px 0}
 .pswd.su,.psday.su .psdn{color:var(--red)}
 .pswd.sa,.psday.sa .psdn{color:#2f6fd0}
-.psday{border:1px solid var(--line);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;gap:2px;min-height:84px}
+.psday{border:1px solid var(--line);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;gap:2px;min-height:70px}
 .psday.today{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
-.psdn{font-size:12px;padding-left:2px}
-.psbk{border-radius:5px;padding:2px 2px 3px;font-size:10.5px;line-height:1.25;display:flex;flex-direction:column;align-items:center;word-break:keep-all;text-align:center}
-.psbk em{font-style:normal;font-weight:800;font-size:10.5px;color:var(--c)}
+.psdn{font-size:11px;padding-left:2px}
+.psbk{border-radius:5px;padding:1px 1px 2px;font-size:9px;line-height:1.2;letter-spacing:-.3px;display:flex;flex-direction:column;align-items:center;word-break:keep-all;text-align:center}
+.psbk em{font-style:normal;font-weight:800;font-size:9.5px;color:var(--c)}
 .psbk.sd{background:#fff4d1;color:#4a3a00}
 .psbk.sn{background:#26344f;color:#fff}
 .psbk.sn em{color:#fff;background:var(--c);border-radius:4px;padding:0 3px}
@@ -1216,7 +1216,7 @@ function rPosco(){
   for(let i=0;i<14;i++){const d=new Date(st);d.setDate(d.getDate()+i);const k=ymd(d),w=d.getDay(),a=psWho(k,'주')[0],b=psWho(k,'야')[0];
     h+=`<div class="psday${k===k0?' today':''}${w===0?' su':w===6?' sa':''}"><b class="psdn">${d.getDate()===1||i===0?(d.getMonth()+1)+'/':''}${d.getDate()}</b>
       <div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div><div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>${psWho(k,'휴').map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}${psFire(k)==='당'?`<div class="psbk sf"><em>당</em><span>${esc(PSN.f.n||'소방')}</span></div>`:''}</div>`}
-  h+=`</div><p class="psk"><span class="pss sd">주</span> 주간 07~19 · <span class="pss sn">야</span> 야간 19~07 · <span class="pss so">휴</span> 휴무 · <span class="pss sf">당</span> ${esc((PSN.f&&PSN.f.n)||'소방')} 당직</p></div>`;
+  h+=`</div><p class="psk"><span class="pss sd">주</span> 주간 07~19 · <span class="pss sn">야</span> 야간 19~07 · <span class="pss so">휴</span> 휴무 · <span class="pss sf">당</span> 당직</p></div>`;
   { const f=PSN.f||{n:'동생',b:''};
     h+=`<div class="card"><b>🚒 소방 당직 (당비비 · 3일 주기)</b><form class="psff"><label>이름 <input name="fn" maxlength="12" value="${esc(f.n||'')}"></label><label>당직이었던 날 <input type="date" name="fb" value="${esc(f.b||'')}"></label><button>저장</button></form></div>`; }
   // 조별 팀원
