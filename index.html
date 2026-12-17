@@ -63,6 +63,9 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .pswd.su,.psday.su .psdn{color:var(--red)}
 .pswd.sa,.psday.sa .psdn{color:#2f6fd0}
 .psday{border:1px solid var(--line);border-radius:8px;padding:3px 2px;display:flex;flex-direction:column;gap:2px;min-height:70px}
+.pssel{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 8px;font-size:12px;color:var(--mute)}
+.pssel button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:14px;padding:5px 10px;font-size:13px;min-height:32px}
+.pssel button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 .psday.psx{border:0;min-height:0}
 .psday.today{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
 .psdn{font-size:11px;padding-left:2px}
@@ -1192,7 +1195,7 @@ function rCoach(){
 const PS_BASE='2026-12-19',PS_A='주주휴휴야야휴휴',PS_OFF={A:0,B:6,C:2,D:4},PS_CR=['A','B','C','D'];
 const PS_COL={A:'#2f6fd0',B:'#2f9e5b',C:'#ee8a2b',D:'#8e44ad'};
 const PS_T={주:'주간 07~19',야:'야간 19~07',휴:'휴무'};
-let PSN={A:[],B:[],C:[],D:[],f:{n:'동생',b:'2026-12-10'}},PSDB=null,PSOPEN=null,PSWK=0;
+let PSN={A:[],B:[],C:[],D:[],f:{n:'동생',b:'2026-12-10'}},PSDB=null,PSOPEN=null,PSWK=0,PSSEL=new Set(JSON.parse(localStorage.getItem('posco_sel')||'[]'));
 try{const v=JSON.parse(localStorage.getItem('posco_crews')||'null');if(v)PSN={...PSN,...v}}catch(e){}
 const psFire=k=>{const f=PSN.f||{};if(!f.b)return'';const n=Math.round((parse(k)-parse(f.b))/864e5);return((n%3)+3)%3===0?'당':'비'};
 const psIdx=k=>{const n=Math.round((parse(k)-parse(PS_BASE))/864e5);return((n%8)+8)%8};
@@ -1212,11 +1215,15 @@ function rPosco(){
   // 2주 달력
   const m1=new Date(td.getFullYear(),td.getMonth()+PSWK,1),mN=new Date(m1.getFullYear(),m1.getMonth()+1,0).getDate(),st=new Date(m1);st.setDate(1-m1.getDay());const nCell=Math.ceil((m1.getDay()+mN)/7)*7;
   h+=`<div class="psnav"><button data-psw="-1" aria-label="이전 달">‹</button><b>${m1.getFullYear()}년 ${m1.getMonth()+1}월</b><button data-psw="1" aria-label="다음 달">›</button></div>`;
-  const pnm=c=>PSN[c].length?PSN[c].map(n=>`<span>${esc(n)}</span>`).join(''):'';
+  const fnm=(PSN.f&&PSN.f.n)||'소방',all=[...new Set([...PS_CR.flatMap(c=>PSN[c]),...(PSN.f&&PSN.f.b?[fnm]:[])])];
+  for(const n of[...PSSEL])if(!all.includes(n))PSSEL.delete(n);
+  const fl=PSSEL.size>0,vis=c=>!fl||PSN[c].some(n=>PSSEL.has(n));
+  const pnm=c=>PSN[c].filter(n=>!fl||PSSEL.has(n)).map(n=>`<span>${esc(n)}</span>`).join('');
+  if(all.length)h+=`<div class="pssel"><span>보기</span><button data-pssel="" class="${fl?'':'on'}">전체</button>${all.map(n=>`<button data-pssel="${esc(n)}" class="${PSSEL.has(n)?'on':''}">${PSSEL.has(n)?'✓ ':''}${esc(n)}</button>`).join('')}</div>`;
   h+=`<div class="card psg"><div class="pscal">${['일','월','화','수','목','금','토'].map((w,x)=>`<div class="pswd${x===0?' su':x===6?' sa':''}">${w}</div>`).join('')}`;
   for(let i=0;i<nCell;i++){const d=new Date(st);d.setDate(d.getDate()+i);if(d.getMonth()!==m1.getMonth()){h+='<div class="psday psx"></div>';continue}const k=ymd(d),w=d.getDay(),a=psWho(k,'주')[0],b=psWho(k,'야')[0];
     h+=`<div class="psday${k===k0?' today':''}${w===0?' su':w===6?' sa':''}"><b class="psdn">${d.getDate()}</b>
-      <div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div><div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>${psWho(k,'휴').map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}${psFire(k)==='당'?`<div class="psbk sf"><em>당</em><span>${esc(PSN.f.n||'소방')}</span></div>`:''}</div>`}
+      ${vis(a)?`<div class="psbk sd" style="--c:${PS_COL[a]}"><em>주 ${a}</em>${pnm(a)}</div>`:''}${vis(b)?`<div class="psbk sn" style="--c:${PS_COL[b]}"><em>야 ${b}</em>${pnm(b)}</div>`:''}${psWho(k,'휴').filter(vis).map(c=>`<div class="psbk so" style="--c:${PS_COL[c]}"><em>휴 ${c}</em>${pnm(c)}</div>`).join('')}${psFire(k)==='당'&&(!fl||PSSEL.has(fnm))?`<div class="psbk sf"><em>당</em><span>${esc(PSN.f.n||'소방')}</span></div>`:''}</div>`}
   h+=`</div><p class="psk"><span class="pss sd">주</span> 주간 07~19 · <span class="pss sn">야</span> 야간 19~07 · <span class="pss so">휴</span> 휴무 · <span class="pss sf">당</span> 당직</p></div>`;
   { const f=PSN.f||{n:'동생',b:''};
     h+=`<div class="card"><b>🚒 소방 당직 (당비비 · 3일 주기)</b><form class="psff"><label>이름 <input name="fn" maxlength="12" value="${esc(f.n||'')}"></label><label>당직이었던 날 <input type="date" name="fb" value="${esc(f.b||'')}"></label><button>저장</button></form></div>`; }
@@ -1231,7 +1238,8 @@ function rPosco(){
 V.addEventListener('submit',e=>{const g=e.target.closest('.psff');if(!g)return;e.preventDefault();PSN.f={n:g.fn.value.trim()||'동생',b:g.fb.value||''};psSave();rPosco()});
 V.addEventListener('submit',e=>{const f=e.target.closest('.psf');if(!f)return;e.preventDefault();const c=f.dataset.psc,v=f.n.value.trim();if(!v)return;
   if(!PSN[c].includes(v))PSN[c].push(v);psSave();rPosco();V.querySelector(`.psf[data-psc="${c}"] input`)?.focus()});
-V.addEventListener('click',e=>{const w=e.target.closest('[data-psw]');if(w){PSWK+=+w.dataset.psw;rPosco();return}
+V.addEventListener('click',e=>{const q=e.target.closest('[data-pssel]');if(q){const n=q.dataset.pssel;if(!n)PSSEL.clear();else if(PSSEL.has(n))PSSEL.delete(n);else PSSEL.add(n);localStorage.setItem('posco_sel',JSON.stringify([...PSSEL]));rPosco();return}
+  const w=e.target.closest('[data-psw]');if(w){PSWK+=+w.dataset.psw;rPosco();return}
   const x=e.target.closest('[data-psdel]');if(x){const[c,i]=x.dataset.psdel.split(':');const n=PSN[c][+i];if(n!=null&&confirm(`${c}조에서 ${n} 님을 뺄까요?`)){PSN[c].splice(+i,1);psSave();rPosco()}}});
 
 function route(){syncLabel();
