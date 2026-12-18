@@ -816,7 +816,7 @@ async function dlPlan(){
   const a=document.createElement('a');a.href=u;a.download='DongA2027_229_plan.xlsx';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);setTimeout(()=>URL.revokeObjectURL(u),10000);
 }
 document.addEventListener('click',e=>{if(e.target.closest('#xdl'))dlPlan()});
-document.addEventListener('click',async e=>{if(!e.target.closest('#devl'))return;const k=localStorage.getItem('rc_key');if(!k)return;const u=location.origin+location.pathname+'?s=1#k='+k;
+document.addEventListener('click',async e=>{if(!e.target.closest('#devl,[data-devl]'))return;const k=localStorage.getItem('rc_key');if(!k)return;let p='';try{if(typeof psHasData==='function'&&psHasData())p=await psPack()}catch(_){}const u=location.origin+location.pathname+'?s=1#k='+k+(p?'&p='+p:'');
   try{await navigator.clipboard.writeText(u);alert('복사했어요. 컴퓨터로 보내서(카톡·메일 등) 크롬에서 열어 주세요.')}catch(_){prompt('아래 링크를 길게 눌러 복사하세요',u)}});
 function rWeeks(){
   const mx=Math.max(...P.w.map(w=>w.km));
@@ -1220,6 +1220,12 @@ const PS_T={주:'주간 07~19',야:'야간 19~07',휴:'휴무'};
 let PSN={A:[],B:[],C:[],D:[],fs:[{n:'동생',b:'2026-12-10'}],m:{}},PSDB=null,PSOPEN=null,PSWK=0,PSSEL=new Set(JSON.parse(localStorage.getItem('posco_sel')||'[]'));
 try{const v=JSON.parse(localStorage.getItem('posco_crews')||'null');if(v){PSN={...PSN,...v};if(!v.fs&&v.f)PSN.fs=v.f.b?[v.f]:[]}}catch(e){}
 delete PSN.f;
+const PS_IMP=(location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/)||[])[1];
+async function psPack(){if(!PSN.u){PSN.u=Date.now();localStorage.setItem('posco_crews',JSON.stringify(PSN))}
+  const cs=new Blob([JSON.stringify(PSN)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return psB64(new Uint8Array(await new Response(cs).arrayBuffer()))}
+async function psUnpack(p){const ds=new Blob([psUnB64(p)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}
+if(PS_IMP)setTimeout(async()=>{try{const d=await psUnpack(PS_IMP);if((d.u||1)>(PSN.u||0)){PSN={A:d.A||[],B:d.B||[],C:d.C||[],D:d.D||[],fs:d.fs||[],m:d.m||{},u:d.u||Date.now()};localStorage.setItem('posco_crews',JSON.stringify(PSN));
+  const n=PS_CR.reduce((a,c)=>a+PSN[c].length,0);alert(`교대 팀원 ${n}명·소방 ${PSN.fs.length}명을 가져왔어요.`);if(tab()==='posco')rPosco();psCloudSave()}}catch(e){}},0);
 const psFireP=(f,k)=>{if(!f||!f.b)return'';const n=Math.round((parse(k)-parse(f.b))/864e5);return((n%3)+3)%3===0?'당':'비'};
 const psFS=()=>(PSN.fs||[]).filter(f=>f&&f.b);
 const psFireOn=k=>psFS().filter(f=>psFireP(f,k)==='당');
@@ -1292,8 +1298,8 @@ function psCloudSave(){if(window.claude||!localStorage.getItem('rc_key'))return;
       body:JSON.stringify({ref:'main',inputs:{data:JSON.stringify({iv:psB64(iv),ct:psB64(ct),u:PSN.u})}})});
     PSC.st=r.ok?'sent':(r.status===401||r.status===403||r.status===404)?'tkerr':'err';
   }catch(e){PSC.st='err'}if(tab()==='posco'){const el=document.getElementById('pscl');if(el)el.innerHTML=psCloudMsg()}},1500)}
-function psCloudMsg(){if(window.claude)return'';if(!localStorage.getItem('rc_key'))return'🔒 비밀 링크로 연 기기에서만 다른 기기와 맞춰져요.';
-  return({notk:'⚠️ 이 기기에서 바꾼 내용은 이 기기에만 저장돼요. 위쪽 ⌚(Garmin 동기화) 버튼으로 토큰을 한 번 넣으면 다른 기기에도 반영돼요.',
+function psCloudMsg(){if(window.claude)return'';if(!localStorage.getItem('rc_key'))return'🔒 비밀 링크로 연 기기에서만 다른 기기와 맞춰져요.';if(!PSC.st&&!localStorage.getItem('rc_gh'))PSC.st='notk';
+  return({notk:'이 기기에서 바꾼 내용은 자동으로 다른 기기에 가지 않아요. 위 "다른 기기로 보내기"로 옮기거나, ⌚ 버튼에 토큰을 한 번 넣으면 자동으로 맞춰져요.',
     wait:'☁️ 저장 중…',sent:'☁️ 저장했어요. 1~2분 뒤 다른 기기에도 보여요.',tkerr:'⚠️ 토큰 권한 문제로 다른 기기에 못 보냈어요. ⌚ 버튼으로 토큰을 다시 넣어 주세요.',err:'⚠️ 다른 기기에 보내지 못했어요. 잠시 뒤 다시 바꿔 보세요.',ok:'☁️ 다른 기기와 맞췄어요.'})[PSC.st]||'☁️ 팀원·당직·메모는 다른 기기와 자동으로 맞춰져요.'}
 async function psSave(){PSN.u=Date.now();localStorage.setItem('posco_crews',JSON.stringify(PSN));psCloudSave();if(PSDB){try{await PSDB.doc('posco/crews').set({...PSN,u:Date.now()})}catch(e){}}}
 function psChip(c){return `<span class="psc" style="--c:${PS_COL[c]}">${c}조</span>`}
@@ -1332,6 +1338,7 @@ function rPosco(){
     return `<div class="card psc2" style="--c:${PS_COL[c]}"><div class="pshd">${psChip(c)}<span class="psnx">${nx.map(t=>`<span class="pss s${t==='주'?'d':t==='야'?'n':'o'}">${t}</span>`).join('')}</span><small>오늘부터 8일</small></div>
       <div class="psmb">${PSN[c].map((n,i)=>`<span class="psp">${esc(n)}<button data-psdel="${c}:${i}" aria-label="${esc(n)} 빼기">✕</button></span>`).join('')||'<span class="psno">아직 팀원이 없어요</span>'}</div>
       <form class="psf" data-psc="${c}"><input name="n" maxlength="20" placeholder="${c}조 팀원 이름" aria-label="${c}조 팀원 이름" autocomplete="off"><button>추가</button></form></div>`}).join('');
+  if(!window.claude&&localStorage.getItem('rc_key'))h+=`<div class="card devl"><div><b>💻 다른 기기로 보내기</b><small>이 기기의 팀원·소방 당직·메모를 담은 링크예요. 컴퓨터에서 이 링크를 열면 같은 이름이 보여요. 링크가 열쇠라 단톡방·공개된 곳엔 올리지 마세요.</small></div><button type="button" data-devl>링크 복사</button></div>`;
   h+=`<p class="foot" id="pscl">${psCloudMsg()}</p>`;psCloudLoad();
   h+=`<p class="foot">8일 주기(주주·휴휴·야야·휴휴)로 자동 계산돼요. 이름은 이 앱에 저장돼요.</p>`;
   V.innerHTML=h;
