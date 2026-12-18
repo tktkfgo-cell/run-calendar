@@ -1264,7 +1264,38 @@ function psDayOpen(k){const d=parse(k),a=psWho(k,'주')[0],b=psWho(k,'야')[0],n
   o.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(e.target===o||x&&x.dataset.x==='c'){o.remove();return}
     if(x&&x.dataset.x==='s'){const v=o.querySelector('textarea').value.trim();PSN.m=PSN.m||{};if(v)PSN.m[k]=v;else delete PSN.m[k];psSave();o.remove();rPosco()}});
   document.body.append(o);o.querySelector('textarea').focus()}
-async function psSave(){localStorage.setItem('posco_crews',JSON.stringify(PSN));if(PSDB){try{await PSDB.doc('posco/crews').set({...PSN,u:Date.now()})}catch(e){}}}
+// PWA: 기기끼리 맞추기 — 비밀 키로 암호화해 run-calendar/posco.enc.json (posco-save 워크플로가 저장)
+const PSC={st:'',t:null,last:0};
+const psB64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const psUnB64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const psKey=async u=>{const k=localStorage.getItem('rc_key');return k?crypto.subtle.importKey('raw',psUnB64(k),'AES-GCM',false,[u]):null};
+const psHasData=()=>PS_CR.some(c=>PSN[c].length)||Object.keys(PSN.m||{}).length>0||JSON.stringify(PSN.fs||[])!=='[{"n":"동생","b":"2026-12-10"}]';
+async function psCloudLoad(force){
+  if(window.claude||!localStorage.getItem('rc_key'))return;
+  if(!force&&Date.now()-PSC.last<30000)return;PSC.last=Date.now();
+  try{const r=await fetch('posco.enc.json?t='+Date.now(),{cache:'no-store'});
+    if(r.status===404){if(psHasData()&&localStorage.getItem('rc_gh'))psCloudSave();return}
+    if(!r.ok)return;const j=await r.json(),key=await psKey('decrypt');
+    const d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:psUnB64(j.iv)},key,psUnB64(j.ct))));
+    if((d.u||0)>(PSN.u||0)){PSN={A:d.A||[],B:d.B||[],C:d.C||[],D:d.D||[],fs:d.fs||[],m:d.m||{},u:d.u};localStorage.setItem('posco_crews',JSON.stringify(PSN));PSC.st='ok';if(tab()==='posco')rPosco()}
+    else if((PSN.u||0)>(d.u||0)&&localStorage.getItem('rc_gh'))psCloudSave();
+  }catch(e){}
+}
+function psCloudSave(){if(window.claude||!localStorage.getItem('rc_key'))return;
+  if(!localStorage.getItem('rc_gh')){PSC.st='notk';return}
+  clearTimeout(PSC.t);PSC.st='wait';PSC.t=setTimeout(async()=>{try{
+    if(!PSN.u)PSN.u=Date.now();localStorage.setItem('posco_crews',JSON.stringify(PSN));
+    const key=await psKey('encrypt'),iv=crypto.getRandomValues(new Uint8Array(12));
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(PSN))));
+    const r=await fetch('https://api.github.com/repos/tktkfgo-cell/garmin-coach/actions/workflows/posco-save.yml/dispatches',{method:'POST',cache:'no-store',
+      headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+localStorage.getItem('rc_gh'),'Content-Type':'application/json'},
+      body:JSON.stringify({ref:'main',inputs:{data:JSON.stringify({iv:psB64(iv),ct:psB64(ct),u:PSN.u})}})});
+    PSC.st=r.ok?'sent':(r.status===401||r.status===403||r.status===404)?'tkerr':'err';
+  }catch(e){PSC.st='err'}if(tab()==='posco'){const el=document.getElementById('pscl');if(el)el.innerHTML=psCloudMsg()}},1500)}
+function psCloudMsg(){if(window.claude)return'';if(!localStorage.getItem('rc_key'))return'🔒 비밀 링크로 연 기기에서만 다른 기기와 맞춰져요.';
+  return({notk:'⚠️ 이 기기에서 바꾼 내용은 이 기기에만 저장돼요. 위쪽 ⌚(Garmin 동기화) 버튼으로 토큰을 한 번 넣으면 다른 기기에도 반영돼요.',
+    wait:'☁️ 저장 중…',sent:'☁️ 저장했어요. 1~2분 뒤 다른 기기에도 보여요.',tkerr:'⚠️ 토큰 권한 문제로 다른 기기에 못 보냈어요. ⌚ 버튼으로 토큰을 다시 넣어 주세요.',err:'⚠️ 다른 기기에 보내지 못했어요. 잠시 뒤 다시 바꿔 보세요.',ok:'☁️ 다른 기기와 맞췄어요.'})[PSC.st]||'☁️ 팀원·당직·메모는 다른 기기와 자동으로 맞춰져요.'}
+async function psSave(){PSN.u=Date.now();localStorage.setItem('posco_crews',JSON.stringify(PSN));psCloudSave();if(PSDB){try{await PSDB.doc('posco/crews').set({...PSN,u:Date.now()})}catch(e){}}}
 function psChip(c){return `<span class="psc" style="--c:${PS_COL[c]}">${c}조</span>`}
 function rPosco(){
   const k0=TODAY,td=parse(k0);
@@ -1301,6 +1332,7 @@ function rPosco(){
     return `<div class="card psc2" style="--c:${PS_COL[c]}"><div class="pshd">${psChip(c)}<span class="psnx">${nx.map(t=>`<span class="pss s${t==='주'?'d':t==='야'?'n':'o'}">${t}</span>`).join('')}</span><small>오늘부터 8일</small></div>
       <div class="psmb">${PSN[c].map((n,i)=>`<span class="psp">${esc(n)}<button data-psdel="${c}:${i}" aria-label="${esc(n)} 빼기">✕</button></span>`).join('')||'<span class="psno">아직 팀원이 없어요</span>'}</div>
       <form class="psf" data-psc="${c}"><input name="n" maxlength="20" placeholder="${c}조 팀원 이름" aria-label="${c}조 팀원 이름" autocomplete="off"><button>추가</button></form></div>`}).join('');
+  h+=`<p class="foot" id="pscl">${psCloudMsg()}</p>`;psCloudLoad();
   h+=`<p class="foot">8일 주기(주주·휴휴·야야·휴휴)로 자동 계산돼요. 이름은 이 앱에 저장돼요.</p>`;
   V.innerHTML=h;
 }
