@@ -110,6 +110,8 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .psmb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.psp{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:16px;padding:4px 6px 4px 10px;font-size:14px}
 .psp button{border:0;background:none;color:var(--mute);font-size:13px;min-width:28px;min-height:28px}.psno{color:var(--mute);font-size:13px}
 .psf{display:flex;gap:6px}.psf input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--bg);color:var(--ink);font-size:15px}.psf button{border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:700;padding:0 14px}
+.devl{display:flex;gap:10px;align-items:center}.devl>div{flex:1;display:flex;flex-direction:column;gap:3px}.devl small{color:var(--mute);font-size:12px}
+.devl button{border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;padding:10px 12px;white-space:nowrap}
 .card{background:var(--sf);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
 .hero{background:var(--red);color:#fff;display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:30px;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.2) 46px 48px)}
@@ -765,6 +767,7 @@ function rToday(){
   if(status&&status.wt)h+=`<h2>체중</h2>${wtHTML(status.wt)}`;
   h+=`<h2>오늘 실제 · Garmin</h2><div class="card">${actualHTML(TODAY)}</div>`;
   h+=`<h2>내일 · ${esc(fmtD(tk))}</h2><div class="card">${sessHTML(tk)}</div>`;
+  if(!window.claude&&window.LOCKED===false&&localStorage.getItem('rc_key'))h+=`<div class="card devl"><div><b>💻 다른 기기에서 열기</b><small>컴퓨터·태블릿에서 Garmin 기록까지 보려면 이 링크로 한 번 열어 주세요. 링크가 열쇠라 단톡방·공개된 곳엔 올리지 마세요.</small></div><button type="button" id="devl">링크 복사</button></div>`;
   V.innerHTML=h;
 }
 const hms=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
@@ -813,6 +816,8 @@ async function dlPlan(){
   const a=document.createElement('a');a.href=u;a.download='DongA2027_229_plan.xlsx';document.body.append(a);a.click();setTimeout(()=>a.remove(),1000);setTimeout(()=>URL.revokeObjectURL(u),10000);
 }
 document.addEventListener('click',e=>{if(e.target.closest('#xdl'))dlPlan()});
+document.addEventListener('click',async e=>{if(!e.target.closest('#devl'))return;const k=localStorage.getItem('rc_key');if(!k)return;const u=location.origin+location.pathname+'?s=1#k='+k;
+  try{await navigator.clipboard.writeText(u);alert('복사했어요. 컴퓨터로 보내서(카톡·메일 등) 크롬에서 열어 주세요.')}catch(_){prompt('아래 링크를 길게 눌러 복사하세요',u)}});
 function rWeeks(){
   const mx=Math.max(...P.w.map(w=>w.km));
   const xt=window.XLSX_T||document.getElementById('xlsxd').dataset.t;
