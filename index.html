@@ -124,6 +124,7 @@ h2:first-child{margin-top:0}
 .ss{border-left:6px solid var(--jog);padding:2px 0 2px 12px;margin:12px 0}
 .ss:first-child{margin-top:0}
 .te{margin:8px 0 2px;font-size:13px}
+.gd{margin:6px 0 2px;font-size:12.5px}.gd summary{cursor:pointer;color:#c2412d;font-weight:700;min-height:32px;display:flex;align-items:center}.gd dl{margin:2px 0 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px}.gd dt{font-weight:700;color:var(--mute);white-space:nowrap}.gd dd{margin:0;line-height:1.45}
 .te summary{cursor:pointer;color:var(--mute);font-weight:700;min-height:32px;display:flex;align-items:center}
 .te table{border-collapse:collapse;margin:4px 0 8px;width:100%;max-width:340px}
 .te th,.te td{text-align:left;padding:4px 8px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)}
@@ -535,10 +536,47 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.tecp');if
   try{await navigator.clipboard.writeText(txt);b.textContent='복사했어요 · 단톡방에 붙여 넣기';setTimeout(()=>b.textContent='공지 문구 복사',2500)}
   catch(_){ta.hidden=false;ta.value=txt;ta.style.height=ta.scrollHeight+'px';ta.focus();ta.select();b.textContent='아래 글을 길게 눌러 복사하세요'}});
 const kmh=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?(3600/(+m[1]*60+ +m[2])).toFixed(1):''};
+
+function gdItems(s){const x=String(s.x||''),k=s.k;
+  if(/언덕/.test(x))return[['목적','다리 근력·파워, 발목 탄력, 달리기 폼(무릎 들기·팔치기). 심폐가 아니라 근신경 훈련이에요.'],
+    ['장소','경사 6~10% 언덕, 12초에 60~80m 오를 수 있는 곳'],
+    ['강도','전력의 95% — 빠르되 폼이 안 무너지게. 상체 살짝 앞으로, 팔 강하게, 발 앞쪽으로 짧고 빠르게'],
+    ['휴식','걸어서 내려오기 + 숨이 완전히 돌아올 때까지(90초~2분). 다음 반복 시작 때 심박 120~130 아래가 좋아요'],
+    ['심박','목표 심박 없음. 짧아서 심박이 늦게 따라와 끝 무렵 150~165까지 오르는 게 정상'],
+    ['그만할 때','반복 거리가 처음보다 5% 이상 줄거나, 폼이 무너지거나, 거위발·종아리 당김'],
+    ['컨디션 나쁜 날','개수를 6~8개로 줄이거나 평지 스트라이드로']];
+  if(k==='스피드'&&/200m/.test(x))return[['목적','스피드·러닝 경제성. 빠른 다리 회전에 익숙해지기'],
+    ['강도','1500m~3000m 레이스 느낌, 힘 빼고 빠르게. 매 반복 같은 기록'],['휴식','200m 천천히 조깅'],
+    ['심박','신경 쓰지 않아요. 기록·폼 기준'],['그만할 때','기록이 2~3초 이상 계속 늘어지면']];
+  if(k==='스피드')return[['목적','VO2max(최대산소섭취량) — 2:29 페이스를 상대적으로 편하게 만드는 천장 올리기'],
+    ['강도','5K~10K 레이스 페이스. 첫 반복을 참고 마지막 반복이 가장 빠르게'],['휴식','400m 조깅 약 2분'],
+    ['심박','반복 후반 165~172까지 정상(약 93~97%)'],['그만할 때','목표 페이스를 2개 연속 못 맞추면 1개 줄이기']];
+  if(k==='역치')return[['목적','젖산 역치 — 마라톤 페이스를 오래 버티는 힘. 2:29의 핵심 세션'],
+    ['강도','"편하게 힘든" 정도. 말은 몇 단어만. 끝나고 한두 세트 더 할 수 있어야 정답'],
+    ['페이스','목표 페이스보다 심박 우선. 심박 '+(String(s.h).match(/\d+~\d+/)||['155~162'])[0]+'를 넘기면 페이스를 늦추세요'],
+    ['휴식','200m 조깅 약 70초 (짧은 반복은 30초 걷기)'],
+    ['오후 생략 기준','아침 안정시 심박 52 이상, HRV 40 미만, 준비도 20 미만 중 하나라도 해당'],
+    ['그만할 때','심박이 163 넘게 계속 오르거나, 페이스를 맞추려고 전력이 되면']];
+  if(k==='MP')return[['목적','대회 페이스(3:32) 리허설 — 페이스 감각, 보급, 신발'],
+    ['강도','심박 150~158. 같은 페이스에서 심박이 점점 내려가는지가 가장 중요한 지표'],
+    ['요령','처음 2km는 일부러 느리게 시작, 대회 신발·젤 연습'],['그만할 때','심박이 160을 넘어 계속 오르면 페이스를 3:40으로']];
+  if(k==='장거리')return[['목적','지구력·지방 대사·다리 내구성'],
+    ['강도','심박 '+((String(s.h).match(/\d+~\d+/)||['140~148'])[0])+'. 마지막까지 같은 페이스, 후반에 심박이 크게 오르면 늦추기'],
+    ['보급','80분 이상이면 물·젤(40~50분마다)'],['요령','처음 3km는 더 천천히, 언덕은 페이스 말고 심박 기준'],
+    ['컨디션 나쁜 날','16~18km로 줄이고 심박 145 이하']];
+  if(k==='회복')return[['목적','다음 질 훈련을 위해 피 돌게 하기. 체력을 늘리는 날이 아님'],
+    ['강도','심박 135 이하, 숨이 전혀 안 차게. 페이스는 보지 않아요'],['주의','계획 거리보다 더 뛰지 않기 — 회복일 과부하가 다음 역치를 망쳐요']];
+  if(k==='조깅')return[['목적','유산소 기반 쌓기(모세혈관·미토콘드리아)'],
+    ['강도','심박 135~145, 대화 가능. 빨라지면 늦추기'],
+    ...(/스트라이드/.test(x)?[['스트라이드','조깅 끝에 평지 20초 가속(전력의 85~90%), 사이 1분 걷기·조깅. 폼·리듬용, 숨 차면 안 됨']]:[]),
+    ['주의','질 훈련 전날엔 짧게 끝내도 돼요']];
+  return [];}
+function gdHTML(s){const it=gdItems(s);if(!it.length)return '';
+  return `<details class="gd"><summary>📘 이렇게 훈련하세요</summary><dl>${it.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`}
 function sessHTML(d){
   const ss=byDay[d]||[];
   const bb=bDay[d]||[];const pre=s=>bb.filter(b=>b.at==='전'&&b.t===s.t).map(bHTML).join(''),post=bb.filter(b=>b.at==='후').map(bHTML).join('');
-  return ss.length?ss.map(s=>pre(s)+`<div class="ss" style="border-left-color:${COL[s.k]}"><div class="hd"><b>${esc(s.k)}</b><span>${esc(s.t)}</span></div><p>${esc(s.x)}</p><div class="f3">${s.p?`<div><span class="num">${esc(s.p)}</span><span class="tmk">러닝머신 ${kmh(s.p)} km/h</span>목표 /km</div>`:''}${s.r?`<div><span class="num">${esc(s.r)}</span>${esc(s.rm>=1000?s.rm/1000+'km':s.rm+'m')} 1회</div>`:''}<div><span class="num">${esc(s.km)}</span>km</div></div><div class="hr">${esc(s.h)}</div>${teHTML(d,s)}</div>`).join('')+post:'<p class="empty">훈련 일정이 없는 날이에요. 푹 쉬어요.</p>';
+  return ss.length?ss.map(s=>pre(s)+`<div class="ss" style="border-left-color:${COL[s.k]}"><div class="hd"><b>${esc(s.k)}</b><span>${esc(s.t)}</span></div><p>${esc(s.x)}</p><div class="f3">${s.p?`<div><span class="num">${esc(s.p)}</span><span class="tmk">러닝머신 ${kmh(s.p)} km/h</span>목표 /km</div>`:''}${s.r?`<div><span class="num">${esc(s.r)}</span>${esc(s.rm>=1000?s.rm/1000+'km':s.rm+'m')} 1회</div>`:''}<div><span class="num">${esc(s.km)}</span>km</div></div><div class="hr">${esc(s.h)}</div>${gdHTML(s)}${teHTML(d,s)}</div>`).join('')+post:'<p class="empty">훈련 일정이 없는 날이에요. 푹 쉬어요.</p>';
 }
 const secs=p=>{const m=String(p||'').match(/^(\d+):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
 const mmss=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
