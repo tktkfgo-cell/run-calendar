@@ -124,6 +124,7 @@ h2:first-child{margin-top:0}
 .ss{border-left:6px solid var(--jog);padding:2px 0 2px 12px;margin:12px 0}
 .ss:first-child{margin-top:0}
 .te{margin:8px 0 2px;font-size:13px}
+.chw{margin:4px 0 8px}.chb{margin:8px 0 2px;position:relative}.chh{display:flex;justify-content:space-between;gap:6px;font-size:12px;align-items:baseline;flex-wrap:wrap}.chh span{color:var(--mute);font-size:11px}.chs{width:100%;height:64px;display:block;background:rgba(127,127,127,.06);border-radius:6px;touch-action:pan-y}.cha{stroke:#999;stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke}.chx{stroke:#222;stroke-width:1;vector-effect:non-scaling-stroke}.chv{font-size:11px;color:var(--mute);min-height:14px}.chx0{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute)}
 .gd{margin:6px 0 2px;font-size:12.5px}.gd summary{cursor:pointer;color:#c2412d;font-weight:700;min-height:32px;display:flex;align-items:center}.gd dl{margin:2px 0 6px;display:grid;grid-template-columns:auto 1fr;gap:4px 8px}.gd dt{font-weight:700;color:var(--mute);white-space:nowrap}.gd dd{margin:0;line-height:1.45}
 .te summary{cursor:pointer;color:var(--mute);font-weight:700;min-height:32px;display:flex;align-items:center}
 .te table{border-collapse:collapse;margin:4px 0 8px;width:100%;max-width:340px}
@@ -643,16 +644,49 @@ function analysisHTML(x){
   if(k.length>=4){const h=Math.floor(k.length/2),a=k.slice(0,h),b=k.slice(-h),av=(arr,i)=>arr.reduce((t,r)=>t+(i===1?r[1]/r[0]*1000:r[i]),0)/arr.length;
     const dh=Math.round(av(b,2)-av(a,2)),dp=Math.round(av(b,1)-av(a,1));
     out.push(`전반→후반: 심박 ${dh>=0?'+':''}${dh}, 페이스 ${dp===0?'같음':dp<0?(-dp)+'초 빨라짐':dp+'초 느려짐'}${dh>=10&&dp>=-3?' · 심박 드리프트 큼':''}`)}
+  const y=x.dy||{};
+  if(y.gct||y.vo)out.push(`러닝 다이내믹스: 접지 <b>${n1(y.gct)}</b>ms · 상하 진폭 <b>${n1(y.vo)}</b>cm · 수직 비율 <b>${n1(y.vr)}</b>%${y.gcb!=null?` · 좌우 ${esc(y.gcb)}/${esc(Math.round((100-y.gcb)*10)/10)}`:''} (참고: 엘리트 접지 200~220ms, 수직 비율 6~7%대)`);
+  if(y.pw)out.push(`파워 평균 <b>${y.pw}</b>W${y.np?` · 노멀 ${y.np}W`:''}${y.el?` · 오르막 ${Math.round(y.el)}m`:''}${y.te!=null?` · 유산소 효과 ${y.te}${y.ta?`/무산소 ${y.ta}`:''}`:''}`);
   if(x.cd)out.push(`케이던스 <b>${x.cd}</b>${x.st?` · 보폭 <b>${x.st}m</b>`:''} (2:29 페이스 참고: 약 185~190 × 1.5m)`);
   return out.length?`<ul class="an">${out.map(t=>`<li>${t}</li>`).join('')}</ul>`:'';
 }
+
+const CHS=[['directSpeed','페이스','/km','p'],['directGradeAdjustedSpeed','경사 보정 페이스','/km','p'],['directHeartRate','심박','bpm'],
+  ['directDoubleCadence','케이던스','spm'],['directStrideLength','보폭','cm'],['directPower','파워','W'],['directElevation','고도','m'],
+  ['directGroundContactTime','접지 시간','ms'],['directGroundContactBalanceLeft','접지 시간 좌우 균형','% 왼발'],['directVerticalOscillation','상하 진폭','cm'],
+  ['directVerticalRatio','수직 비율','%'],['directRespirationRate','호흡수','회/분'],['directPerformanceCondition','퍼포먼스 컨디션',''],
+  ['directAvailableStamina','스태미나','%'],['directBodyBattery','바디 배터리',''],['directAirTemperature','온도(시계 센서)','°C']];
+const CHC={directSpeed:'#2f6fd0',directGradeAdjustedSpeed:'#5b8fe0',directHeartRate:'#c2412d',directDoubleCadence:'#b0478c',directStrideLength:'#7a5bd0',directPower:'#d08a1f',directElevation:'#7d8c3a',directGroundContactTime:'#1f8f7a',directGroundContactBalanceLeft:'#1f8f7a',directVerticalOscillation:'#3a8fb0',directVerticalRatio:'#3a8fb0',directRespirationRate:'#8a6d3b',directPerformanceCondition:'#2e7d32',directAvailableStamina:'#2e7d32',directBodyBattery:'#3b6ea8',directAirTemperature:'#999'};
+function chartsHTML(x){const c=x.ch;if(!c||!c.t||!c.t.length)return '';const T=c.t,K=c.k;
+  if(!K.directDoubleCadence&&K.directRunCadence)K.directDoubleCadence=K.directRunCadence.map(v=>v==null?null:v*2);
+  const items=CHS.filter(([k])=>K[k]&&K[k].some(v=>v!=null&&v!==0));if(!items.length)return '';
+  const tmax=T[T.length-1]||1,fmtT=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60)+'분';
+  const one=([k,lab,u,mode])=>{let v=K[k].map(a=>a==null?null:mode==='p'?(a>0.5?1000/a:null):a);
+    if(mode==='p')v=v.map(a=>a!=null&&a>900?null:a);
+    const ok=v.filter(a=>a!=null);if(!ok.length)return '';let lo=Math.min(...ok),hi=Math.max(...ok);
+    if(mode==='p'){const srt=[...ok].sort((a,b)=>a-b);hi=srt[Math.floor(srt.length*.97)]||hi;lo=srt[0]}
+    const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const W=300,H=64;
+    const y=a=>{const r=(a-lo)/(hi-lo);return (mode==='p'?r:1-r)*H};
+    let d='',pen=false;T.forEach((t,i)=>{const a=v[i];if(a==null||a>hi){pen=false;return}const X=(t/tmax*W).toFixed(1),Y=Math.max(0,Math.min(H,y(a))).toFixed(1);d+=(pen?'L':'M')+X+' '+Y;pen=true});
+    const av=ok.reduce((s,a)=>s+a,0)/ok.length,f=a=>mode==='p'?mmss(a):Math.abs(a)>=100?Math.round(a):Math.round(a*10)/10;
+    const mn=Math.min(...ok),mx=Math.max(...ok);
+    return `<div class="chb" data-k="${k}"><div class="chh"><b>${esc(lab)}</b><span>평균 <b>${esc(f(av))}</b>${esc(u)} · ${mode==='p'?'최고 '+esc(f(mn))+' · 최저 '+esc(f(mx)):'최소 '+esc(f(mn))+' · 최대 '+esc(f(mx))}</span></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="chs"><line x1="0" x2="${W}" y1="${y(av).toFixed(1)}" y2="${y(av).toFixed(1)}" class="cha"/><path d="${d}" stroke="${CHC[k]||'#555'}" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke"/><line class="chx" x1="-5" x2="-5" y1="0" y2="${H}"/></svg><div class="chv"></div></div>`};
+  return `<h3>차트 <small style="font-weight:400;color:var(--mute)">· 가민 차트 항목 전체, 그래프를 누르면 그 시점 값</small></h3><div class="chw">${items.map(one).join('')}<div class="chx0"><span>0분</span><span>${esc(fmtT(tmax/2))}</span><span>${esc(fmtT(tmax))}</span></div></div>`}
+document.addEventListener('pointerdown',chPick);document.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')chPick(e)});
+function chPick(e){const sv=e.target.closest&&e.target.closest('.chs');if(!sv)return;const w=sv.closest('.chw'),r=sv.getBoundingClientRect(),fr=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+  const run=chRun(w);if(!run)return;const T=run.ch.t,tm=fr*T[T.length-1];let i=0;while(i<T.length-1&&T[i]<tm)i++;
+  w.querySelectorAll('.chb').forEach(b=>{const k=b.dataset.k,def=CHS.find(c=>c[0]===k),a=(run.ch.k[k]||[])[i];const ln=b.querySelector('.chx');ln.setAttribute('x1',fr*300);ln.setAttribute('x2',fr*300);
+    const val=a==null?'–':def[3]==='p'?(a>0.5?mmss(1000/a):'–'):(Math.abs(a)>=100?Math.round(a):Math.round(a*10)/10);
+    b.querySelector('.chv').textContent=`${Math.floor(T[i]/60)}분 ${String(Math.round(T[i]%60)).padStart(2,'0')}초 · ${val}${def[2]}`})}
+function chRun(w){const det=w.closest('[data-run]');if(!det)return null;const [d,tm]=det.dataset.run.split('|');const a=act[d];return a&&(a.runs||[]).find(r=>r.tm===tm)}
 function runDetail(x){
   let h=analysisHTML(x)+`<div class="kv"><div><span>시간</span><b>${esc(hms(x.s))}</b></div><div><span>케이던스</span><b>${n1(x.cd)}<small> spm</small></b></div><div><span>보폭</span><b>${n1(x.st)}<small> m</small></b></div><div><span>트레이닝 부하</span><b>${n1(x.ld)}</b></div></div>`;
   if(x.wx){const w=x.wx;h+=`<div class="wx"><b>날씨</b> ${esc(w.d in WXK?WXK[w.d]:(w.d||''))} · <b>${n1(w.t)}°C</b>${w.f!=null?` (체감 ${esc(w.f)}°C)`:''}${w.h!=null?` · 습도 ${esc(w.h)}%`:''}${w.w!=null?` · 바람 ${esc(w.wd?String(w.wd).toUpperCase()+' ':'')}${esc(w.w)}m/s`:''}</div>`}
   else if(/treadmill|indoor/.test(x.ty||''))h+=`<div class="wx">실내 운동이라 날씨 정보가 없어요.</div>`;
-  if(x.lp&&x.lp.length){h+=`<h3>${ivals(x.lp)?'랩 (자동 랩 전체)':'랩'}</h3><div class="tw"><table class="tbl"><thead><tr><th>랩</th><th>거리 km</th><th>시간</th><th>페이스</th><th>심박</th><th>최대</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.lp.map((l,k)=>`<tr${l[3]==='REST'||l[3]==='RECOVERY'?' class="rest"':''}><td>${k+1}</td><td>${l[0]>=1000?esc((l[0]/1000).toFixed(2))+'km':esc(l[0])+'m'}</td><td>${esc(l[1]<600&&l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</td><td><b>${l[0]>0?esc(mmss(l[1]/l[0]*1000)):'–'}</b></td><td>${n1(l[2])}</td><td>${n1(l[6])}</td><td>${n1(l[4])}</td><td>${n1(l[5])}</td></tr>`).join('')}</tbody></table></div>`}
-  if(x.kms&&x.kms.length){const ps=x.kms.map(k=>k[1]/k[0]*1000),mn=Math.min(...ps),mx=Math.max(...ps);
-    h+=`<h3>1km 구간</h3><div class="tw"><table class="tbl"><thead><tr><th>km</th><th>페이스</th><th></th><th>심박</th><th>케이던스</th><th>보폭</th></tr></thead><tbody>${x.kms.map((k,i)=>{const pc=k[1]/k[0]*1000;return `<tr><td>${k[0]<990?esc((i+k[0]/1000).toFixed(2)):i+1}</td><td><b>${esc(mmss(pc))}</b></td><td class="pb"><i style="width:${mx>mn?Math.round(100-(pc-mn)/(mx-mn)*70):100}%"></i></td><td>${n1(k[2])}</td><td>${n1(k[3])}</td><td>${n1(k[4])}</td></tr>`}).join('')}</tbody></table></div>`}
+  if(x.lp&&x.lp.length){const LX=x.lp.some(l=>l[8]!=null||l[11]!=null);h+=`<h3>${ivals(x.lp)?'랩 (자동 랩 전체)':'랩'}</h3><div class="tw"><table class="tbl"><thead><tr><th>랩</th><th>거리 km</th><th>시간</th><th>페이스</th><th>심박</th><th>최대</th><th>케이던스</th><th>보폭</th>${LX?'<th>파워</th><th>접지ms</th><th>상하cm</th><th>좌우L%</th><th>오르막</th>':''}</tr></thead><tbody>${x.lp.map((l,k)=>`<tr${l[3]==='REST'||l[3]==='RECOVERY'?' class="rest"':''}><td>${k+1}</td><td>${l[0]>=1000?esc((l[0]/1000).toFixed(2))+'km':esc(l[0])+'m'}</td><td>${esc(l[1]<600&&l[0]<=600?l[1].toFixed(1)+'초':mmss(l[1]))}</td><td><b>${l[0]>0?esc(mmss(l[1]/l[0]*1000)):'–'}</b></td><td>${n1(l[2])}</td><td>${n1(l[6])}</td><td>${n1(l[4])}</td><td>${n1(l[5])}</td>${LX?`<td>${n1(l[11])}</td><td>${n1(l[8])}</td><td>${n1(l[9])}</td><td>${n1(l[10])}</td><td>${n1(l[12])}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
+  if(x.kms&&x.kms.length){const KX=x.kms.some(k=>k[5]!=null||k[6]!=null);const ps=x.kms.map(k=>k[1]/k[0]*1000),mn=Math.min(...ps),mx=Math.max(...ps);
+    h+=`<h3>1km 구간</h3><div class="tw"><table class="tbl"><thead><tr><th>km</th><th>페이스</th><th></th><th>심박</th><th>케이던스</th><th>보폭</th>${KX?'<th>파워</th><th>접지</th><th>상하</th><th>오르막</th>':''}</tr></thead><tbody>${x.kms.map((k,i)=>{const pc=k[1]/k[0]*1000;return `<tr><td>${k[0]<990?esc((i+k[0]/1000).toFixed(2)):i+1}</td><td><b>${esc(mmss(pc))}</b></td><td class="pb"><i style="width:${mx>mn?Math.round(100-(pc-mn)/(mx-mn)*70):100}%"></i></td><td>${n1(k[2])}</td><td>${n1(k[3])}</td><td>${n1(k[4])}</td>${KX?`<td>${n1(k[5]==null?null:Math.round(k[5]))}</td><td>${n1(k[6]==null?null:Math.round(k[6]))}</td><td>${n1(k[7])}</td><td>${n1(k[9])}</td>`:''}</tr>`}).join('')}</tbody></table></div>`}
+  h+=chartsHTML(x);
   if(!(x.lp&&x.lp.length)&&!(x.kms&&x.kms.length))h+=`<p class="foot">랩·1km 구간·날씨는 다음 Garmin 동기화 후 들어와요 (최근 3주 운동).</p>`;
   return h;
 }
@@ -662,7 +696,7 @@ function actualHTML(d){
   if(!a){return `<p class="empty">${d>TODAY?'아직 훈련 전이에요.':d===TODAY?'오늘 기록은 다음 Garmin 동기화 때 들어와요.':synced?'Garmin 기록이 없어요.':'Garmin 기록을 불러오는 중이에요.'}</p>`}
   const r=pk?Math.min(1,a.km/pk):1;
   let h=`<div class="cmp"><div><span class="num">${esc(pk?Math.round(pk*10)/10:'-')}</span>계획 km</div><div><span class="num">${esc(a.km)}</span>실제 km</div><div><span class="num">${pk?esc(Math.round(a.km/pk*100))+'%':'-'}</span>달성</div></div><div class="bar2"><span style="width:${(r*100).toFixed(0)}%;background:${!pk?'var(--lng)':a.km/pk>=.8?'var(--thr)':'var(--spd)'}"></span></div>`;
-  h+=a.runs.map((x,i)=>({x,i})).sort((u,v)=>u.x.tm<v.x.tm?-1:1).map(({x,i})=>`<details class="run" id="run-${d}-${i}"${openRun===d+'-'+i||a.runs.length===1&&openRun===d+'-*'?' open':''}><summary><div class="rh"><b>${esc(x.tm)}</b><span>${esc(TYN[x.ty]||x.nm)}</span><em>자세히</em></div><div class="f3"><div><span class="num">${esc(x.km)}</span>km</div><div><span class="num">${esc(x.p)}</span>/km</div><div><span class="num">${esc(x.hr?Math.round(x.hr):'-')}</span>평균 심박</div><div><span class="num">${esc(x.mx?Math.round(x.mx):'-')}</span>최대</div></div>${coachHTML(x)}</summary>${runDetail(x)}</details>${repsHTML(d,x)}`).join('');
+  h+=a.runs.map((x,i)=>({x,i})).sort((u,v)=>u.x.tm<v.x.tm?-1:1).map(({x,i})=>`<details class="run" id="run-${d}-${i}" data-run="${esc(d+'|'+x.tm)}"${openRun===d+'-'+i||a.runs.length===1&&openRun===d+'-*'?' open':''}><summary><div class="rh"><b>${esc(x.tm)}</b><span>${esc(TYN[x.ty]||x.nm)}</span><em>자세히</em></div><div class="f3"><div><span class="num">${esc(x.km)}</span>km</div><div><span class="num">${esc(x.p)}</span>/km</div><div><span class="num">${esc(x.hr?Math.round(x.hr):'-')}</span>평균 심박</div><div><span class="num">${esc(x.mx?Math.round(x.mx):'-')}</span>최대</div></div>${coachHTML(x)}</summary>${runDetail(x)}</details>${repsHTML(d,x)}`).join('');
   if(a.rhr!=null)h+=`<div class="hr">그날 아침: 안정시 심박 ${esc(a.rhr)} · HRV ${esc(a.hrv??'-')} · 준비도 ${esc(a.rd??'-')}</div>`;
   return h;
 }
