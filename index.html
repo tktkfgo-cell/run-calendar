@@ -56,6 +56,17 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .pst .psh{font-weight:700;margin-bottom:8px}.psr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.psr:first-of-type{border-top:0}
 .psl{min-width:92px;font-size:13px;color:var(--mute)}.psm{font-size:14px}.psm i{color:var(--mute);font-style:normal}
 .psc{display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:12px;border-radius:8px;padding:2px 7px}
+.tk h3{margin:0 0 8px;font-size:16px}.tkk{font-size:12px;color:var(--mute)}.tkm{font-size:13px;color:var(--mute);margin:4px 0}.tklate{color:var(--red)}
+.tkbar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0 4px}.tkbar i{display:block;height:100%;background:var(--red)}
+.tknx{margin-top:10px;display:grid;gap:6px;font-size:14px}.tkdd{display:inline-block;min-width:44px;text-align:center;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:8px;padding:2px 6px}
+.tkd{border-top:1px solid var(--line);padding:8px 0}.tkd summary{font-weight:700;cursor:pointer}.tkd p{margin:6px 0 0;font-size:14px;line-height:1.55}
+.tkh3{display:flex;align-items:center;justify-content:space-between}.tkb{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:13px}.tkb.wide{width:100%;margin-top:10px;padding:10px}
+.tkmo{font-size:12px;font-weight:700;color:var(--mute);margin:12px 0 4px}
+.tki{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.tki input{width:20px;height:20px;margin-top:2px;accent-color:var(--red)}
+.tkdt{min-width:42px;font-size:12px;color:var(--mute);text-align:center}.tkdt b{display:block;font-size:15px;color:var(--ink)}
+.tkbd{flex:1;font-size:14px}.tkbd small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.tkt{font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:0 5px}
+.tki.ok .tkbd b{text-decoration:line-through;color:var(--mute)}.tki.td{background:color-mix(in srgb,var(--red) 7%,transparent);border-radius:10px}.tki.late .tkdt b{color:var(--red)}
+#tkmemo{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--bg,var(--sf));color:var(--ink)}
 .psnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.psnav button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;width:40px;height:36px;font-size:20px}
 .psg{padding:8px}.psg table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.psg th,.psg td{padding:6px 2px}
 .pscal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
@@ -355,6 +366,7 @@ body[data-tab=calendar] .mtot{border-radius:0;border-left:0;border-right:0}
     <a href="#weeks" id="t-weeks"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>주간</a>
     <a href="#peers" id="t-peers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.3c.5-.2 1-.3 1.5-.3 2.8 0 5 2.2 5 5"/></svg>동료</a>
     <a href="#posco" id="t-posco"><svg viewBox="0 0 24 24"><path d="M3 21V10l5 3V10l5 3V6l5-3v18z"/><path d="M2 21h20M15 17h1M10 17h1M6 17h1"/></svg>교대</a>
+    <a href="#think" id="t-think"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.3 1.1 2.2h5c0-.9.5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>생각</a>
     <a href="#japan" id="t-japan" hidden><svg viewBox="0 0 24 24"><path d="M3 5c6 1.3 12 1.3 18 0M5 9h14M7 6.5V21M17 6.5V21"/></svg>일본</a>
     <a href="" id="t-coach" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>코치</a>
   </nav>
@@ -1176,7 +1188,7 @@ function rJapan(){
 document.addEventListener('click',e=>{const b=e.target.closest('.jsp');if(b)jpSay(b.dataset.say)});
 addEventListener('hashchange',()=>{if(location.hash!==(window.JPHASH||'#japan'))jpStop()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&JP.live)jpStop()});
-const tab=()=>(location.hash==='#coach'&&window.COACH_IN?'coach':{'#today':'today','#weeks':'weeks','#peers':'peers','#posco':'posco'}[location.hash]||'calendar');
+const tab=()=>(location.hash==='#coach'&&window.COACH_IN?'coach':{'#today':'today','#weeks':'weeks','#peers':'peers','#posco':'posco','#think':'think'}[location.hash]||'calendar');
 
 let exTimer=null;
 function openEx(k){
@@ -1445,10 +1457,82 @@ V.addEventListener('click',async e=>{if(e.target.closest('[data-psw0]')){PSWK=0;
   const w=e.target.closest('[data-psw]');if(w){PSWK+=+w.dataset.psw;rPosco();return}
   const x=e.target.closest('[data-psdel]');if(x){const[c,i]=x.dataset.psdel.split(':');const n=PSN[c][+i];if(n!=null&&confirm(`${c}조에서 ${n} 님을 뺄까요?`)){PSN[c].splice(+i,1);psSave();rPosco()}}});
 
+// ===== 생각 정리 탭 (#think) : 2027 팀 운영 · 회원 모집 + 일자별 플랜 =====
+const TK_OS=[
+ ['훈련 · 문화','매주 목요일 18:50 광양 공설운동장 정기 훈련. 분기 1회 회의, 6월·12월 정산 모임(회식). 역할을 나누기보다 "모두가 팀원이자 리더", 어긋날 때만 운영진이 개입.'],
+ ['기본 조건','필수: 목요일 정기 훈련 월 1회 이상(불참 시 사유 남기기). + 셋 중 하나: 기록(10km 남 45분·여 50분 이내) · 꾸준함(월 150km 이상) · 헌신(급수·공지·행사 준비 등 운영 기여).'],
+ ['지정 대회','하반기 순천 남승룡 마라톤, 상반기는 확정 후 공지. 생사를 오가는 경우가 아니면 참가, 불참 시 훈련 때 간식.'],
+ ['회비','반기 3만 원, 반기 시작(1월·7월) 15일 이내 입금. 가입·재가입은 그달에 3만 원. 반기 끝(6월·12월)까지 조건을 지키면 100% 환급(회식비로 쓰거나 돌려받기), 못 지키면 팀 급수·운영비로 귀속. 카카오뱅크 모임통장으로 입출금·잔액 실시간 공개.'],
+ ['공백 · 부상 · 복귀','사유 없이 한 달 참여가 없으면 운영진이 먼저 연락. 부상이어도 월 1회 급수·운영 지원 시 유예, 진단서·소견 공유 시 최대 2개월 유예. 그 밖에는 알리고 탈퇴(회비는 운영비). 회복 후 연속 2회 참여하면 다시 합류.'],
+ ['재개편','시즌2가 아니라 재개편. 기존 단톡방은 그대로, 함께할 분만 새 단톡방으로 합류 → 합류 인원에 맞춰 팀 재구성. 문은 언제나 열려 있음(연속 2회 참여 시 합류).']];
+const TK_RC=[
+ ['누구에게','전남 동부(순천·광양·여수) 러너. 기록을 줄이고 싶은 분, 꾸준히 달릴 동료가 필요한 분, 대회를 함께 준비하고 싶은 분.'],
+ ['핵심 메시지','"한 달에 한 번, 셋 중 하나." · 빠르든 느리든 함께 오래 달리는 팀 · 회비는 돈이 아니라 약속(지키면 100% 환급).'],
+ ['가입 흐름','인스타 DM 문의 → 목요일 훈련 게스트 체험 → 새 단톡방 합류 → 조별 페이스(2:29·2:39·2:49·2:59·3:15) 배정 → 그달 회비 3만 원.'],
+ ['준비된 자료','회원모집 FAQ 카드 9장(인스타 고정) · 2027 운영체계 NEW 릴스 · 운영 안내 이미지 · 12/31·1/7 자율훈련 공지 · 훈련 인증 카드 · 로고 모음.'],
+ ['채널','인스타 @teamendurance_runclub(게시물·릴스·스토리 하이라이트) · 카카오 오픈채팅 · 기존/새 단톡방 · 훈련 현장 안내.']];
+const TK_PLAN=[
+ ['2026-12-22','모집','운영체계 NEW 릴스 인스타 업로드 · 프로필 상단 고정','릴스 설명란에 가입 흐름(DM → 게스트 체험) 한 줄'],
+ ['2026-12-22','모집','스토리 하이라이트 "2027 운영" 만들기','릴스 · FAQ 9장 · 운영 안내 이미지를 묶기'],
+ ['2026-12-23','훈련','12/31 · 1/7 자율훈련 공지 게시','조별 페이스 표 버전 포스터 → 단톡방·인스타'],
+ ['2026-12-24','훈련','정기 훈련 + 현장 안내 1분','새 운영안 요약, 새 단톡방 합류 의사 묻기, 게스트 환영'],
+ ['2026-12-26','회비','카카오뱅크 모임통장 준비','입출금·잔액 공개 설정, 계좌 안내 문구 만들기'],
+ ['2026-12-28','운영','새 단톡방 개설 · 기존 단톡방에 링크 공지','운영안 이미지와 함께 "함께할 분만 합류" 안내'],
+ ['2026-12-30','운영','합류 인원 1차 집계 → 5개 조 편성안','2:29 · 2:39 · 2:49 · 2:59 · 3:15 조별 명단'],
+ ['2026-12-31','훈련','자율훈련 3km×3 · 인증 받기','부상 없이 연말 마무리, 스토리 리그램'],
+ ['2027-01-01','운영','새 운영 시작 공지 · 조 편성 발표','회비 안내(반기 3만 원, 1/15 마감)와 모임통장 계좌'],
+ ['2027-01-07','훈련','자율훈련 1km×8 · 인증 받기','새해 첫 스피드'],
+ ['2027-01-08','회비','회비 입금 1차 리마인드','마감 1/15, 입금 현황은 모임통장으로 공개'],
+ ['2027-01-14','훈련','정기 훈련 재개 · 신규·게스트 환영','"오늘 게스트 환영" 스토리 미리 올리기'],
+ ['2027-01-15','회비','상반기 첫 회비 마감','미입금자 개별 연락'],
+ ['2027-01-21','모집','훈련 후기 · 인증 리그램 콘텐츠','새 회원·게스트 사진(동의 받고) 한 장'],
+ ['2027-01-28','운영','첫 팀 회의(분기 1회, 훈련 후)','상반기 지정 대회 확정 · 급수·공지·행사 맡을 사람'],
+ ['2027-02-01','모집','상반기 지정 대회 공지','인스타·단톡방, 함께 준비할 일정'],
+ ['2027-03-21','대회','서울 동아마라톤','참가 팀원 응원 · 기록 모음 콘텐츠'],
+ ['2027-04-29','운영','2분기 팀 회의','상반기 대회 준비 · 운영 점검'],
+ ['2027-06-17','회비','상반기 정산 준비','조건 지킨 명단 · 환급액 · 회식 장소'],
+ ['2027-06-26','운영','첫 정산 · 회식 (날짜 정하기)','100% 환급 또는 회식비, 불참자는 그대로 반환'],
+ ['2027-07-01','회비','하반기 시작 · 회비 안내','가입·재가입 문 열림 공지(모집 게시물 다시 올리기)'],
+ ['2027-07-15','회비','하반기 회비 마감','미입금자 개별 연락'],
+ ['2027-07-29','운영','3분기 팀 회의','순천 남승룡 마라톤 신청·준비'],
+ ['2027-10-28','운영','4분기 팀 회의','남승룡 마라톤 마무리 · 2028 지정 대회 의견'],
+ ['2027-12-18','운영','하반기 정산 · 송년회 (날짜 정하기)','환급 · 2028 운영안 공유']];
+for(let m=1;m<=11;m++){const d=new Date(2027,m,0);TK_PLAN.push([ymd(d),'점검',`${m}월 참여 점검`,'월 1회 참여 + 셋 중 하나 확인 · 한 달 공백자는 운영진이 먼저 연락'])}
+TK_PLAN.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+const TK_COL={모집:'#d0478b',운영:'#2f6fd6',회비:'#c98a12',훈련:'#1f9d6b',대회:'#c2412d',점검:'#7a7f8c'};
+let TKS={c:{},memo:'',u:0},TKDB=null,TKALL=false,TKT=0;
+try{const v=JSON.parse(localStorage.getItem('think')||'null');if(v)TKS={...TKS,...v}}catch(e){}
+const tkId=p=>p[0]+'|'+p[2];
+async function tkSave(){TKS.u=Date.now();localStorage.setItem('think',JSON.stringify(TKS));if(TKDB){try{await TKDB.doc('posco/think').set(TKS)}catch(e){}}}
+function tkText(){const up=TK_PLAN.filter(p=>p[0]>=TODAY&&!TKS.c[tkId(p)]).slice(0,10);
+  return '[TEAM ENDURANCE 2027 운영 · 다가오는 일정]\n'+up.map(p=>{const d=parse(p[0]);return `${d.getMonth()+1}/${d.getDate()}(${DOW[(d.getDay()+6)%7]}) ${p[2]}`}).join('\n')+'\n\n한 달에 한 번, 셋 중 하나. 문은 언제나 열려 있습니다!'}
+function rThink(){
+  const done=TK_PLAN.filter(p=>TKS.c[tkId(p)]).length,N=TK_PLAN.length;
+  const acc=(t,a)=>`<div class="card tk"><h3>${t}</h3>${a.map(([k,v])=>`<details class="tkd"><summary>${esc(k)}</summary><p>${esc(v)}</p></details>`).join('')}</div>`;
+  const nx=TK_PLAN.filter(p=>p[0]>=TODAY&&!TKS.c[tkId(p)]).slice(0,3);
+  const late=TK_PLAN.filter(p=>p[0]<TODAY&&!TKS.c[tkId(p)]);
+  let h=`<h2>생각 정리</h2><div class="card tk tkhd"><div class="tkk">주제</div><b>2027 팀 운영 · 회원 모집</b><p class="tkm">"한 달에 한 번, 셋 중 하나." 빠르든 느리든 함께 오래 달리는 팀</p>
+    <div class="tkbar"><i style="width:${Math.round(done/N*100)}%"></i></div><div class="tkm">플랜 ${done}/${N} 완료${late.length?` · <b class="tklate">지난 일 ${late.length}개 남음</b>`:''}</div>
+    ${nx.length?`<div class="tknx">${nx.map(p=>{const d=parse(p[0]),dd=Math.round((d-parse(TODAY))/864e5);return `<div><span class="tkdd">${dd===0?'오늘':'D-'+dd}</span> ${d.getMonth()+1}/${d.getDate()} ${esc(p[2])}</div>`}).join('')}</div>`:''}</div>`;
+  h+=acc('2027 운영체계 요약',TK_OS)+acc('회원 모집 정리',TK_RC);
+  h+=`<div class="card tk"><div class="tkh3"><h3>일자별 플랜</h3><button class="tkb" data-tkall>${TKALL?'다가오는 일만':'지난 일도 보기'}</button></div>`;
+  let mo='';
+  for(const p of TK_PLAN){const id=tkId(p),ok=!!TKS.c[id],past=p[0]<TODAY;if(!TKALL&&past&&ok)continue;
+    const d=parse(p[0]),m=`${d.getFullYear()}년 ${d.getMonth()+1}월`;if(m!==mo){h+=`<div class="tkmo">${m}</div>`;mo=m}
+    h+=`<label class="tki${ok?' ok':''}${p[0]===TODAY?' td':''}${past&&!ok?' late':''}"><input type="checkbox" data-tkc="${esc(id)}"${ok?' checked':''}><span class="tkdt"><b>${d.getMonth()+1}/${d.getDate()}</b>${DOW[(d.getDay()+6)%7]}</span><span class="tkbd"><span class="tkt" style="--c:${TK_COL[p[1]]}">${p[1]}</span> <b>${esc(p[2])}</b><small>${esc(p[3])}</small></span></label>`}
+  h+=`<button class="tkb wide" data-tkcopy>다가오는 일정 문구 복사 (단톡방용)</button></div>`;
+  h+=`<div class="card tk"><h3>메모</h3><textarea id="tkmemo" rows="6" placeholder="떠오르는 생각을 적어 두세요 (이 기기에 저장${TKDB?', 앱 계정과 함께':''})">${esc(TKS.memo||'')}</textarea></div>`;
+  V.innerHTML=h;
+}
+V.addEventListener('change',e=>{const c=e.target.closest('[data-tkc]');if(c){if(c.checked)TKS.c[c.dataset.tkc]=1;else delete TKS.c[c.dataset.tkc];tkSave();rThink()}});
+V.addEventListener('input',e=>{if(e.target.id==='tkmemo'){TKS.memo=e.target.value;clearTimeout(TKT);TKT=setTimeout(tkSave,800)}});
+V.addEventListener('click',async e=>{if(e.target.closest('[data-tkall]')){TKALL=!TKALL;rThink();return}
+  if(e.target.closest('[data-tkcopy]')){const t=tkText();try{await navigator.clipboard.writeText(t);alert('복사했어요. 카톡에 붙여넣기 하세요.')}catch(_){prompt('아래 문구를 길게 눌러 복사하세요',t)}}});
+
 function route(){syncLabel();
   for(const v of Object.values(act))if(v&&v.cm)for(const r of v.runs||[])r.cm=v.cm[r.tm]||r.cm;
-  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','peers','posco','japan','coach']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
-  ({today:rToday,calendar:rCal,weeks:rWeeks,peers:rPeers,posco:rPosco,japan:rJapan,coach:rCoach})[t]();if(t!=='coach')V.scrollTop=0;
+  const t=tab();document.body.dataset.tab=t;for(const n of['today','calendar','weeks','peers','posco','think','japan','coach']){const a=document.getElementById('t-'+n);if(n===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  ({today:rToday,calendar:rCal,weeks:rWeeks,peers:rPeers,posco:rPosco,think:rThink,japan:rJapan,coach:rCoach})[t]();if(t!=='coach')V.scrollTop=0;
 }
 V.addEventListener('click',e=>{
   const c=e.target.closest('.cell');if(c){sel=c.dataset.d;const ti=e.target.closest('.at');openRun=ti&&ti.dataset.i!=null?sel+'-'+ti.dataset.i:sel+'-*';const d=parse(sel);if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);rCal();(document.querySelector('.run[open]')||document.getElementById('dsel'))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
