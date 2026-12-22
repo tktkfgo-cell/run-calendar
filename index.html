@@ -67,6 +67,7 @@ body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-u
 .tkbd{flex:1;font-size:14px}.tkbd small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}.tkt{font-size:11px;font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:6px;padding:0 5px}
 .tki.ok .tkbd b{text-decoration:line-through;color:var(--mute)}.tki.td{background:color-mix(in srgb,var(--red) 7%,transparent);border-radius:10px}.tki.late .tkdt b{color:var(--red)}
 #tkmemo{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--bg,var(--sf));color:var(--ink)}
+.tkf{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line,#e5e5e5)}.tkf small{display:block;opacity:.7;font-size:12px}.tkfn{flex:none;width:26px;height:26px;border-radius:50%;background:#1b2748;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .psnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.psnav button{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:10px;width:40px;height:36px;font-size:20px}
 .psg{padding:8px}.psg table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}.psg th,.psg td{padding:6px 2px}
 .pscal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
@@ -1506,6 +1507,7 @@ const tkId=p=>p[0]+'|'+p[2];
 async function tkSave(){TKS.u=Date.now();localStorage.setItem('think',JSON.stringify(TKS));if(TKDB){try{await TKDB.doc('posco/think').set(TKS)}catch(e){}}}
 function tkText(){const up=TK_PLAN.filter(p=>p[0]>=TODAY&&!TKS.c[tkId(p)]).slice(0,10);
   return '[TEAM ENDURANCE 2027 운영 · 다가오는 일정]\n'+up.map(p=>{const d=parse(p[0]);return `${d.getMonth()+1}/${d.getDate()}(${DOW[(d.getDay()+6)%7]}) ${p[2]}`}).join('\n')+'\n\n한 달에 한 번, 셋 중 하나. 문은 언제나 열려 있습니다!'}
+const TK_FILES=[[1,"로고","팀 기본 로고 (메탈 러너)","12/13","모든 제작물의 기본 로고"],[2,"로고","2027 엠블럼 3색 (골드·로열·바이올렛)","12/16","2027 새 엠블럼"],[3,"로고","2027 엠블럼 공개 포스터","12/16","인스타 공개용 4:5"],[4,"로고","워드마크 3안 (스피드·플레임·모노그램)","12/16","위 TEAM / 아래 ENDURANCE 직사각형"],[5,"로고","필기체 endurance 로고","12/16","고급스러운 글자 로고"],[6,"로고","트랙 로고","12/16","트랙 테두리 안 endurance"],[7,"로고","콤보 로고 (U 트랙 · 광양 순천 여수)","12/16","TEAM / ENDURANCE / 지역명"],[8,"로고","글자 아이콘 (TEAM·ENDURANCE·RUN·MARATHON)","12/16","타이포 아이콘"],[9,"로고","스티커 3색 (로즈·민트·라일락)","12/16","굿즈·스티커"],[10,"로고","육각 로고 5종","12/20","패치·엠블럼"],[11,"로고","스토리 인증 마크 5종","12/20","인스타 스토리 도장"],[12,"로고","로고 모음 전체 30개 (+zip)","12/20","로고 한눈에 보기"],[13,"채팅방","POSCO 채팅방 로고 (빛 번짐)","12/22","POSCO 회원방 사진"],[14,"채팅방","ROAD 채팅방 로고","12/22","외부 회원방 사진"],[15,"채팅방","STEEL 채팅방 로고","12/22","POSCO방 예전 안"],[16,"채팅방","밝은 배경 5종","12/22","하늘·민트·해돋이·라벤더·레몬"],[17,"채팅방","파스텔 단색 10종","12/22","단색 배경 채팅방 사진"],[18,"채팅방","스카이 선명 (확정)","12/22","채팅방 사진 최종"],[19,"공지","2027 운영체계 카드 7장","12/12","운영체계 설명 카드"],[20,"공지","회원 모집 카드뉴스 9장 (기본·파스텔)","12/15","모집 Q&A 카드"],[21,"공지","송년회 1차 영수증","12/15","송년회 정산"],[22,"공지","2027 운영 안내","12/16","단톡방 공지 이미지"],[23,"공지","12/20 LSD 공지","12/17","훈련 공지"],[24,"공지","12/20 빌드업 플랜","12/17","훈련 계획표"],[25,"공지","훈련 인증 카드 12/20","12/20","LSD 24km 인증 (투명본 포함)"],[26,"공지","자율훈련 공지 12/31·1/7 (조별 페이스)","12/21","겨울 자율훈련 포스터"],[27,"영상","2026 하이라이트 (기본·노래 버전)","12/13","한 해 돌아보기"],[28,"영상","2026 훈련 기록","12/13","훈련 기록 영상"],[29,"영상","2027 운영체계 브리핑 (v4 최종)","12/14","운영체계 설명 영상"],[30,"영상","2026 송년회 영상","12/15","송년회"],[31,"영상","2027 불씨 릴스 (v3)","12/20","2027 엠블럼 릴스"],[32,"영상","2027 운영체계 NEW 릴스","12/21","인스타 NEW 릴스 9:16"]];
 function rThink(){
   const done=TK_PLAN.filter(p=>TKS.c[tkId(p)]).length,N=TK_PLAN.length;
   const acc=(t,a)=>`<div class="card tk"><h3>${t}</h3>${a.map(([k,v])=>`<details class="tkd"><summary>${esc(k)}</summary><p>${esc(v)}</p></details>`).join('')}</div>`;
@@ -1515,6 +1517,9 @@ function rThink(){
     <div class="tkbar"><i style="width:${Math.round(done/N*100)}%"></i></div><div class="tkm">플랜 ${done}/${N} 완료${late.length?` · <b class="tklate">지난 일 ${late.length}개 남음</b>`:''}</div>
     ${nx.length?`<div class="tknx">${nx.map(p=>{const d=parse(p[0]),dd=Math.round((d-parse(TODAY))/864e5);return `<div><span class="tkdd">${dd===0?'오늘':'D-'+dd}</span> ${d.getMonth()+1}/${d.getDate()} ${esc(p[2])}</div>`}).join('')}</div>`:''}</div>`;
   h+=acc('2027 운영체계 요약',TK_OS)+acc('회원 모집 정리',TK_RC);
+  {let g='';h+=`<div class="card tk"><details class="tkd"><summary><b>팀 자료함</b> · 로고·채팅방 사진·공지·영상 ${TK_FILES.length}개</summary><p class="tkm">채팅에서 "자료 13번 보내줘"처럼 번호로 말하면 원본을 바로 받을 수 있어요.</p>`;
+   for(const [n,c,t,d,u] of TK_FILES){if(c!==g){h+=`<div class="tkmo">${esc(c)}</div>`;g=c}h+=`<div class="tkf"><span class="tkfn">${n}</span><span><b>${esc(t)}</b><small>${esc(d)} · ${esc(u)}</small></span></div>`}
+   h+=`</details></div>`}
   h+=`<div class="card tk"><div class="tkh3"><h3>일자별 플랜</h3><button class="tkb" data-tkall>${TKALL?'다가오는 일만':'지난 일도 보기'}</button></div>`;
   let mo='';
   for(const p of TK_PLAN){const id=tkId(p),ok=!!TKS.c[id],past=p[0]<TODAY;if(!TKALL&&past&&ok)continue;
